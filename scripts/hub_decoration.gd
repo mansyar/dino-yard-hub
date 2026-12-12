@@ -230,7 +230,7 @@ static func tree_specs() -> Array:
 	## filling far corners, side strips, and foreground corners.
 	return [
 		[Vector3(-21, 0, -17), "round", 1.25, Color(0.34, 0.6, 0.28), 0.0],
-		[Vector3(-13, 0, -20), "pine", 1.15, Color(0.26, 0.52, 0.3), 0.0],
+		[Vector3(-13, 0, -20), "pine", 1.0, Color(0.26, 0.52, 0.3), 0.0],
 		[Vector3(19, 0, -17), "round", 1.2, Color(0.42, 0.64, 0.3), 0.0],
 		[Vector3(12.5, 0, -20.5), "pine", 1.05, Color(0.3, 0.54, 0.28), 0.0],
 		[Vector3(-22.5, 0, -8), "palm", 1.1, Color(0.36, 0.64, 0.3), 0.0],
@@ -240,9 +240,9 @@ static func tree_specs() -> Array:
 		[Vector3(-19, 0, 15), "pine", 1.0, Color(0.32, 0.55, 0.29), 0.0],
 		[Vector3(19, 0, 15), "round", 1.05, Color(0.44, 0.63, 0.31), 0.0],
 		[Vector3(-6, 0, -21), "round", 0.95, Color(0.36, 0.59, 0.27), 0.0],
-		[Vector3(6.5, 0, -21.5), "palm", 0.9, Color(0.39, 0.63, 0.29), 0.0],
+		[Vector3(6.5, 0, -21.5), "round", 0.95, Color(0.39, 0.63, 0.29), 0.0],
 		[Vector3(24.5, 0, 1), "round", 1.3, Color(0.36, 0.62, 0.28), 0.7],
-		[Vector3(23.5, 0, -15), "pine", 1.25, Color(0.27, 0.53, 0.3), 1.9],
+		[Vector3(23.5, 0, -15), "pine", 1.05, Color(0.27, 0.53, 0.3), 1.9],
 		[Vector3(-20.5, 0, 18.5), "round", 1.2, Color(0.4, 0.62, 0.29), 2.6],
 		[Vector3(20.5, 0, 18.5), "palm", 1.15, Color(0.38, 0.64, 0.3), 1.2],
 		[Vector3(-16.5, 0, 19.5), "pine", 1.0, Color(0.3, 0.54, 0.31), 0.4],
@@ -307,14 +307,14 @@ static func main_path_slab_specs() -> Array:
 	for step in 13:
 		var t := float(step) / 12.0
 		var pos := Vector3(rng.randf_range(-0.12, 0.12), MAIN_PATH_Y, lerpf(6.9, -6.2, t))
-		specs.append(_slab_spec(rng, pos, 1.25))
+		specs.append(_slab_spec(rng, pos, 1.05))
 	for step in 15:
 		var t := float(step) / 14.0
 		var curve := sin(t * PI) * 0.35
 		var pos := Vector3(
 			lerpf(-9.4, 9.4, t), DOOR_ROW_PATH_Y, -6.85 + curve + rng.randf_range(-0.08, 0.08)
 		)
-		specs.append(_slab_spec(rng, pos, 1.35))
+		specs.append(_slab_spec(rng, pos, 1.15))
 	return specs
 
 
@@ -335,7 +335,7 @@ static func _slab_spec(rng: RandomNumberGenerator, pos: Vector3, radius: float) 
 static func volcano_position() -> Vector3:
 	## Friendly volcano on the back-left horizon: smaller than round 1
 	## and pulled in from the frame edge, fully inside the frame.
-	return Vector3(-20.0, 0.0, -36.0)
+	return Vector3(-29.0, 0.0, -31.0)
 
 
 static func cloud_positions() -> Array[Vector3]:
@@ -825,17 +825,17 @@ func _build_palm(tree: Node3D, trunk_mat: Material, canopy_mat: Material) -> voi
 		var segment := _cylinder(tree, "TrunkSeg%d" % step, 0.20, 0.26, 1.9, seg_pos, trunk_mat)
 		segment.rotation.z = -0.24
 	var crown_pos := Vector3(lean * 2.0 + 0.25, 5.6, 0.0)
-	_sphere(tree, "Crown", Vector3(1.7, 0.5, 1.7), crown_pos, canopy_mat)
+	_sphere(tree, "Crown", Vector3(0.85, 0.5, 0.85), crown_pos, canopy_mat)
 	# Six drooping fronds in two tiers (upper flatter, lower more droop).
 	for leaf in 6:
 		var tier := leaf / 3
 		var leaf_angle := float(leaf % 3) * TAU / 3.0 + 0.4 + float(tier) * 0.55
 		var reach := 1.55 if tier == 0 else 1.3
-		var drop := 0.18 if tier == 0 else 0.62
+		var drop := 0.35 if tier == 0 else 0.85
 		var leaf_pos := crown_pos + Vector3(cos(leaf_angle) * reach, -drop, sin(leaf_angle) * reach)
-		var frond := _box(tree, "Frond%d" % leaf, Vector3(2.3, 0.08, 0.4), leaf_pos, canopy_mat)
+		var frond := _box(tree, "Frond%d" % leaf, Vector3(2.8, 0.12, 0.55), leaf_pos, canopy_mat)
 		frond.rotation.y = -leaf_angle
-		frond.rotation.z = -0.3 if tier == 0 else -0.62
+		frond.rotation.z = -0.5 if tier == 0 else -0.85
 
 
 func _build_egg_nest(parent: Node3D, nest_name: String, pos: Vector3) -> void:
