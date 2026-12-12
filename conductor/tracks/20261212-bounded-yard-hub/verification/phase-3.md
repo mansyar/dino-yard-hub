@@ -195,6 +195,32 @@ verdict against each item below. Note anything that needs fixing by evidence
   #4 stays **needs-work** until the dad+son re-playtest records a verdict.
   This was the second and final automated fix round (attempts exhausted).
 
+### Asset-sourcing fix — Polyfork/CC0 vegetation (2026-12-13, user-directed)
+
+- Trigger: direct user instruction via control tower (asset-sourcing rule):
+  only Polyfork assets, or — only if Polyfork cannot cover a need —
+  verifiably CC0 assets sourced online with licence recorded in the
+  manifest/credits. Applied to hub vegetation/models before the AC-8
+  re-playtest, after the user asked whether Polyfork has trees (it does:
+  Araucaria 30 m, Dawn Redwood 20 m, Ginkgo 11.7 m, Tree Fern 8 m,
+  Flowering Magnolia 6.1 m, Cycad 3 m in the on-disk Prehistoric Valley
+  kit) and noted the star-like procedural palms in the round-2 screenshot.
+- Scope: audit procedural model-like elements (star palms, lollipop/disc
+  procedural trees, framing/hilltop trees, bushes/rocks/plants) in
+  `scripts/hub_decoration.gd` and replace vegetation with Polyfork kit
+  assets at measured real-metre sizes via PlacementsLoader + manifests,
+  authoring new placement entries where kit placements are missing.
+  Palm-like silhouette: adapt with closest kit asset (Tree Fern/Cycad)
+  first; CC0 online only as a verified-licence last resort. Simple
+  geometric dressing (path slabs/stones, door motifs, hill/cloud shapes)
+  may remain procedural. Visual dressing only — no movement, bounds,
+  input, door logic, animation, signs/words, camera, or proof-yard
+  changes; in-yard placement-count semantics unchanged.
+- Before evidence: `phase-3-assets-before.png` (round-2 build, same fixed
+  camera). After evidence, audit inventory, replacement sources/licences,
+  and automated results to be appended below; AC-8 still
+  pending-human-gate, check #4 still needs-work.
+
 ## Evidence paths
 
 - This file: `conductor/tracks/20261212-bounded-yard-hub/verification/phase-3.md`
@@ -202,4 +228,5 @@ verdict against each item below. Note anything that needs fixing by evidence
 - `phase-3-after.png` — fix-round-1 after-capture (same directory)
 - `phase-3-round1-before.png` — round-1 build judged "not good enough" (before-capture for fix round 2, same directory)
 - `phase-3-round2-after.png` — fix-round-2 after-capture, same fixed camera/capture tool (same directory)
+- `phase-3-assets-before.png` — round-2 build before the Polyfork asset-sourcing fix (same directory)
 - Playtest artifacts (screenshots/video/notes), if captured: to be added by the human
