@@ -24,27 +24,39 @@ const WIGGLE_AMPLITUDE := 0.12
 const WIGGLE_FREQUENCY := 20.0
 const HIGHLIGHT_ENERGY := 0.65
 const DIM_ENERGY := 0.0
-const PANEL_COLOR := Color(0.36, 0.4, 0.46)
 const HIGHLIGHT_COLOR := Color(1.0, 0.9, 0.6)
 
 var sign_word := ""
 var _highlighted := false
 var _wiggle_remaining := 0.0
+var _motif_kind := ""
 var _panel: MeshInstance3D
 var _panel_material: StandardMaterial3D
+var _frame_material: StandardMaterial3D
+var _sign_material: StandardMaterial3D
 var _sign_label: Label3D
 
 
 func build_visuals(word: String) -> void:
-	## Build the doorway prop for this door: frame posts and lintel, the
-	## locked panel with its lock bar, and the sign board carrying the
-	## one-word Fredoka label above the doorway.
+	## Build the doorway prop for this door: chunky colour-coded frame
+	## posts and lintel with ball finials, the locked tinted panel with
+	## its friendly latch bar and a simple picture motif, a stone step,
+	## and the high-contrast sign board carrying the one-word Fredoka
+	## label above the doorway. Appearance only: the panel stays shut,
+	## the highlight stays steady, and the wiggle is unchanged.
 	sign_word = word
-	var frame_material := StandardMaterial3D.new()
-	frame_material.albedo_color = Color(0.45, 0.32, 0.2)
-	frame_material.roughness = 0.9
+	_motif_kind = motif_for_word(word)
+	_frame_material = StandardMaterial3D.new()
+	_frame_material.albedo_color = frame_color_for_word(word)
+	_frame_material.roughness = 0.85
+	var finial_material := StandardMaterial3D.new()
+	finial_material.albedo_color = frame_color_for_word(word).lightened(0.18)
+	finial_material.roughness = 0.8
+	_sign_material = StandardMaterial3D.new()
+	_sign_material.albedo_color = sign_color_for_word(word)
+	_sign_material.roughness = 0.85
 	_panel_material = StandardMaterial3D.new()
-	_panel_material.albedo_color = PANEL_COLOR
+	_panel_material.albedo_color = panel_color_for_word(word)
 	_panel_material.roughness = 0.85
 	_panel_material.emission_enabled = true
 	_panel_material.emission = HIGHLIGHT_COLOR
@@ -53,23 +65,40 @@ func build_visuals(word: String) -> void:
 		self, "Panel", Vector3(1.9, 2.6, 0.18), Vector3(0.0, 1.3, 0.0), _panel_material
 	)
 	var lock_material := StandardMaterial3D.new()
-	lock_material.albedo_color = Color(0.22, 0.2, 0.18)
-	lock_material.roughness = 0.7
-	_make_box(_panel, "LockBar", Vector3(1.9, 0.18, 0.08), Vector3(0.0, 0.15, 0.13), lock_material)
-	_make_box(self, "PostLeft", Vector3(0.32, 3.1, 0.32), Vector3(-1.15, 1.55, 0.0), frame_material)
-	_make_box(self, "PostRight", Vector3(0.32, 3.1, 0.32), Vector3(1.15, 1.55, 0.0), frame_material)
-	_make_box(self, "Lintel", Vector3(2.62, 0.32, 0.34), Vector3(0.0, 3.05, 0.0), frame_material)
-	_make_box(self, "SignBoard", Vector3(2.9, 0.85, 0.1), Vector3(0.0, 3.65, -0.02), frame_material)
+	lock_material.albedo_color = Color(0.93, 0.86, 0.66)
+	lock_material.roughness = 0.6
+	_make_box(_panel, "LockBar", Vector3(1.5, 0.16, 0.08), Vector3(0.0, -0.82, 0.13), lock_material)
+	_build_motif(word)
+	_make_box(
+		self, "PostLeft", Vector3(0.32, 3.1, 0.32), Vector3(-1.15, 1.55, 0.0), _frame_material
+	)
+	_make_box(
+		self, "PostRight", Vector3(0.32, 3.1, 0.32), Vector3(1.15, 1.55, 0.0), _frame_material
+	)
+	_make_box(self, "Lintel", Vector3(2.62, 0.32, 0.34), Vector3(0.0, 3.05, 0.0), _frame_material)
+	_make_sphere(
+		self, "FinialLeft", Vector3(0.23, 0.23, 0.23), Vector3(-1.15, 3.3, 0.0), finial_material
+	)
+	_make_sphere(
+		self, "FinialRight", Vector3(0.23, 0.23, 0.23), Vector3(1.15, 3.3, 0.0), finial_material
+	)
+	var step_material := StandardMaterial3D.new()
+	step_material.albedo_color = Color(0.74, 0.68, 0.56)
+	step_material.roughness = 0.95
+	_make_box(self, "Step", Vector3(2.1, 0.14, 0.6), Vector3(0.0, 0.07, 0.42), step_material)
+	_make_box(
+		self, "SignBoard", Vector3(2.95, 0.95, 0.1), Vector3(0.0, 3.68, -0.02), _sign_material
+	)
 	_sign_label = Label3D.new()
 	_sign_label.name = "Sign"
 	_sign_label.text = word
 	_sign_label.font = load(FONT_PATH) as Font
 	_sign_label.font_size = 128
-	_sign_label.pixel_size = 0.005
+	_sign_label.pixel_size = 0.006
 	_sign_label.modulate = Color.WHITE
-	_sign_label.outline_size = 12
-	_sign_label.outline_modulate = Color(0.15, 0.1, 0.05)
-	_sign_label.position = Vector3(0.0, 3.65, 0.08)
+	_sign_label.outline_size = 16
+	_sign_label.outline_modulate = Color(0.12, 0.08, 0.04)
+	_sign_label.position = Vector3(0.0, 3.68, 0.09)
 	add_child(_sign_label)
 
 
@@ -130,6 +159,24 @@ func get_sign_label() -> Label3D:
 	return _sign_label
 
 
+func get_frame_material() -> StandardMaterial3D:
+	return _frame_material
+
+
+func get_sign_material() -> StandardMaterial3D:
+	return _sign_material
+
+
+func get_motif_kind() -> String:
+	return _motif_kind
+
+
+func get_motif() -> Node3D:
+	if _panel == null:
+		return null
+	return _panel.get_node_or_null("Motif") as Node3D
+
+
 static func door_position_for_index(index: int) -> Vector3:
 	## Position of one door in the row along the far yard edge (-Z).
 	return Vector3(FIRST_DOOR_X + float(index) * DOOR_SPACING_X, 0.0, DOOR_ROW_Z)
@@ -187,6 +234,82 @@ static func wiggle_angle_for_remaining(remaining: float) -> float:
 	return WIGGLE_AMPLITUDE * envelope * sin(elapsed * WIGGLE_FREQUENCY)
 
 
+static func frame_color_for_word(word: String) -> Color:
+	## The chunky frame colour that gives each door its identity:
+	## PROGRAM green, TRUCKS orange, SPACE blue-purple, FARM warm
+	## yellow, DRIVE teal. Unknown words fall back to plain wood.
+	match word:
+		"PROGRAM":
+			return Color(0.20, 0.62, 0.30)
+		"TRUCKS":
+			return Color(0.94, 0.50, 0.16)
+		"SPACE":
+			return Color(0.27, 0.30, 0.70)
+		"FARM":
+			return Color(0.90, 0.67, 0.18)
+		"DRIVE":
+			return Color(0.10, 0.56, 0.58)
+		_:
+			return Color(0.45, 0.32, 0.20)
+
+
+static func panel_color_for_word(word: String) -> Color:
+	## The muted tinted panel colour paired with each frame colour:
+	## recognisably the door's own hue, still calm and dim when locked.
+	match word:
+		"PROGRAM":
+			return Color(0.56, 0.68, 0.54)
+		"TRUCKS":
+			return Color(0.80, 0.61, 0.44)
+		"SPACE":
+			return Color(0.44, 0.47, 0.64)
+		"FARM":
+			return Color(0.68, 0.63, 0.41)
+		"DRIVE":
+			return Color(0.46, 0.63, 0.63)
+		_:
+			return Color(0.36, 0.40, 0.46)
+
+
+static func sign_color_for_word(word: String) -> Color:
+	## The deep sign-board colour behind each white Fredoka word, a
+	## darker shade of the door identity (red for DRIVE) so the word
+	## stays legible at desk distance.
+	match word:
+		"PROGRAM":
+			return Color(0.13, 0.44, 0.22)
+		"TRUCKS":
+			return Color(0.76, 0.35, 0.10)
+		"SPACE":
+			return Color(0.17, 0.18, 0.48)
+		"FARM":
+			return Color(0.74, 0.51, 0.11)
+		"DRIVE":
+			return Color(0.66, 0.24, 0.19)
+		_:
+			return Color(0.45, 0.32, 0.20)
+
+
+static func motif_for_word(word: String) -> String:
+	## The simple friendly picture-shape on each door panel: a card
+	## with an arrow for PROGRAM, a wheel for TRUCKS, a rocket for
+	## SPACE, a leaf for FARM, and a road stripe for DRIVE. Unknown
+	## words fall back to the card picture.
+	match word:
+		"PROGRAM":
+			return "card"
+		"TRUCKS":
+			return "wheel"
+		"SPACE":
+			return "rocket"
+		"FARM":
+			return "leaf"
+		"DRIVE":
+			return "road"
+		_:
+			return "card"
+
+
 func _apply_wiggle_rotation() -> void:
 	if _panel != null:
 		_panel.rotation.z = wiggle_angle_for_remaining(_wiggle_remaining)
@@ -204,3 +327,248 @@ func _make_box(
 	instance.position = position
 	parent.add_child(instance)
 	return instance
+
+
+func _toy_material(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.8
+	return material
+
+
+func _make_cylinder(
+	parent: Node3D,
+	node_name: String,
+	top_radius: float,
+	bottom_radius: float,
+	height: float,
+	position: Vector3,
+	material: Material
+) -> MeshInstance3D:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = top_radius
+	mesh.bottom_radius = bottom_radius
+	mesh.height = height
+	mesh.radial_segments = 20
+	mesh.material = material
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	instance.mesh = mesh
+	instance.position = position
+	parent.add_child(instance)
+	return instance
+
+
+func _make_sphere(
+	parent: Node3D, node_name: String, radii: Vector3, position: Vector3, material: Material
+) -> MeshInstance3D:
+	var mesh := SphereMesh.new()
+	mesh.radius = 1.0
+	mesh.height = 2.0
+	mesh.radial_segments = 16
+	mesh.rings = 10
+	mesh.material = material
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	instance.mesh = mesh
+	instance.position = position
+	instance.scale = radii
+	parent.add_child(instance)
+	return instance
+
+
+func _build_motif(word: String) -> void:
+	## Attach this door's flat picture motif to the front of the panel:
+	## chunky toy shapes in bright colours against the muted panel.
+	## The motif root rides on the panel, so it wiggles with the door.
+	var motif := Node3D.new()
+	motif.name = "Motif"
+	motif.position = Vector3(0.0, 0.32, 0.12)
+	_panel.add_child(motif)
+	match motif_for_word(word):
+		"wheel":
+			_build_wheel_motif(motif)
+		"rocket":
+			_build_rocket_motif(motif)
+		"leaf":
+			_build_leaf_motif(motif)
+		"road":
+			_build_road_motif(motif)
+		_:
+			_build_card_motif(motif)
+
+
+func _build_card_motif(motif: Node3D) -> void:
+	# PROGRAM: a cream step card with three coloured slots and a
+	# friendly green arrow pointing the way.
+	_make_box(
+		motif,
+		"Card",
+		Vector3(0.95, 0.62, 0.07),
+		Vector3(0.0, 0.18, 0.0),
+		_toy_material(Color(0.97, 0.94, 0.85))
+	)
+	var slot_colors := [Color(0.30, 0.65, 0.35), Color(0.95, 0.55, 0.25), Color(0.35, 0.50, 0.90)]
+	for slot in 3:
+		_make_box(
+			motif,
+			"Slot%d" % slot,
+			Vector3(0.14, 0.22, 0.03),
+			Vector3(-0.26 + float(slot) * 0.26, 0.22, 0.055),
+			_toy_material(slot_colors[slot])
+		)
+	var arrow_material := _toy_material(Color(0.25, 0.62, 0.32))
+	_make_box(
+		motif, "ArrowShaft", Vector3(0.52, 0.13, 0.06), Vector3(-0.08, -0.48, 0.0), arrow_material
+	)
+	var arrow_head := _make_cylinder(
+		motif, "ArrowHead", 0.01, 0.18, 0.32, Vector3(0.34, -0.48, 0.0), arrow_material
+	)
+	arrow_head.rotation.z = -PI * 0.5
+
+
+func _build_wheel_motif(motif: Node3D) -> void:
+	# TRUCKS: one big friendly wheel with a cream hub on the panel.
+	var tyre := _make_cylinder(
+		motif,
+		"Tyre",
+		0.44,
+		0.44,
+		0.14,
+		Vector3(0.0, 0.05, 0.0),
+		_toy_material(Color(0.25, 0.24, 0.26))
+	)
+	tyre.rotation.x = PI * 0.5
+	var hub := _make_cylinder(
+		motif,
+		"Hub",
+		0.20,
+		0.20,
+		0.18,
+		Vector3(0.0, 0.05, 0.03),
+		_toy_material(Color(0.96, 0.90, 0.74))
+	)
+	hub.rotation.x = PI * 0.5
+	var dot := _make_cylinder(
+		motif,
+		"HubDot",
+		0.09,
+		0.09,
+		0.06,
+		Vector3(0.0, 0.05, 0.13),
+		_toy_material(Color(0.94, 0.50, 0.16))
+	)
+	dot.rotation.x = PI * 0.5
+	_make_box(
+		motif,
+		"GroundLine",
+		Vector3(1.25, 0.12, 0.06),
+		Vector3(0.0, -0.62, 0.0),
+		_toy_material(Color(0.96, 0.90, 0.74))
+	)
+
+
+func _build_rocket_motif(motif: Node3D) -> void:
+	# SPACE: a small friendly rocket with a round window, red fins,
+	# and a soft flame puff underneath.
+	var body := _toy_material(Color(0.96, 0.94, 0.90))
+	var red := _toy_material(Color(0.85, 0.34, 0.30))
+	_make_cylinder(motif, "Body", 0.21, 0.24, 0.85, Vector3(0.0, -0.02, 0.0), body)
+	_make_cylinder(motif, "Nose", 0.01, 0.21, 0.38, Vector3(0.0, 0.58, 0.0), red)
+	var window := _make_cylinder(
+		motif,
+		"Window",
+		0.10,
+		0.10,
+		0.06,
+		Vector3(0.0, 0.14, 0.21),
+		_toy_material(Color(0.25, 0.35, 0.75))
+	)
+	window.rotation.x = PI * 0.5
+	for side in [-1.0, 1.0]:
+		var fin := _make_box(
+			motif,
+			"FinL" if side < 0.0 else "FinR",
+			Vector3(0.34, 0.52, 0.07),
+			Vector3(side * 0.32, -0.42, 0.0),
+			red
+		)
+		fin.rotation.z = -side * 0.35
+	_make_cylinder(
+		motif,
+		"Flame",
+		0.15,
+		0.01,
+		0.34,
+		Vector3(0.0, -0.68, 0.0),
+		_toy_material(Color(0.98, 0.62, 0.25))
+	)
+	var star := _make_sphere(
+		motif,
+		"StarDot",
+		Vector3(0.13, 0.13, 0.05),
+		Vector3(0.55, 0.55, 0.0),
+		_toy_material(Color(0.98, 0.82, 0.30))
+	)
+	star.rotation.z = PI * 0.25
+
+
+func _build_leaf_motif(motif: Node3D) -> void:
+	# FARM: one big green leaf with a pale vein, a brown stem, and a
+	# warm sun dot in the corner.
+	var leaf := _make_sphere(
+		motif,
+		"Leaf",
+		Vector3(0.38, 0.60, 0.08),
+		Vector3(0.0, 0.05, 0.0),
+		_toy_material(Color(0.32, 0.68, 0.32))
+	)
+	leaf.rotation.z = -0.7
+	var vein := _make_box(
+		motif,
+		"Vein",
+		Vector3(0.07, 0.85, 0.03),
+		Vector3(0.0, 0.05, 0.08),
+		_toy_material(Color(0.75, 0.90, 0.55))
+	)
+	vein.rotation.z = -0.7
+	var stem := _make_cylinder(
+		motif,
+		"Stem",
+		0.035,
+		0.045,
+		0.42,
+		Vector3(-0.30, -0.52, 0.0),
+		_toy_material(Color(0.50, 0.36, 0.22))
+	)
+	stem.rotation.z = -0.7
+	_make_sphere(
+		motif,
+		"Sun",
+		Vector3(0.20, 0.20, 0.06),
+		Vector3(0.52, 0.52, 0.0),
+		_toy_material(Color(0.98, 0.80, 0.28))
+	)
+
+
+func _build_road_motif(motif: Node3D) -> void:
+	# DRIVE: a dark road band with pale edge lines and friendly
+	# dashed centre marks across the panel.
+	_make_box(
+		motif,
+		"RoadBand",
+		Vector3(1.55, 0.44, 0.06),
+		Vector3(0.0, -0.05, 0.0),
+		_toy_material(Color(0.30, 0.29, 0.33))
+	)
+	var cream := _toy_material(Color(0.97, 0.93, 0.80))
+	_make_box(motif, "EdgeTop", Vector3(1.55, 0.07, 0.04), Vector3(0.0, 0.20, 0.03), cream)
+	_make_box(motif, "EdgeBottom", Vector3(1.55, 0.07, 0.04), Vector3(0.0, -0.30, 0.03), cream)
+	for dash in 3:
+		_make_box(
+			motif,
+			"Dash%d" % dash,
+			Vector3(0.30, 0.10, 0.03),
+			Vector3(-0.5 + float(dash) * 0.5, -0.05, 0.045),
+			cream
+		)
