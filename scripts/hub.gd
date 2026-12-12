@@ -4,10 +4,13 @@ extends Node3D
 ## Bounded yard hub scene root: spawns the Valley placements through
 ## PlacementsLoader (vertex-colour materials included), keeps the subset
 ## inside the fence as in-yard scenery and the wider layout beyond it as
-## the lush outside border, builds the fence boundary visuals, the five
-## locked station doors with their word signs, and the storybook
-## decoration layers (HubDecoration), and applies vertex-colour materials
-## to the scene-authored T. rex. build_hub() is idempotent, like
+## the lush outside border, then spawns the hub-local placements file
+## (hub-placements.json, all outside the fence) under OutsideScenery so
+## the shared placements.json the proof yard loads stays untouched.
+## Builds the fence boundary visuals, the five locked station doors with
+## their word signs, and the storybook decoration layers
+## (HubDecoration), and applies vertex-colour materials to the
+## scene-authored T. rex. build_hub() is idempotent, like
 ## ProofYard.build_proof(). The playable clamp lives on HubTrex; the fence
 ## sits outside it so the T. rex can never visually cross the rails.
 ##
@@ -17,8 +20,10 @@ extends Node3D
 ## plain methods over the built doors so tests can drive them headlessly.
 
 const PLACEMENTS_PATH := "res://assets/polyfork/prehistoric-valley/placements.json"
+const HUB_PLACEMENTS_PATH := "res://assets/polyfork/prehistoric-valley/hub-placements.json"
 const SCENERY_NODE := "Scenery"
 const OUTSIDE_SCENERY_NODE := "OutsideScenery"
+const HUB_PLACEMENTS_NODE := "HubPlacements"
 const DECORATION_NODE := "Decoration"
 const FENCE_NODE := "Fence"
 const DOORS_NODE := "Doors"
@@ -30,7 +35,9 @@ const FENCE_POST_HEIGHT := 1.4
 const FENCE_RAIL_HEIGHTS := [0.55, 1.15]
 
 var loader: PlacementsLoader
+var hub_loader: PlacementsLoader
 var placements_path := PLACEMENTS_PATH
+var hub_placements_path := HUB_PLACEMENTS_PATH
 var doors: Array[HubDoor] = []
 var _built := false
 var _spawned := 0
@@ -70,6 +77,22 @@ func build_hub() -> int:
 		return -1
 	_separate_outside_yard(loader)
 	_spawned = loader.get_child_count()
+	# Hub-local kit placements (framing/border trees and plants replacing
+	# the retired procedural vegetation) load under OutsideScenery from
+	# their own file, so the shared placements the proof yard spawns —
+	# and therefore the in-yard count above — stay unchanged. Every hub
+	# entry is authored outside the fence at measured scale 1.0.
+	hub_loader = PlacementsLoader.new()
+	hub_loader.name = HUB_PLACEMENTS_NODE
+	_ensure_child(OUTSIDE_SCENERY_NODE).add_child(hub_loader)
+	if hub_loader.load_placements(hub_placements_path) < 0:
+		printerr(
+			(
+				"Hub: hub placements failed to load from '%s'; hub scenery not built"
+				% hub_placements_path
+			)
+		)
+		return -1
 	build_fence()
 	build_doors()
 	build_decoration()
@@ -81,8 +104,8 @@ func build_hub() -> int:
 
 
 func build_decoration() -> HubDecoration:
-	## Build the storybook dressing (ground layers, paths, flora, outside
-	## border, hills and sky) as the Decoration child. Idempotent: an
+	## Build the storybook dressing (ground layers, paths, bunting, hills
+	## and sky) as the Decoration child. Idempotent: an
 	## already-built decoration is returned untouched.
 	var decoration := get_node_or_null(DECORATION_NODE) as HubDecoration
 	if decoration == null:
