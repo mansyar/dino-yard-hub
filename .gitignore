@@ -1,2 +1,5 @@
 .conductor/
 builds/
+
+.gd-tools/
+.godot/
