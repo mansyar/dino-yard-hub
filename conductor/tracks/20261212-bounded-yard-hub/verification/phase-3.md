@@ -221,6 +221,80 @@ verdict against each item below. Note anything that needs fixing by evidence
   and automated results to be appended below; AC-8 still
   pending-human-gate, check #4 still needs-work.
 
+#### Asset-fix audit, mechanism, sources, results (2026-12-13)
+
+- **Audit inventory** (`scripts/hub_decoration.gd` + `scenes/hub.tscn`):
+  - *Replace column (model-like) — all deleted:* star-like procedural
+    palms (`_build_palm`: segmented leaning trunk + box fronds), round/
+    pine lollipop/disc trees (`_build_tree`), hilltop mini-trees (2 per
+    hill in `_build_hills_and_sky`), framing/foreground trees from
+    `tree_specs` (19), border flora spots from `outside_border_positions`
+    (35 spots cycling bush/tuft/flower/rock), inside-fence flora and
+    mid-ground accents (`inside_flora_positions`,
+    `midground_accent_positions`, `_build_flora_spot`/`_build_bush`/
+    `_build_grass_tuft`/`_build_flower_clump`/`_build_mushroom_pair`/
+    `_build_rock`), fence-post vines (`_build_vine`), procedural egg
+    nests (`_build_egg_nest`). All builders/specs removed; an automated
+    source scan in `tests/test_hub_decoration.gd` asserts they stay gone.
+  - *Kept geometric dressing (allowed procedural):* ground patches and
+    worn-dirt discs, path slabs/pebble edging/speckles/anchors/pads/
+    stepping stones, hills and volcano cone (simple shapes), clouds,
+    door-lintel bunting, fences, door motifs (`hub_door.gd` untouched).
+- **Placement mechanism decision:** `scenes/proof_yard.tscn` /
+  `scripts/proof_yard.gd` load the SAME shared
+  `assets/polyfork/prehistoric-valley/placements.json` (26 entries) via
+  `PlacementsLoader`; appending hub entries there would change the proof
+  yard's spawned set. Therefore new entries live in a hub-local file
+  `assets/polyfork/prehistoric-valley/hub-placements.json` (35 entries),
+  loaded only by `Hub.build_hub()` through a second `PlacementsLoader`
+  (`HubPlacements`) under `OutsideScenery` in `scripts/hub.gd`. Shared
+  `placements.json`, proof-yard scene/script/tests: byte-unchanged. The
+  hub return value (in-yard spawned count) is still the shared loader's
+  count (10); every hub-local entry sits outside the fence
+  (`FENCE_HALF_EXTENTS` 14x10) — no in-yard scenery added or removed.
+- **Replacement species (Polyfork Prehistoric Valley kit, CC BY 4.0,
+  already manifested; authored scale 1.0 = measured real-metre size, no
+  shrink-to-fit on any asset):** Flowering Magnolia 6.1 m (deep-back and
+  hill-front spots), Tree Fern 8 m (palm-silhouette adaptation at the
+  former palm/framing spots, plus deep-back/hill-front), Cycad 3 m
+  (foreground corners), Giant Horsetail Stand 5 m, Fern Clump, Club Moss
+  Mat, River Stone Cluster, Hollow Log, Moss Covered Stump, and
+  Dinosaur Nest x3 replacing the procedural egg nests. No hub-authored
+  Araucaria (30 m) / Dawn Redwood (20 m) / Ginkgo (11.7 m): in the first
+  after-capture their crowns projected to/above the top screen edge in
+  the fixed camera, so those authored spots were iterated to magnolia/
+  tree fern (right-sized species nearer the frame) and a test asserts
+  zero hub-authored ginkgos. Tall trees already in the shared proof-yard
+  placements keep their authored spots unchanged (pre-existing top-edge
+  crop visible in `phase-3-assets-before.png`; out of scope here).
+  Inside-fence procedural flora spots were removed with no kit
+  replacement inside, per the unchanged in-yard-count rule.
+- **CC0 online sourcing: none needed.** Every retired silhouette was
+  covered by the on-disk Polyfork kit (Tree Fern first for palms, then
+  Cycad), so no asset was downloaded, `manifest.json` is unchanged, and
+  `tools/manifest_verify.gd` continues to pass over the kit manifest
+  (CC BY 4.0, 23 assets). No secret was used or committed.
+- **Screenshot self-check:** `phase-3-assets-after.png` captured with
+  the brief's windowed `--verbose` command from the same fixed camera
+  and viewed against `phase-3-assets-before.png`. Star palms, lollipop
+  trees, sphere bushes, tufts/flowers/mushrooms and fence vines are
+  gone; kit tree ferns (palm spots), flowering magnolias, cycads and
+  dinosaur nests frame the yard; door signs, path, bunting and
+  sightlines stay clear and the yard interior is unobstructed. One
+  iteration pass (ginkgo -> magnolia/tree fern at deep spots) applied.
+- **Automated results (exact brief chain, 2026-12-13):** `gd-tools lint`
+  OK (19 files); `gd-tools format --check` OK (19 files);
+  `gd-tools test --coverage --min 80` — 74/74 passed, coverage 92.3%
+  lines / 91.1% branches; headless `--import` OK; Windows Desktop export
+  OK (`builds/dino-yard-hub.exe` present); `manifest_verify: PASS
+  (23 assets checked)` (prehistoric-valley 22 + tyrannosaurus-rex 1).
+  AC-8 remains **pending-human-gate**; check #4 remains
+  **needs-work**; nothing is marked passed by the agent.
+- **Deviations:** hub-local placements file instead of appending to the
+  shared `placements.json` (proof-yard isolation, above). No other
+  deviation; `project.godot`, bounds constants, camera, movement,
+  input, door logic, animation and signs unchanged.
+
 ## Evidence paths
 
 - This file: `conductor/tracks/20261212-bounded-yard-hub/verification/phase-3.md`
@@ -229,4 +303,5 @@ verdict against each item below. Note anything that needs fixing by evidence
 - `phase-3-round1-before.png` — round-1 build judged "not good enough" (before-capture for fix round 2, same directory)
 - `phase-3-round2-after.png` — fix-round-2 after-capture, same fixed camera/capture tool (same directory)
 - `phase-3-assets-before.png` — round-2 build before the Polyfork asset-sourcing fix (same directory)
+- `phase-3-assets-after.png` — after-capture of the Polyfork asset-sourcing fix, same fixed camera/capture tool (same directory)
 - Playtest artifacts (screenshots/video/notes), if captured: to be added by the human

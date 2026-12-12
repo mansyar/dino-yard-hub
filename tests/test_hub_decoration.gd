@@ -1,19 +1,24 @@
 extends GdToolsTest
 
-## Phase 3 fix round 1: the storybook dressing added to the bare hub.
-## Decoration must build idempotently with the hub, keep the approved
-## in-yard scenery count and bounds untouched, keep every extra plant
-## clear of the walked routes and door approaches, keep the wider
-## Valley layout as a lush border beyond the fence, and lead stepping
-## stones to all five doors. Purely visual: no new behaviour code.
+## Phase 3 decoration: the storybook dressing added to the bare hub,
+## plus the user-directed asset-sourcing fix. Decoration must build
+## idempotently with the hub, keep the approved in-yard scenery count
+## and bounds untouched, and lead stepping stones to all five doors.
+## Vegetation/models are Polyfork kit placements only: the shared
+## placements.json (26 entries, proof-yard set) is untouched, the
+## hub-local placements file spawns 35 entries outside the fence at
+## measured scale 1.0, and no procedural tree/flora builders remain.
+## Purely visual: no new behaviour code.
 
 const HUB_SCENE_PATH := "res://scenes/hub.tscn"
 const DECORATION_SCRIPT_PATH := "res://scripts/hub_decoration.gd"
+const HUB_PLACEMENTS_PATH := "res://assets/polyfork/prehistoric-valley/hub-placements.json"
+const SHARED_PLACEMENTS_PATH := "res://assets/polyfork/prehistoric-valley/placements.json"
+const MANIFEST_PATH := "res://assets/polyfork/prehistoric-valley/manifest.json"
 const EXPECTED_TOTAL_PLACEMENTS := 26
+const EXPECTED_HUB_PLACEMENTS := 35
 const EXPECTED_IN_YARD := 10
-const GROUPS := [
-	"GroundPatches", "Paths", "InsideFlora", "FenceSoftening", "OutsideBorder", "HillsAndSky"
-]
+const GROUPS := ["GroundPatches", "Paths", "Bunting", "HillsAndSky"]
 
 
 func test_build_hub_adds_decoration_layers_and_keeps_counts() -> void:
@@ -25,11 +30,21 @@ func test_build_hub_adds_decoration_layers_and_keeps_counts() -> void:
 	var outside := hub.get_node_or_null("OutsideScenery")
 	assert_not_null(outside, "the wider layout must be kept as OutsideScenery")
 	if outside != null:
+		# OutsideScenery holds the shared outside subset plus the
+		# HubPlacements loader node; the shared total stays 26 and the
+		# hub-local file spawns its own 35 kit placements.
 		assert_eq(
-			hub.loader.get_child_count() + outside.get_child_count(),
+			hub.loader.get_child_count() + outside.get_child_count() - 1,
 			EXPECTED_TOTAL_PLACEMENTS,
 			"no Valley placement may be lost by the decoration pass"
 		)
+		assert_not_null(hub.hub_loader, "build_hub must create the hub placements loader")
+		if hub.hub_loader != null:
+			assert_eq(
+				hub.hub_loader.get_child_count(),
+				EXPECTED_HUB_PLACEMENTS,
+				"the hub-local placements file must spawn every entry"
+			)
 	var decoration := hub.get_node_or_null("Decoration")
 	assert_not_null(decoration, "build_hub must add the Decoration node")
 	if decoration != null:
@@ -67,51 +82,101 @@ func test_decoration_build_is_idempotent() -> void:
 	hub.free()
 
 
-func test_inside_flora_positions_stay_clear_of_play() -> void:
-	var positions := HubDecoration.inside_flora_positions()
-	assert_true(positions.size() > 0, "inside flora spots must exist")
-	var door_positions := HubDoor.all_door_positions()
-	for pos in positions:
-		assert_true(
-			HubDecoration.is_extra_flora_position_clear(pos),
-			"flora spot %s must pass the clearance rule" % str(pos)
-		)
-		assert_true(
-			Hub.within_half_extents(pos, Hub.FENCE_HALF_EXTENTS),
-			"flora spot %s must sit inside the fence" % str(pos)
-		)
-		var clamped := HubTrex.clamp_to_yard(pos)
-		var penetration := Vector2(pos.x - clamped.x, pos.z - clamped.z).length()
-		assert_true(
-			penetration >= HubDecoration.CLAMP_MARGIN - 0.001,
-			"flora spot %s must sit beyond the walked clamp" % str(pos)
-		)
-		var on_main_path := absf(pos.x) < 1.8 and pos.z > -6.5 and pos.z < 7.5
-		assert_false(on_main_path, "flora spot %s must stay off the centre path" % str(pos))
-		for door_position in door_positions:
-			if pos.z > door_position.z and pos.z < door_position.z + 3.4:
-				assert_true(
-					absf(pos.x - door_position.x) >= 1.8,
-					"flora spot %s must stay out of a door approach lane" % str(pos)
-				)
-	assert_false(
-		HubDecoration.is_extra_flora_position_clear(Vector3(0.0, 0.0, -5.0)),
-		"the centre path must reject extra flora"
+func test_hub_placements_are_kit_assets_outside_the_fence_at_measured_scale() -> void:
+	var entries := _read_placements(HUB_PLACEMENTS_PATH)
+	assert_eq(
+		entries.size(), EXPECTED_HUB_PLACEMENTS, "the hub placements file must hold 35 entries"
 	)
-	assert_false(
-		HubDecoration.is_extra_flora_position_clear(
-			HubDoor.all_door_positions()[0] + Vector3(0.0, 0.0, 2.0)
-		),
-		"a door approach lane must reject extra flora"
-	)
-	assert_false(
-		HubDecoration.is_extra_flora_position_clear(Vector3(0.0, 0.0, 20.0)),
-		"spots beyond the fence must reject from the inside set"
+	var manifest_ids := _read_manifest_asset_ids()
+	assert_true(manifest_ids.size() > 0, "the kit manifest must list its assets")
+	var tally: Dictionary = {}
+	for entry in entries:
+		var record := entry as Dictionary
+		assert_not_null(record, "every hub placement entry must be an object")
+		if record == null:
+			continue
+		var asset_id := str(record.get("asset_id", ""))
+		assert_true(
+			manifest_ids.has(asset_id),
+			"hub placement %s must be a manifested Polyfork kit asset" % asset_id
+		)
+		tally[asset_id] = int(tally.get(asset_id, 0)) + 1
+		assert_almost_eq(
+			float(record.get("scale", -1.0)),
+			1.0,
+			0.001,
+			"hub placement %s must use its measured size, never shrink-to-fit" % asset_id
+		)
+		var raw_pos: Array = record.get("position", [])
+		assert_eq(raw_pos.size(), 3, "hub placement %s must author a 3D position" % asset_id)
+		if raw_pos.size() == 3:
+			var pos := Vector3(float(raw_pos[0]), float(raw_pos[1]), float(raw_pos[2]))
+			assert_almost_eq(
+				pos.y, 0.0, 0.001, "hub placement %s must sit on the ground" % asset_id
+			)
+			assert_false(
+				Hub.within_half_extents(pos, Hub.FENCE_HALF_EXTENTS),
+				"hub placement %s at %s must stay outside the fence" % [asset_id, str(pos)]
+			)
+	# Framing species cover the retired palm/tree spots at right sizes:
+	# palm-adapted tree ferns, mid magnolias, near cycads. No hub-authored
+	# ginkgos: at 11.7 m their crowns project to the top screen edge in the
+	# fixed capture camera, so the deep spots use magnolia/tree fern.
+	assert_eq(
+		int(tally.get("ginkgo-tree-baa895", 0)),
+		0,
+		"hub-authored tall ginkgos must not crop at the top screen edge"
 	)
 	assert_true(
-		HubDecoration.is_extra_flora_position_clear(Vector3(12.5, 0.0, 0.0)),
-		"a fence-side corner spot must pass the clearance rule"
+		int(tally.get("tree-fern-78320e", 0)) >= 3, "tree ferns must adapt the palm silhouettes"
 	)
+	assert_true(
+		int(tally.get("flowering-magnolia-dd76cb", 0)) >= 3,
+		"right-sized magnolias must fill the mid-ground"
+	)
+	assert_true(
+		int(tally.get("cycad-05ad50", 0)) >= 2, "near framing spots must use right-sized cycads"
+	)
+	assert_eq(
+		int(tally.get("dinosaur-nest-2be2b8", 0)),
+		3,
+		"kit dinosaur nests must replace the procedural egg nests"
+	)
+	# The shared file the proof yard loads is untouched: still 26 entries.
+	var shared := _read_placements(SHARED_PLACEMENTS_PATH)
+	assert_eq(
+		shared.size(),
+		EXPECTED_TOTAL_PLACEMENTS,
+		"the shared placements the proof yard spawns must stay unchanged"
+	)
+	# The built hub spawns every hub entry outside the fence, scale 1.0.
+	var hub := _instantiate_hub()
+	if hub == null:
+		return
+	assert_eq(
+		hub.build_hub(), EXPECTED_IN_YARD, "in-yard count must stay 10 with hub placements live"
+	)
+	assert_not_null(hub.hub_loader, "build_hub must create the hub placements loader")
+	if hub.hub_loader != null:
+		assert_eq(
+			hub.hub_loader.get_child_count(),
+			entries.size(),
+			"the hub loader must spawn every hub-local entry"
+		)
+		for child in hub.hub_loader.get_children():
+			var placed := child as Node3D
+			if placed == null:
+				continue
+			assert_false(
+				Hub.within_half_extents(placed.position, Hub.FENCE_HALF_EXTENTS),
+				"spawned hub placement %s must sit beyond the fence" % placed.name
+			)
+			assert_eq(
+				placed.scale,
+				Vector3.ONE,
+				"spawned hub placement %s must keep its measured size" % placed.name
+			)
+	hub.free()
 
 
 func test_stepping_stones_lead_to_every_door() -> void:
@@ -178,6 +243,8 @@ func test_outside_scenery_and_sky_dressing_stay_beyond_the_fence() -> void:
 	assert_not_null(outside, "the outside border placements must be kept")
 	if outside != null:
 		for child in outside.get_children():
+			if child == hub.hub_loader:
+				continue
 			var child3d := child as Node3D
 			if child3d != null:
 				assert_false(
@@ -208,7 +275,7 @@ func test_outside_scenery_and_sky_dressing_stay_beyond_the_fence() -> void:
 	hub.free()
 
 
-func test_round2_ground_path_flora_and_backdrop_specs() -> void:
+func test_ground_path_and_backdrop_specs() -> void:
 	var patches := HubDecoration.ground_patch_specs()
 	assert_true(patches.size() >= 90, "round 2 must scatter many small ground patches")
 	for index in patches.size():
@@ -237,19 +304,6 @@ func test_round2_ground_path_flora_and_backdrop_specs() -> void:
 		assert_true(
 			spawn_offset.length() <= 4.0, "worn dirt %s must cluster at the spawn" % str(worn_pos)
 		)
-	var accents := HubDecoration.midground_accent_positions()
-	assert_true(accents.size() >= 30, "mid-ground accents must fill the empty quadrants")
-	for accent in accents:
-		assert_true(
-			absf(accent.x) >= 2.1 - 0.001,
-			"accent %s must stay off the tree-less centre path" % str(accent)
-		)
-		assert_true(
-			Hub.within_half_extents(accent, Hub.FENCE_HALF_EXTENTS),
-			"accent %s must sit inside the fence" % str(accent)
-		)
-		var from_spawn := Vector2(accent.x, accent.z - 4.0).length()
-		assert_true(from_spawn >= 2.4, "accent %s must clear the spawn" % str(accent))
 	var pads := HubDecoration.door_pad_positions()
 	assert_eq(pads.size(), 5, "every door must get its own sandy pad")
 	assert_true(
@@ -318,6 +372,30 @@ func test_decoration_source_has_no_behaviour_logic() -> void:
 		text.contains("func _physics_process"), "decoration must not step per physics frame"
 	)
 	assert_false(text.contains("input."), "decoration must not read input")
+	# Asset-sourcing fix: procedural vegetation builders are retired in
+	# favour of Polyfork kit placements; geometric dressing remains.
+	for retired in [
+		"func _build_tree",
+		"func _build_palm",
+		"func _build_flora_spot",
+		"func _build_bush",
+		"func _build_grass_tuft",
+		"func _build_flower_clump",
+		"func _build_mushroom",
+		"func _build_rock",
+		"func _build_vine",
+		"func _build_egg_nest",
+		"func tree_specs",
+		"inside_flora_positions",
+		"outside_border_positions",
+		"midground_accent_positions",
+		"is_extra_flora_position_clear",
+		"hilltree",
+	]:
+		assert_false(
+			text.contains(retired), "procedural vegetation must stay retired: %s" % retired
+		)
+	assert_true(text.contains("func _build_bunting_swag"), "geometric bunting dressing must remain")
 
 
 func _decoration_child_total(decoration: Node3D) -> int:
@@ -327,6 +405,38 @@ func _decoration_child_total(decoration: Node3D) -> int:
 		if group != null:
 			total += group.get_child_count()
 	return total
+
+
+func _read_placements(path: String) -> Array:
+	var file := FileAccess.open(path, FileAccess.READ)
+	assert_not_null(file, "placements file must be readable: %s" % path)
+	if file == null:
+		return []
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	assert_true(parsed is Dictionary, "placements file %s must be an object" % path)
+	if not parsed is Dictionary:
+		return []
+	var entries: Variant = (parsed as Dictionary).get("placements", [])
+	assert_true(entries is Array, "placements file %s must hold a placements array" % path)
+	if entries is Array:
+		return entries as Array
+	return []
+
+
+func _read_manifest_asset_ids() -> Dictionary:
+	var ids := {}
+	var file := FileAccess.open(MANIFEST_PATH, FileAccess.READ)
+	assert_not_null(file, "the kit manifest must be readable")
+	if file == null:
+		return ids
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if parsed is Dictionary:
+		var assets: Variant = (parsed as Dictionary).get("assets", [])
+		if assets is Array:
+			for asset in assets:
+				if asset is Dictionary:
+					ids[str((asset as Dictionary).get("asset_id", ""))] = true
+	return ids
 
 
 func _instantiate_hub() -> Hub:
