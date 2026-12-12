@@ -32,8 +32,8 @@ commands:
   lint: "gd-tools lint"
   format: "gd-tools format --check"
   typecheck: "godot --headless --path . --import"
-  build: "godot --headless --path . --export-release \"Windows Desktop\" builds/dino-yard-hub.exe"
-  verify_phase: "gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . --export-release \"Windows Desktop\" builds/dino-yard-hub.exe"
+  build: "New-Item -ItemType Directory -Force builds | Out-Null; godot --headless --path . --export-release \"Windows Desktop\" builds/dino-yard-hub.exe; if (-not (Test-Path builds/dino-yard-hub.exe)) { exit 1 }"
+  verify_phase: "gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && New-Item -ItemType Directory -Force builds | Out-Null && godot --headless --path . --export-release \"Windows Desktop\" builds/dino-yard-hub.exe; if (-not (Test-Path builds/dino-yard-hub.exe)) { exit 1 }"
 coverage:
   gate: 80
   scope: "new-code"
@@ -85,10 +85,10 @@ flag remains as belt-and-braces. `fetch: true` fetches before track
 branching. `watch_ci` is on with a 15-minute cap; no CI workflow exists yet,
 so PRs currently have no checks to watch. Export precondition (learned in
 track `20261212-retire-asset-risk`): `builds/` is gitignored and Godot does
-not create parent directories for `--export-release` — ensure `builds/`
-exists before exporting and assert `builds/dino-yard-hub.exe` exists on
-disk afterwards; a bare exit code is not proof (non-verbose runs can mask
-the failure).
+not create parent directories for `--export-release`. The configured
+build/verify commands therefore create `builds/` before exporting and assert
+`builds/dino-yard-hub.exe` exists on disk afterwards; a bare exit code is not
+proof (non-verbose runs can mask the failure).
 
 ## Development Commands
 
@@ -119,14 +119,18 @@ gd-tools format --check
 # Typecheck / import check (headless)
 godot --headless --path . --import
 
-# Build the Windows desktop export
+# Build the Windows desktop export (create builds/ first: Godot will not
+# create the parent directory, and a bare exit code is not proof — assert
+# the exe exists afterwards; see the configured build command above)
+New-Item -ItemType Directory -Force builds | Out-Null
 godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe
+if (-not (Test-Path builds/dino-yard-hub.exe)) { exit 1 }
 ```
 
 ### Before Committing
 
-```bash
-gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe
+```powershell
+gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && New-Item -ItemType Directory -Force builds | Out-Null && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe; if (-not (Test-Path builds/dino-yard-hub.exe)) { exit 1 }
 ```
 
 ## Phase & Task Workflow

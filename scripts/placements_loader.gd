@@ -35,6 +35,13 @@ func load_placements(placements_path: String) -> int:
 	var spawned := 0
 	for entry_value in placements:
 		if not (entry_value is Dictionary):
+			printerr(
+				"PlacementsLoader: skipping non-object placement entry: %s" % [str(entry_value)]
+			)
+			failures.append(
+				{"asset_id": "", "glb_path": "", "reason": "non-object placement entry"}
+			)
+			placement_failed.emit("", "")
 			continue
 		if spawn_entry(entry_value) != null:
 			spawned += 1
@@ -53,15 +60,51 @@ func spawn_entry(entry: Dictionary) -> Node3D:
 	var packed_scene := load(glb_path) as PackedScene
 	if packed_scene == null:
 		return _record_placement_failure(asset_id, glb_path)
+	var position = entry.get("position", [0.0, 0.0, 0.0])
+	if not _is_valid_position(position):
+		return _record_placement_failure(asset_id, glb_path)
 	var instance := packed_scene.instantiate() as Node3D
 	if instance == null:
 		return _record_placement_failure(asset_id, glb_path)
-	var position: Array = entry.get("position", [0.0, 0.0, 0.0])
+	apply_vertex_color_materials(instance)
 	instance.position = Vector3(float(position[0]), float(position[1]), float(position[2]))
 	instance.rotation.y = deg_to_rad(float(entry.get("rotation_y_deg", 0.0)))
 	instance.scale = Vector3.ONE * float(entry.get("scale", 1.0))
 	add_child(instance)
 	return instance
+
+
+static func apply_vertex_color_materials(root: Node) -> void:
+	## Enable vertex_color_use_as_albedo on every StandardMaterial3D surface
+	## under root: Polyfork GLBs carry their colour as vertex colors, which
+	## the Godot importer does not map to albedo by default (models otherwise
+	## render white/gray). Imported materials are shared resources; the flag
+	## is set in place and never saved back, so the change is process-local.
+	var instances: Array = []
+	if root is MeshInstance3D:
+		instances.append(root)
+	instances.append_array(root.find_children("*", "MeshInstance3D", true, false))
+	for node in instances:
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance == null or mesh_instance.mesh == null:
+			continue
+		for surface in mesh_instance.mesh.get_surface_count():
+			var material := mesh_instance.mesh.surface_get_material(surface)
+			if material is StandardMaterial3D:
+				(material as StandardMaterial3D).vertex_color_use_as_albedo = true
+
+
+func _is_valid_position(position) -> bool:
+	if not (position is Array):
+		return false
+	var values: Array = position
+	if values.size() < 3:
+		return false
+	return _is_number(values[0]) and _is_number(values[1]) and _is_number(values[2])
+
+
+func _is_number(value) -> bool:
+	return value is int or value is float
 
 
 func _record_placement_failure(asset_id: String, glb_path: String) -> Node3D:

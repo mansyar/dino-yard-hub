@@ -27,7 +27,7 @@ Run synchronously in the foreground on 2026-12-12; exit code 0.
 | Test | `gd-tools test --coverage --min 80` (first run, before deviation fix) | 1 | 83.5% lines / 84.0% branches, 14 passed / 1 failed of 15 — the only failure was the synthetic `<runner>.<engine>` entry escalating the six `push_error` messages from the required negative cases; every real assertion passed (see Deviations) |
 | Test | `gd-tools test --coverage --min 80` (final chain) | 0 | Coverage 83.5% lines, 84.0% branches (threshold 80%); 14 passed, 0 failed |
 | Build | `godot --headless --path . --import` | 0 | Project imported; `PlacementsLoader`/`ProofYard` global class cache registered |
-| Build | `godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe` | 0 | Windows Desktop export completed |
+| Build | `godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe` | 0 | **Corrected 2026-12-12 (review F1):** export actually failed at Phase 2 time (`builds/` missing); exe first produced and asserted in integrated.md |
 | Gate | `godot --headless --path . -s tools/manifest_verify.gd` | 0 | `manifest_verify: PASS (23 assets checked)` — T. rex manifest (1 asset), Prehistoric Valley manifest (22 assets) |
 
 ## Acceptance criteria

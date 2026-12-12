@@ -12,6 +12,9 @@ const WALK_CLIP := "Walk"
 var trex: Node3D
 var loader: PlacementsLoader
 var walk_player: AnimationPlayer
+var placements_path := PLACEMENTS_PATH
+var trex_path := TREX_PATH
+var _placements_loaded := false
 
 
 func _ready() -> void:
@@ -23,13 +26,33 @@ func build_proof() -> int:
 	## nothing new and returns the same total (placements + T. rex).
 	if trex != null:
 		return loader.get_child_count() + 1
-	loader = PlacementsLoader.new()
-	add_child(loader)
-	var spawned := loader.load_placements(PLACEMENTS_PATH)
-	if spawned < 0:
-		spawned = 0
-	var trex_scene := load(TREX_PATH) as PackedScene
+	if loader == null:
+		loader = PlacementsLoader.new()
+		add_child(loader)
+	var spawned := loader.get_child_count()
+	if not _placements_loaded:
+		spawned = loader.load_placements(placements_path)
+		if spawned < 0:
+			printerr(
+				(
+					"ProofYard: placements failed to load from '%s'; proof yard not built"
+					% placements_path
+				)
+			)
+			return -1
+		_placements_loaded = true
+	if not FileAccess.file_exists(trex_path):
+		printerr("ProofYard: T. rex scene file not found: '%s'" % trex_path)
+		return -1
+	var trex_scene := load(trex_path) as PackedScene
+	if trex_scene == null:
+		printerr("ProofYard: T. rex scene failed to load from '%s'" % trex_path)
+		return -1
 	trex = trex_scene.instantiate() as Node3D
+	if trex == null:
+		printerr("ProofYard: T. rex scene at '%s' did not instantiate a Node3D" % trex_path)
+		return -1
+	PlacementsLoader.apply_vertex_color_materials(trex)
 	trex.name = "TRex"
 	trex.position = Vector3.ZERO
 	trex.scale = Vector3.ONE

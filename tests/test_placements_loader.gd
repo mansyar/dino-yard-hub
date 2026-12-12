@@ -167,7 +167,85 @@ func test_load_placements_skips_non_object_entries() -> void:
 		0,
 		"non-object placements entries must be skipped, spawning nothing"
 	)
+	assert_eq(
+		loader.failures.size(),
+		1,
+		"non-object placements entries must record a failure, never drop silently"
+	)
 	loader.free()
+
+
+func test_spawn_entry_malformed_position_records_failure() -> void:
+	var entries := _placement_entries()
+	assert_gt(entries.size(), 0, "placements JSON must contain entries")
+	if entries.is_empty():
+		return
+	var glb_path := str((entries[0] as Dictionary).get("glb", ""))
+	var bad_positions: Array = [[1.0, 2.0], "not-an-array", [1.0, "x", 3.0]]
+	for bad_position in bad_positions:
+		var loader := PlacementsLoader.new()
+		var entry: Dictionary = (entries[0] as Dictionary).duplicate()
+		entry["position"] = bad_position
+		var spawned := loader.spawn_entry(entry)
+		assert_null(spawned, "malformed position entry must spawn nothing: %s" % str(bad_position))
+		assert_eq(
+			loader.failures.size(),
+			1,
+			"malformed position entry must record exactly one failure: %s" % str(bad_position)
+		)
+		assert_eq(loader.get_child_count(), 0, "malformed position entry must add no child")
+		loader.free()
+
+
+func test_spawned_instance_uses_vertex_color_as_albedo() -> void:
+	var entries := _placement_entries()
+	assert_gt(entries.size(), 0, "placements JSON must contain entries")
+	if entries.is_empty():
+		return
+	var loader := PlacementsLoader.new()
+	var spawned := loader.spawn_entry(entries[0])
+	assert_not_null(spawned, "first placements entry must spawn for the vertex-color check")
+	if spawned != null:
+		var found_colored_surface := false
+		var mesh_instances := spawned.find_children("*", "MeshInstance3D", true, false)
+		for node in mesh_instances:
+			var mesh_instance := node as MeshInstance3D
+			if mesh_instance == null or mesh_instance.mesh == null:
+				continue
+			for surface in mesh_instance.mesh.get_surface_count():
+				var material := mesh_instance.mesh.surface_get_material(surface)
+				if material is StandardMaterial3D and material.vertex_color_use_as_albedo:
+					found_colored_surface = true
+		assert_true(
+			found_colored_surface,
+			"spawned instance must carry a vertex-color-as-albedo surface material"
+		)
+	loader.free()
+
+
+func test_proof_yard_missing_inputs_return_failure() -> void:
+	var packed_scene := load(PROOF_SCENE_PATH) as PackedScene
+	assert_not_null(packed_scene, "proof yard scene must load: %s" % PROOF_SCENE_PATH)
+	if packed_scene == null:
+		return
+	var missing_trex_proof = packed_scene.instantiate()
+	missing_trex_proof.trex_path = "res://does-not-exist.glb"
+	assert_eq(
+		int(missing_trex_proof.build_proof()),
+		-1,
+		"missing T. rex GLB must make build_proof return -1 instead of erroring"
+	)
+	assert_null(missing_trex_proof.trex, "missing T. rex GLB must spawn no T. rex")
+	missing_trex_proof.free()
+	var missing_placements_proof = packed_scene.instantiate()
+	missing_placements_proof.placements_path = "res://does-not-exist.json"
+	assert_eq(
+		int(missing_placements_proof.build_proof()),
+		-1,
+		"missing placements file must make build_proof return -1 instead of masking the failure"
+	)
+	assert_null(missing_placements_proof.trex, "failed placements load must spawn no T. rex")
+	missing_placements_proof.free()
 
 
 func test_proof_yard_spawns_placements_plus_trex_idempotently() -> void:

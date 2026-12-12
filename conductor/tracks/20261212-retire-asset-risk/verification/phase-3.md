@@ -26,7 +26,7 @@ Run synchronously in the foreground on 2026-12-12; exit code 0.
 | Test | `gd-tools test --coverage --min 80` (standalone pre-chain run) | 0 | 17 passed / 0 failed; coverage 84.5% lines, 85.9% branches (threshold 80%) |
 | Test | `gd-tools test --coverage --min 80` (final chain) | 0 | 17 passed / 0 failed (14 Phase 1–2 tests still pass, +3 new walk-cycle tests); coverage 84.5% lines, 85.9% branches |
 | Build | `godot --headless --path . --import` | 0 | Project imported; new test script `.uid` generated |
-| Build | `godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe` | 0 | Windows Desktop export completed |
+| Build | `godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe` | 0 | **Corrected 2026-12-12 (review F1):** export actually failed at Phase 3 time (`builds/` missing); exe first produced and asserted in integrated.md |
 | Gate | `godot --headless --path . -s tools/manifest_verify.gd` | 0 | `manifest_verify: PASS (23 assets checked)` — T. rex manifest (1 asset), Prehistoric Valley manifest (22 assets) |
 
 ## Implementation (P3.T1)
