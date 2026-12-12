@@ -97,6 +97,19 @@ verdict against each item below. Note anything that needs fixing by evidence
 - Status: **ready-for-replaytest** — AC-8 remains **pending-human-gate** until
   the dad+son re-playtest records a verdict; this fix round marks no check
   passed and check #4 stays needs-work above.
+- Primary verification (2026-12-13): the primary agent independently viewed
+  `phase-3-after.png` (whole yard visible; T. rex and all five signs
+  unobscured and legible; distinct per-door colours/motifs; sandy path with
+  stepping stones; plane edge fully hidden by hills/trees/volcano/clouds) and
+  re-ran the exact Phase 3 chain — exit `0`: lint clean, format clean (19
+  files), 73/73 tests, 92.2% lines / 90.9% branches (gate 80%), import clean,
+  Windows export produced `builds/dino-yard-hub.exe`, `manifest_verify: PASS
+  (23 assets checked)`. Proof-yard scene/script/tests diff against the fix
+  base is empty; `hub_trex.gd` and `project.godot` untouched. The phase guard
+  flags this fix round only because its parser misreads the Phase 3 Touches
+  parenthetical and treats the brief-authorized evidence PNG as conductor
+  state; the brief's Touches list governs and was followed. Generated
+  untracked `.png.import` sidecars were removed after verification.
 
 ## Evidence paths
 
