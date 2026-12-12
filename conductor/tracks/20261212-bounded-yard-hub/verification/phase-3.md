@@ -52,13 +52,55 @@ verdict against each item below. Note anything that needs fixing by evidence
   outside-fence border, distant hills/volcano/clouds, per-door identity
   colours + motifs, fence softening, bunting/pebbles). No movement, bounds,
   input, door-logic, animation, camera-behaviour, or proof-yard changes.
-- After-shot evidence: `phase-3-after.png` (same fixed camera/capture tool).
-- Status: in progress. AC-8 remains **pending-human-gate** until the dad+son
-  re-playtest records a verdict; this fix round does not mark any check passed.
+- After-shot evidence: `phase-3-after.png` (same fixed camera/capture tool;
+  minor pitch lift -0.69 to -0.62 rad so the hills/volcano/clouds read, ground
+  plane enlarged 80 to 180 — whole yard still framed).
+- Landed (visual dressing only; no movement, bounds, input, door-logic,
+  animation, or proof-yard changes):
+  - Layered ground patches inside the yard and a warm sandy path from spawn
+    toward the door row with stepping stones to each of the five doors.
+  - Chunky tufts/ferns/flowers/bushes/rocks in the inside corners and along
+    the fence, all clear of the clamp area, door lanes, and the main path.
+  - Wider Valley placements kept outside the fence as a lush border (they
+    were previously pruned; placement count semantics inside the yard are
+    unchanged at 10), plus procedural trees outside, a horizon hill ring,
+    one friendly volcano, and rounded clouds so the ground-plane edge is gone.
+  - Fence softening: flowers/vines at intervals, harmless bunting between the
+    door lintels, egg stones outside the walking area, slight deterministic
+    post variation. Fence bounds/collision unchanged.
+  - Per-door identity (appearance only): distinct chunky frame colours and
+    friendly basic-shape motifs — PROGRAM green + card/arrow, TRUCKS orange +
+    wheel, SPACE deep blue/purple + rocket, FARM warm yellow/green + leaf,
+    DRIVE teal/red + road stripe — with higher-contrast toy-like sign boards
+    (white Fredoka). Every door still reads calmly locked.
+- Automated evidence (2026-12-13, base `6b245e6`): start-of-round tests
+  72 passed / 2 failed (test-expectation mismatches only, fixed in-round);
+  final exact chain green — `gd-tools lint` OK, `gd-tools format --check` OK,
+  `gd-tools test --coverage --min 80` 73 passed at 92.2% line coverage,
+  import + Windows Desktop export OK, `manifest_verify` PASS (23 assets).
+  New/changed tests: `tests/test_hub_decoration.gd` (decoration layers,
+  idempotency, flora clearance, stepping stones, layer stepping, outside
+  border/volcano/clouds, unchanged bounds constants, source scan),
+  door-identity assertions in `tests/test_hub_doors.gd`, separate-outside
+  semantics in `tests/test_hub_scene.gd`.
+- Screenshot self-check (fix agent viewed `phase-3-after.png`): whole yard
+  framed, T. rex unobscured at centre, all five signs legible and unobscured,
+  doors calmly locked with distinct colours/motifs, plane edge hidden behind
+  hills/trees/clouds, volcano visible top-left. One art iteration was made
+  after the first capture (hill colours deepened to greens, cloud moved off
+  the volcano crater) and re-captured.
+- Deviations: wider outside-fence placements kept as border instead of
+  pruned (scenery placement only); camera pitch minor lift and larger ground
+  plane (framing only, still fixed/wide); new decoration in
+  `scripts/hub_decoration.gd` built by `Hub.build_hub()`; `project.godot`
+  untouched.
+- Status: **ready-for-replaytest** — AC-8 remains **pending-human-gate** until
+  the dad+son re-playtest records a verdict; this fix round marks no check
+  passed and check #4 stays needs-work above.
 
 ## Evidence paths
 
 - This file: `conductor/tracks/20261212-bounded-yard-hub/verification/phase-3.md`
 - `phase-3-before.png` — before-capture of the bare hub (same directory)
-- `phase-3-after.png` — after-capture once fix round 1 lands (same directory)
+- `phase-3-after.png` — fix-round-1 after-capture (same directory)
 - Playtest artifacts (screenshots/video/notes), if captured: to be added by the human

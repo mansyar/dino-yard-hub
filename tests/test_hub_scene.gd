@@ -181,7 +181,7 @@ func test_build_hub_with_missing_placements_returns_failure() -> void:
 	hub.free()
 
 
-func test_prune_outside_yard_keeps_inside_and_nonspatial_children() -> void:
+func test_separate_outside_yard_keeps_inside_and_nonspatial_children() -> void:
 	var hub := Hub.new()
 	var parent := Node3D.new()
 	hub.add_child(parent)
@@ -193,9 +193,13 @@ func test_prune_outside_yard_keeps_inside_and_nonspatial_children() -> void:
 	parent.add_child(outside)
 	var plain := Node.new()
 	parent.add_child(plain)
-	hub._prune_outside_yard(parent)
-	assert_true(parent.is_ancestor_of(inside), "in-yard children must be kept")
-	assert_false(parent.is_ancestor_of(outside), "out-of-yard children must be pruned")
+	hub._separate_outside_yard(parent)
+	assert_true(parent.is_ancestor_of(inside), "in-yard children must stay in the loader")
+	assert_false(parent.is_ancestor_of(outside), "outside pieces must leave the loader")
+	var keeper := hub.get_node_or_null("OutsideScenery")
+	assert_not_null(keeper, "outside pieces must move under OutsideScenery")
+	if keeper != null:
+		assert_true(keeper.is_ancestor_of(outside), "outside pieces must be kept, not freed")
 	assert_true(parent.is_ancestor_of(plain), "non-spatial children must be left alone")
 	hub.free()
 

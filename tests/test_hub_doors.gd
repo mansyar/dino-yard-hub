@@ -7,10 +7,12 @@ extends GdToolsTest
 
 const HUB_SCENE_PATH := "res://scenes/hub.tscn"
 const EXPECTED_WORDS := ["PROGRAM", "TRUCKS", "SPACE", "FARM", "DRIVE"]
+const EXPECTED_MOTIFS := ["card", "wheel", "rocket", "leaf", "road"]
 const HUB_SCRIPT_PATHS := [
 	"res://scripts/hub.gd",
 	"res://scripts/hub_door.gd",
 	"res://scripts/hub_trex.gd",
+	"res://scripts/hub_decoration.gd",
 	"res://scenes/hub.tscn",
 ]
 
@@ -50,6 +52,24 @@ func test_hub_builds_five_doors_with_sign_texts() -> void:
 					"door %d sign font must be Fredoka" % index
 				)
 		assert_not_null(door.get_panel(), "door %d must carry a door panel" % index)
+		assert_eq(
+			door.get_motif_kind(),
+			EXPECTED_MOTIFS[index],
+			"door %d (%s) must carry its own picture motif" % [index, EXPECTED_WORDS[index]]
+		)
+		var motif := door.get_motif()
+		assert_not_null(motif, "door %d must carry a built motif on its panel" % index)
+		if motif != null:
+			assert_true(motif.get_child_count() > 0, "door %d motif must have toy shapes" % index)
+		assert_not_null(door.get_frame_material(), "door %d must carry a frame material" % index)
+		assert_not_null(door.get_sign_material(), "door %d must carry a sign material" % index)
+		if door.get_panel_material() != null:
+			assert_eq(
+				door.get_panel_material().albedo_color,
+				HubDoor.panel_color_for_word(EXPECTED_WORDS[index]),
+				"door %d panel must wear its tinted colour" % index
+			)
+	_check_door_identity_helpers_cover_every_word_and_fallback()
 	hub.free()
 
 
@@ -100,6 +120,60 @@ func test_build_doors_is_idempotent() -> void:
 	if doors_node != null:
 		assert_eq(doors_node.get_child_count(), 5, "a second call must build nothing new")
 	hub.free()
+
+
+func _check_door_identity_helpers_cover_every_word_and_fallback() -> void:
+	var frame_colors: Array[Color] = []
+	for index in EXPECTED_WORDS.size():
+		var word: String = EXPECTED_WORDS[index]
+		assert_eq(
+			HubDoor.motif_for_word(word),
+			EXPECTED_MOTIFS[index],
+			"%s must carry the %s motif" % [word, EXPECTED_MOTIFS[index]]
+		)
+		assert_eq(
+			HubDoor.panel_color_for_word(word),
+			HubDoor.panel_color_for_word(word),
+			"%s panel colour must be stable" % word
+		)
+		assert_false(
+			HubDoor.sign_color_for_word(word) == HubDoor.frame_color_for_word(word),
+			"%s sign board must contrast with its frame" % word
+		)
+		frame_colors.append(HubDoor.frame_color_for_word(word))
+	for first in frame_colors.size():
+		for second in range(first + 1, frame_colors.size()):
+			assert_false(
+				frame_colors[first] == frame_colors[second],
+				"every door frame colour must be distinct (%d vs %d)" % [first, second]
+			)
+	assert_eq(
+		HubDoor.frame_color_for_word("MYSTERY"),
+		Color(0.45, 0.32, 0.20),
+		"an unknown word must fall back to the wood frame"
+	)
+	assert_eq(
+		HubDoor.motif_for_word("MYSTERY"),
+		"card",
+		"an unknown word must fall back to the card motif"
+	)
+	assert_eq(
+		HubDoor.panel_color_for_word("MYSTERY"),
+		Color(0.36, 0.40, 0.46),
+		"an unknown word must fall back to the plain panel"
+	)
+	assert_eq(
+		HubDoor.sign_color_for_word("MYSTERY"),
+		Color(0.45, 0.32, 0.20),
+		"an unknown word must fall back to the wood sign board"
+	)
+	var door := HubDoor.new()
+	door.build_visuals("SPACE")
+	assert_eq(door.get_motif_kind(), "rocket", "a built SPACE door must carry the rocket motif")
+	assert_not_null(door.get_motif(), "a built door must carry its motif node")
+	assert_false(door.is_open(), "a decorated door must still never open")
+	assert_true(door.is_locked(), "a decorated door must stay locked")
+	door.free()
 
 
 func test_collect_doors_without_doors_node_is_no_op() -> void:
