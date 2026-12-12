@@ -42,14 +42,17 @@
 - **Covers:** FR-5, FR-6, FR-7, AC-5, AC-6, AC-7
 - **Touches:** `scenes/hub.tscn`, `scripts/hub.gd`, `scripts/hub_door.gd`, `project.godot`, `tests/**`, `conductor/tracks/20261212-bounded-yard-hub/**`
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && New-Item -ItemType Directory -Force builds | Out-Null && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe && godot --headless --path . -s tools/manifest_verify.gd; if (-not (Test-Path builds/dino-yard-hub.exe)) { exit 1 }`
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 58e9966
+- **Evidence:** conductor/tracks/20261212-bounded-yard-hub/verification/phase-2.md
 
-- [ ] **P2.T1: Five doors and word signs** — covers: FR-5
-  - [ ] **P2.T1.1: Doorway props along the far yard edge, each locked/dimmed, with a chunky Fredoka Label3D sign: PROGRAM, TRUCKS, SPACE, FARM, DRIVE**
-  - [ ] **P2.T1.2: Headless hub-build test finds all five doors and sign texts (AC-5)**
-- [ ] **P2.T2: Proximity highlight and wiggle interaction** — covers: FR-6, FR-7
-  - [ ] **P2.T2.1: Nearest door in range gets a steady highlight (no strobe); interact press plays a soft wiggle; door remains locked — including PROGRAM (opens in RM-4)**
-  - [ ] **P2.T2.2: Headless tests: nearest-door selection, wiggle state, doors never open (AC-6); assert no timer/score/fail/quit logic and no banned words on signs (AC-7)**
+- [x] **P2.T1: Five doors and word signs** — covers: FR-5
+  - [x] **P2.T1.1: Doorway props along the far yard edge, each locked/dimmed, with a chunky Fredoka Label3D sign: PROGRAM, TRUCKS, SPACE, FARM, DRIVE**
+  - [x] **P2.T1.2: Headless hub-build test finds all five doors and sign texts (AC-5)**
+- [x] **P2.T2: Proximity highlight and wiggle interaction** — covers: FR-6, FR-7
+  - [x] **P2.T2.1: Nearest door in range gets a steady highlight (no strobe); interact press plays a soft wiggle; door remains locked — including PROGRAM (opens in RM-4)**
+  - [x] **P2.T2.2: Headless tests: nearest-door selection, wiggle state, doors never open (AC-6); assert no timer/score/fail/quit logic and no banned words on signs (AC-7)**
 
 ## Phase 3: Dad+son gamepad playtest gate
 

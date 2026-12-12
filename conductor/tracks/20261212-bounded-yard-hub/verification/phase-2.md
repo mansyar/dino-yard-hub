@@ -49,3 +49,22 @@ None. All changes stayed within the brief's Touches (`scenes/hub.tscn`, `scripts
 - One test fix during verification (attempt 1 of 2): the AC-7 source grep initially false-positived on `hub_door.gd` because that file legitimately contains the banned-word list in its `BANNED_WORDS` constant; the test now excludes that single definition line and still asserts no banned pressure copy anywhere else in the hub sources/scene.
 - Wiggle and highlight logic are pure/static, step-driven helpers (`HubDoor.step_wiggle`, `nearest_door_index`, `emission_energy_for_highlighted`) plus thin `_physics_process` glue in `Hub`, keeping the ≥80% coverage gate satisfied on new code (90.9% lines / 91.1% branches overall).
 - Phase 1 behavior is preserved: all pre-existing suites still pass in the same 65-test run.
+
+## Primary verification
+
+- Verified independently by the primary agent on the squashed checkpoint
+  `58e9966` (phase guard `ok: true`, no state or secret violations;
+  `scripts/hub_door.gd.uid` is the only outside-Touches file, accepted as the
+  Godot-generated companion of an in-Touches script).
+- Command: the exact Phase 2 verification chain from `plan.md` — exit `0`.
+  Summary: lint clean (16 files formatted), 65/65 tests passed, coverage
+  90.9% lines / 91.1% branches (gate 80%), headless import clean, Windows
+  export produced `builds/dino-yard-hub.exe`, `manifest_verify: PASS (23 assets checked)`.
+- AC-6/AC-7 spot-check by the primary: `HubDoor.is_open()` is structurally
+  always `false` (PROGRAM included); highlight is a constant emission energy
+  (`emission_energy_for_highlighted`), never pulsing; a source grep of the hub
+  scripts finds no `quit`/`timer`/`score` APIs and no banned pressure copy
+  outside the `BANNED_WORDS` definition itself.
+- Generated untracked `.png.import` sidecars under the archived RM-2
+  verification directory were removed after verification to keep the tree
+  clean; they are not tracked.
