@@ -26,7 +26,7 @@ verdict against each item below. Note anything that needs fixing by evidence
 | 1 | Child steers with the left stick | _to record_ | pending |
 | 2 | Screen-fixed directions are intuitive (up = up on screen) | _to record_ | pending |
 | 3 | Comfortable speed; no seasickness | _to record_ | pending |
-| 4 | Child finds a door, sign words legible at desk distance | _to record_ | pending |
+| 4 | Child finds a door, sign words legible at desk distance | **needs-work** — playtest observation (2026-12-13, via control tower): "The hub is so bare." Flat single-colour ground, bare fence rectangle, five identical grey doors, no path/flora/depth; the giant ground-plane edge is visible on all sides. Evidence: `phase-3-before.png` (before-capture from the same fixed camera, 2026-12-13). Sign words themselves are legible; the yard dressing is the failing part. Fix round 1 (decoration) in progress — re-playtest required before this check can pass. | needs-work |
 | 5 | Steady highlight reads (no strobe) | _to record_ | pending |
 | 6 | Button press wiggles the door; door stays locked | _to record_ | pending |
 | 7 | Child's own paraphrase of how to move/act recorded verbatim | _to record verbatim_ | pending |
@@ -42,7 +42,23 @@ verdict against each item below. Note anything that needs fixing by evidence
   legibility font size). Record it here as an observation; do not silently
   expand this track's scope.
 
+## Fix rounds
+
+### Fix round 1 — hub decoration (2026-12-13)
+
+- Trigger: check #4 needs-work ("The hub is so bare"), recorded above with
+  `phase-3-before.png` as evidence.
+- Scope: visual dressing only (ground patches/paths, flora inside corners and
+  outside-fence border, distant hills/volcano/clouds, per-door identity
+  colours + motifs, fence softening, bunting/pebbles). No movement, bounds,
+  input, door-logic, animation, camera-behaviour, or proof-yard changes.
+- After-shot evidence: `phase-3-after.png` (same fixed camera/capture tool).
+- Status: in progress. AC-8 remains **pending-human-gate** until the dad+son
+  re-playtest records a verdict; this fix round does not mark any check passed.
+
 ## Evidence paths
 
 - This file: `conductor/tracks/20261212-bounded-yard-hub/verification/phase-3.md`
+- `phase-3-before.png` — before-capture of the bare hub (same directory)
+- `phase-3-after.png` — after-capture once fix round 1 lands (same directory)
 - Playtest artifacts (screenshots/video/notes), if captured: to be added by the human
