@@ -26,7 +26,7 @@ verdict against each item below. Note anything that needs fixing by evidence
 | 1 | Child steers with the left stick | _to record_ | pending |
 | 2 | Screen-fixed directions are intuitive (up = up on screen) | _to record_ | pending |
 | 3 | Comfortable speed; no seasickness | _to record_ | pending |
-| 4 | Child finds a door, sign words legible at desk distance | **needs-work** — playtest observation (2026-12-13, via control tower): "The hub is so bare." Flat single-colour ground, bare fence rectangle, five identical grey doors, no path/flora/depth; the giant ground-plane edge is visible on all sides. Evidence: `phase-3-before.png` (before-capture from the same fixed camera, 2026-12-13). Sign words themselves are legible; the yard dressing is the failing part. Fix round 1 (decoration) in progress — re-playtest required before this check can pass. | needs-work |
+| 4 | Child finds a door, sign words legible at desk distance | **needs-work** — playtest observation (2026-12-13, via control tower): "The hub is so bare." Flat single-colour ground, bare fence rectangle, five identical grey doors, no path/flora/depth; the giant ground-plane edge is visible on all sides. Evidence: `phase-3-before.png` (before-capture from the same fixed camera, 2026-12-13). Sign words themselves are legible; the yard dressing is the failing part. Fix round 1 (decoration) landed and was re-playtested 2026-12-13 (dad+son, via control tower): verdict **"not good enough"** — this check stays needs-work. Defects seen in `phase-3-round1-before.png`: ground patches read as flat pale-green oval decals (regular/evenly spaced) with an empty mid-ground; the path is a hard-edged rectangular T with one pale apron plank spanning all five doors and stepping stones sitting beside the path like grey puddles; door motifs are tiny/washed-out (PROGRAM icon unreadable, TRUCKS wheel a small dark dot, DRIVE like a vent) and panels pale against frames; the volcano is a plain brown cone cropped by the top edge with a cotton-ball cloud on the crater, top clouds flat white blobs clipped by the frame, hills smooth featureless single-green blobs; trees sparse lollipops/discs on thin trunks, bushes uniform half-buried spheres along the fence, the egg nest reads as a white fried-egg blob, shadows harsh dark pools. Fix round 2 (final automated polish) required; AC-8 stays pending-human-gate and no check is marked passed by the agent. | needs-work |
 | 5 | Steady highlight reads (no strobe) | _to record_ | pending |
 | 6 | Button press wiggles the door; door stays locked | _to record_ | pending |
 | 7 | Child's own paraphrase of how to move/act recorded verbatim | _to record verbatim_ | pending |
@@ -111,9 +111,27 @@ verdict against each item below. Note anything that needs fixing by evidence
   state; the brief's Touches list governs and was followed. Generated
   untracked `.png.import` sidecars were removed after verification.
 
+### Fix round 2 — polish pass (2026-12-13, final automated round)
+
+- Trigger: round-1 re-playtest verdict "not good enough" on check #4
+  (recorded in the table above; evidence `phase-3-round1-before.png`).
+- Scope: polish the round-1 dressing to fix exactly the five defect groups
+  recorded above (irregular multi-tone ground + worn spawn patch; organic
+  slab path with stones ON it and per-door pads; richer door panels with
+  big bold motifs and toy-like signs; smaller volcano fully in frame with
+  crater rim + smoke puffs, layered hills, unclipped puffy clouds; denser
+  varied vegetation incl. right side/foreground corners, egg nest rebuilt
+  or removed; warmer light/softer shadows). Visual dressing only — no
+  movement, bounds, input, door-logic, animation, or proof-yard changes.
+- Before evidence: `phase-3-round1-before.png` (round-1 build, same fixed
+  camera/capture tool). After evidence and automated results to be appended
+  by the fix agent; status must return to ready-for-replaytest with AC-8
+  still pending-human-gate.
+
 ## Evidence paths
 
 - This file: `conductor/tracks/20261212-bounded-yard-hub/verification/phase-3.md`
 - `phase-3-before.png` — before-capture of the bare hub (same directory)
 - `phase-3-after.png` — fix-round-1 after-capture (same directory)
+- `phase-3-round1-before.png` — round-1 build judged "not good enough" (before-capture for fix round 2, same directory)
 - Playtest artifacts (screenshots/video/notes), if captured: to be added by the human
