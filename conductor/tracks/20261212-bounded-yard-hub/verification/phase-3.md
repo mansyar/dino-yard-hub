@@ -164,6 +164,37 @@ verdict against each item below. Note anything that needs fixing by evidence
   round 1). AC-8 stays **pending-human-gate**; table check #4 stays
   **needs-work**; no check is marked passed by the agent.
 
+- Primary verification, fix round 2 (2026-12-13): the primary agent
+  independently viewed `phase-3-round2-after.png` against
+  `phase-3-round1-before.png` and confirms each defect group visibly
+  improved: ground patches are now small clustered irregular multi-tone
+  clusters (no longer evenly-spaced pale ovals) with a worn dirt patch at
+  spawn and denser mid-ground flower/tuft accents; the path is an organic
+  overlapping-slab T with stepping stones on it and a separate pad per
+  door (no single plank apron, no side puddles); door panels are richer
+  with chunky frames/finials and big motifs (code blocks+arrow, truck
+  profile+big wheels, rocket+planet, barn+leaf, vanishing road+dashes),
+  signs thick white-on-colour and every word legible; the volcano is
+  smaller and fully in frame with crater rim and separated smoke puffs
+  (its small warm-tinted crater disc is a residual the human gate should
+  judge), hills read as layered bands, clouds smaller/puffy/unclipped;
+  vegetation is denser and varied including right side and foreground
+  corners, the egg nest rebuilt with a twig rim, shadows softer/warmer.
+  Residuals noted for the human gate: right-hand palms still slightly
+  star-like, one tall trunk exits the top of frame (also in round 1).
+  The primary agent re-ran the exact Phase 3 chain — exit `0`: lint
+  clean, format clean (19 files), 74/74 tests, 93.5% lines / 92.3%
+  branches (gate 80%), import clean, Windows export produced
+  `builds/dino-yard-hub.exe`, `manifest_verify: PASS (23 assets)`.
+  Diff against fix base `7d17149` touches only decoration/door/scene-
+  lighting/tests/evidence; proof-yard scene/script/tests, `hub_trex.gd`,
+  and `project.godot` diffs are empty. The phase guard flags this round
+  only for the brief-authorized evidence PNG (its Touches parser misreads
+  the Phase 3 parenthetical) — the brief governs. Status:
+  **ready-for-replaytest**; AC-8 remains **pending-human-gate** and check
+  #4 stays **needs-work** until the dad+son re-playtest records a verdict.
+  This was the second and final automated fix round (attempts exhausted).
+
 ## Evidence paths
 
 - This file: `conductor/tracks/20261212-bounded-yard-hub/verification/phase-3.md`
