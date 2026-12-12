@@ -31,8 +31,8 @@ exclude = [
 max_line_length = 100
 
 [coverage]
-enabled = false
-min_percent = 0
+enabled = true
+min_percent = 80
 format = "html"
 output_dir = ".gd-tools/coverage"
 exclude = [
