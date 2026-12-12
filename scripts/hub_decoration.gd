@@ -2,19 +2,16 @@ class_name HubDecoration
 extends Node3D
 
 ## Storybook dressing for the bounded yard hub: layered grass patches,
-## sandy paths, inside-corner flora, a lush outside border, and distant
-## hills, volcano, and clouds. Visual only: no colliders or gameplay
-## effects. Built by Hub.build_hub(); build_decoration() is idempotent.
-## Inside flora stays inside the fence but outside the playable clamp
-## (plus margin), off the path, and clear of door lanes.
+## sandy paths, bunting, and distant hills, volcano, and clouds. Visual
+## only: no colliders or gameplay effects. Built by Hub.build_hub();
+## build_decoration() is idempotent. Vegetation and rock models are
+## Polyfork kit assets spawned through PlacementsLoader (shared + hub
+## placements); only simple geometric dressing is procedural here.
 
 const GROUND_GROUP := "GroundPatches"
 const PATHS_GROUP := "Paths"
-const INSIDE_FLORA_GROUP := "InsideFlora"
-const FENCE_SOFTENING_GROUP := "FenceSoftening"
-const OUTSIDE_BORDER_GROUP := "OutsideBorder"
+const BUNTING_GROUP := "Bunting"
 const HILLS_GROUP := "HillsAndSky"
-const CLAMP_MARGIN := 1.2
 const PATCH_Y := 0.02
 const DIRT_Y := 0.035
 const MAIN_PATH_Y := 0.055
@@ -22,18 +19,6 @@ const DOOR_ROW_PATH_Y := 0.085
 const DOOR_PAD_Y := 0.1
 const STEPPING_STONE_Y := 0.12
 const SPAWN_POSITION := Vector3(0.0, 0.0, 4.0)
-const BUSH_COLORS := [
-	Color(0.30, 0.55, 0.26),
-	Color(0.38, 0.62, 0.28),
-	Color(0.50, 0.66, 0.30),
-	Color(0.24, 0.48, 0.30),
-]
-const FLOWER_COLORS := [
-	Color(0.95, 0.45, 0.62),
-	Color(0.98, 0.75, 0.25),
-	Color(0.97, 0.95, 0.90),
-	Color(0.95, 0.55, 0.30),
-]
 const ROCK_COLORS := [Color(0.55, 0.53, 0.50), Color(0.62, 0.56, 0.46), Color(0.48, 0.48, 0.52)]
 const BUNTING_COLORS := [
 	Color(0.92, 0.40, 0.38),
@@ -72,9 +57,7 @@ func build_decoration() -> void:
 		return
 	_build_ground_patches()
 	_build_paths()
-	_build_inside_flora()
-	_build_fence_softening()
-	_build_outside_border()
+	_build_bunting()
 	_build_hills_and_sky()
 
 
@@ -131,123 +114,6 @@ static func worn_dirt_specs() -> Array:
 		[Vector3(-1.7, DIRT_Y, 5.4), Vector2(1.4, 1.0), Color(0.66, 0.56, 0.4), -0.5],
 		[Vector3(1.8, DIRT_Y, 3.2), Vector2(1.3, 0.95), Color(0.59, 0.49, 0.34), 0.9],
 		[Vector3(0.4, DIRT_Y, 6.1), Vector2(1.5, 1.0), Color(0.64, 0.54, 0.38), 0.1],
-	]
-
-
-static func midground_accent_positions() -> Array[Vector3]:
-	## Small tuft/pebble/flower spots through the mid-ground quadrants:
-	## off the path, clear of the spawn and every door lane.
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 777001
-	var positions: Array[Vector3] = []
-	var attempts := 0
-	while positions.size() < 38 and attempts < 500:
-		attempts += 1
-		var pos := Vector3(rng.randf_range(-12.4, 12.4), 0.0, rng.randf_range(-4.4, 9.2))
-		if absf(pos.x) < 2.1:
-			continue
-		if Vector2(pos.x - SPAWN_POSITION.x, pos.z - SPAWN_POSITION.z).length() < 2.4:
-			continue
-		positions.append(pos)
-	return positions
-
-
-static func inside_flora_positions() -> Array[Vector3]:
-	## Low-flora spots inside the fence: corners and edge strips only,
-	## every spot clear of the playable clamp, the main path, and the
-	## door approach lanes (see is_extra_flora_position_clear).
-	return [
-		Vector3(-12.6, 0.0, 8.9),
-		Vector3(-11.9, 0.0, 7.7),
-		Vector3(12.6, 0.0, 8.9),
-		Vector3(11.9, 0.0, 7.7),
-		Vector3(-12.6, 0.0, -9.0),
-		Vector3(-12.0, 0.0, -7.8),
-		Vector3(12.6, 0.0, -9.0),
-		Vector3(12.0, 0.0, -7.8),
-		Vector3(-13.0, 0.0, 0.0),
-		Vector3(-12.4, 0.0, 3.8),
-		Vector3(-12.4, 0.0, -3.8),
-		Vector3(13.0, 0.0, 0.0),
-		Vector3(12.4, 0.0, 3.8),
-		Vector3(12.4, 0.0, -3.8),
-		Vector3(-8.5, 0.0, 9.2),
-		Vector3(8.5, 0.0, 9.2),
-		Vector3(-3.5, 0.0, 9.3),
-		Vector3(3.5, 0.0, 9.3),
-		Vector3(-12.8, 0.0, 5.9),
-		Vector3(12.8, 0.0, -5.9),
-		Vector3(-12.8, 0.0, -5.9),
-		Vector3(12.8, 0.0, 5.9),
-	]
-
-
-static func outside_border_positions() -> Array[Vector3]:
-	## Low border spots just outside the fence on all four sides: a
-	## hedge-and-rock line that softens the fence rectangle and carries
-	## the eye outward to the trees and hills.
-	return [
-		Vector3(-18.0, 0.0, -12.0),
-		Vector3(-14.5, 0.0, -13.0),
-		Vector3(-10.5, 0.0, -12.2),
-		Vector3(-6.0, 0.0, -13.0),
-		Vector3(-1.5, 0.0, -12.2),
-		Vector3(3.0, 0.0, -13.0),
-		Vector3(7.5, 0.0, -12.2),
-		Vector3(12.0, 0.0, -13.0),
-		Vector3(16.5, 0.0, -12.2),
-		Vector3(-15.6, 0.0, -8.0),
-		Vector3(-16.2, 0.0, -4.0),
-		Vector3(-15.6, 0.0, 0.0),
-		Vector3(-16.2, 0.0, 4.0),
-		Vector3(-15.6, 0.0, 8.0),
-		Vector3(15.6, 0.0, -8.0),
-		Vector3(16.2, 0.0, -4.0),
-		Vector3(15.6, 0.0, 0.0),
-		Vector3(16.2, 0.0, 4.0),
-		Vector3(15.6, 0.0, 8.0),
-		Vector3(-12.0, 0.0, 12.0),
-		Vector3(-7.0, 0.0, 12.6),
-		Vector3(7.0, 0.0, 12.6),
-		Vector3(12.0, 0.0, 12.0),
-		Vector3(-17.0, 0.0, 12.0),
-		Vector3(17.0, 0.0, 12.0),
-		Vector3(17.8, 0.0, -1.5),
-		Vector3(18.4, 0.0, 2.5),
-		Vector3(17.8, 0.0, 6.0),
-		Vector3(19.0, 0.0, 10.5),
-		Vector3(-18.4, 0.0, 13.5),
-		Vector3(-15.5, 0.0, 15.0),
-		Vector3(15.5, 0.0, 15.0),
-		Vector3(18.4, 0.0, 13.5),
-		Vector3(-20.0, 0.0, 16.5),
-		Vector3(20.0, 0.0, 16.5),
-	]
-
-
-static func tree_specs() -> Array:
-	## Chunky border trees as tuples [pos, kind, scale, color, yaw],
-	## filling far corners, side strips, and foreground corners.
-	return [
-		[Vector3(-21, 0, -17), "round", 1.25, Color(0.34, 0.6, 0.28), 0.0],
-		[Vector3(-13, 0, -20), "pine", 1.0, Color(0.26, 0.52, 0.3), 0.0],
-		[Vector3(19, 0, -17), "round", 1.2, Color(0.42, 0.64, 0.3), 0.0],
-		[Vector3(12.5, 0, -20.5), "pine", 1.05, Color(0.3, 0.54, 0.28), 0.0],
-		[Vector3(-22.5, 0, -8), "palm", 1.1, Color(0.36, 0.64, 0.3), 0.0],
-		[Vector3(22.5, 0, -10), "palm", 1.0, Color(0.4, 0.62, 0.28), 0.0],
-		[Vector3(-21.5, 0, 5), "round", 1.1, Color(0.38, 0.61, 0.29), 0.0],
-		[Vector3(21.5, 0, 7), "pine", 1.1, Color(0.28, 0.51, 0.31), 0.0],
-		[Vector3(-19, 0, 15), "pine", 1.0, Color(0.32, 0.55, 0.29), 0.0],
-		[Vector3(19, 0, 15), "round", 1.05, Color(0.44, 0.63, 0.31), 0.0],
-		[Vector3(-6, 0, -21), "round", 0.95, Color(0.36, 0.59, 0.27), 0.0],
-		[Vector3(6.5, 0, -21.5), "round", 0.95, Color(0.39, 0.63, 0.29), 0.0],
-		[Vector3(24.5, 0, 1), "round", 1.3, Color(0.36, 0.62, 0.28), 0.7],
-		[Vector3(23.5, 0, -15), "pine", 1.05, Color(0.27, 0.53, 0.3), 1.9],
-		[Vector3(-20.5, 0, 18.5), "round", 1.2, Color(0.4, 0.62, 0.29), 2.6],
-		[Vector3(20.5, 0, 18.5), "palm", 1.15, Color(0.38, 0.64, 0.3), 1.2],
-		[Vector3(-16.5, 0, 19.5), "pine", 1.0, Color(0.3, 0.54, 0.31), 0.4],
-		[Vector3(16.5, 0, 19.5), "round", 1.1, Color(0.43, 0.63, 0.3), 2.1],
-		[Vector3(25, 0, 12), "pine", 1.1, Color(0.29, 0.52, 0.29), 2.9],
 	]
 
 
@@ -350,28 +216,6 @@ static func cloud_positions() -> Array[Vector3]:
 	]
 
 
-static func is_extra_flora_position_clear(position: Vector3) -> bool:
-	## True when an inside-fence flora spot stays clear of the clamp
-	## (plus margin), the path corridor, and every door lane.
-	if not Hub.within_half_extents(position, Hub.FENCE_HALF_EXTENTS):
-		return false
-	var clamp_half := HubTrex.YARD_HALF_EXTENTS
-	var inside_clamp_margin := (
-		absf(position.x) <= clamp_half.x + CLAMP_MARGIN
-		and absf(position.z) <= clamp_half.y + CLAMP_MARGIN
-	)
-	if inside_clamp_margin:
-		return false
-	if absf(position.x) < 1.8 and position.z > HubDoor.DOOR_ROW_Z and position.z < 8.0:
-		return false
-	for door_position in HubDoor.all_door_positions():
-		var in_lane_x := absf(position.x - door_position.x) < 1.8
-		var in_lane_z := position.z > door_position.z and position.z < door_position.z + 3.4
-		if in_lane_x and in_lane_z:
-			return false
-	return true
-
-
 func _build_ground_patches() -> void:
 	var group := _group(GROUND_GROUP)
 	var specs := ground_patch_specs()
@@ -446,64 +290,13 @@ func _build_paths() -> void:
 		_disc(group, "PebbleR%d" % step, pebble_scale, right_pos, right_mat, float(step) * 1.3)
 
 
-func _build_inside_flora() -> void:
-	var group := _group(INSIDE_FLORA_GROUP)
-	var positions := inside_flora_positions()
-	for index in positions.size():
-		_build_flora_spot(group, "Spot%d" % index, positions[index], index, 1.0)
-	# Mid-ground accents densify the seeded lawn: tufts, pebbles, and
-	# flower heads scattered through the quadrants off the path.
-	var accents := midground_accent_positions()
-	for index in accents.size():
-		_build_flora_spot(group, "Accent%d" % index, accents[index], index + 7, 0.8)
-
-
-func _build_fence_softening() -> void:
-	var group := _group(FENCE_SOFTENING_GROUP)
-	# Vine puffs on every third fence post (bush companions every sixth)
-	# so the rectangle reads planted; bounds and rails untouched.
-	var posts := Hub.fence_post_positions(Hub.FENCE_HALF_EXTENTS, Hub.FENCE_POST_SPACING)
-	var vine_index := 0
-	for post_index in posts.size():
-		if post_index % 3 != 0:
-			continue
-		var post_position: Vector3 = posts[post_index]
-		var outward := _outward_offset(post_position)
-		_build_vine(group, "Vine%d" % vine_index, post_position + outward * 0.30, vine_index)
-		if post_index % 6 == 0:
-			_build_flora_spot(
-				group,
-				"FenceBush%d" % vine_index,
-				post_position + outward * 0.85,
-				vine_index + 3,
-				1.1
-			)
-		vine_index += 1
+func _build_bunting() -> void:
+	var group := _group(BUNTING_GROUP)
 	# Bunting swags strung between neighbouring door lintels.
 	for pair in HubDoor.SIGN_WORDS.size() - 1:
 		var start_x: float = HubDoor.door_position_for_index(pair).x + 1.2
 		var end_x: float = HubDoor.door_position_for_index(pair + 1).x - 1.2
 		_build_bunting_swag(group, "Swag%d" % pair, start_x, end_x, pair)
-
-
-func _build_outside_border() -> void:
-	var group := _group(OUTSIDE_BORDER_GROUP)
-	var positions := outside_border_positions()
-	for index in positions.size():
-		_build_flora_spot(group, "Border%d" % index, positions[index], index + 2, 1.25)
-	# Procedural chunky trees in the far corners and side strips.
-	var specs := tree_specs()
-	for index in specs.size():
-		var spec: Array = specs[index]
-		var tree_pos: Vector3 = spec[0]
-		var tree_kind := str(spec[1])
-		var tree_scale := float(spec[2])
-		var tree_yaw := float(spec[4])
-		_build_tree(group, "Tree%d" % index, tree_pos, tree_kind, tree_scale, spec[3], tree_yaw)
-	# Egg nests tucked outside the walking area where the border is lush.
-	_build_egg_nest(group, "NestA", Vector3(9.0, 0.0, 12.8))
-	_build_egg_nest(group, "NestB", Vector3(-9.5, 0.0, -12.8))
-	_build_egg_nest(group, "NestC", Vector3(16.8, 0.0, -4.5))
 
 
 func _build_hills_and_sky() -> void:
@@ -516,17 +309,6 @@ func _build_hills_and_sky() -> void:
 		var hill_color: Color = HILL_COLORS[int(spec[2]) % HILL_COLORS.size()]
 		var dome_pos := Vector3(hill_pos.x, -hill_scale.y * 0.35, hill_pos.z)
 		_sphere(group, "Hill%d" % index, hill_scale, dome_pos, _mat(hill_color))
-		# Near-band hills carry two toy trees on their front slope so
-		# the layered silhouettes do not read as smooth blobs.
-		if int(spec[3]) == 2:
-			var kind_a := "pine" if index % 2 == 0 else "round"
-			var pos_a := hill_pos + Vector3(-hill_scale.x * 0.3, 0, hill_scale.z * 0.45)
-			_build_tree(group, "HillTree%dA" % index, pos_a, kind_a, 0.5, hill_color.darkened(0.18))
-			var pos_b := hill_pos + Vector3(hill_scale.x * 0.32, 0, hill_scale.z * 0.5)
-			var kind_b := "round" if index % 2 == 0 else "pine"
-			_build_tree(
-				group, "HillTree%dB" % index, pos_b, kind_b, 0.42, hill_color.lightened(0.06)
-			)
 	_build_volcano(group)
 	var puff_positions := cloud_positions()
 	for index in puff_positions.size():
@@ -598,143 +380,6 @@ func _build_cloud(group: Node3D, cloud_name: String, pos: Vector3, index: int) -
 		_sphere(cloud, "Puff%d" % puff_index, puff_scale, puff_pos, _mat_unshaded(shade))
 
 
-func _build_flora_spot(
-	group: Node3D, spot_name: String, pos: Vector3, index: int, spot_scale: float
-) -> void:
-	# One deterministic planting per spot, cycling bush, tufts, flowers,
-	# mushrooms, and rocks so repeated spots never read as a stamp.
-	var spot := Node3D.new()
-	spot.name = spot_name
-	spot.position = pos
-	spot.scale = Vector3.ONE * spot_scale
-	group.add_child(spot)
-	match index % 5:
-		0:
-			_build_bush(spot, index)
-			_build_flower_clump(spot, index, Vector3(0.55, 0.0, 0.3))
-		1:
-			_build_grass_tuft(spot, index, Vector3.ZERO)
-			_build_grass_tuft(spot, index + 1, Vector3(0.5, 0.0, -0.35))
-			_build_rock(spot, index, Vector3(-0.55, 0.0, 0.35))
-		2:
-			_build_flower_clump(spot, index, Vector3.ZERO)
-			_build_grass_tuft(spot, index, Vector3(0.6, 0.0, 0.35))
-		3:
-			_build_mushroom_pair(spot, index)
-			_build_grass_tuft(spot, index + 2, Vector3(-0.5, 0.0, -0.3))
-		_:
-			_build_bush(spot, index + 1)
-			_build_rock(spot, index, Vector3(0.6, 0.0, 0.45))
-
-
-func _build_bush(parent: Node3D, index: int) -> void:
-	var color: Color = BUSH_COLORS[index % BUSH_COLORS.size()]
-	var bush := Node3D.new()
-	bush.name = "Bush"
-	parent.add_child(bush)
-	# Three overlapping puffs at index-varied heights/scales so bushes
-	# never repeat as one uniform half-buried ball.
-	var lift := float(index % 3) * 0.07
-	var puffs := [
-		[Vector3(0, 0.4 + lift, 0), Vector3(0.66, 0.5, 0.62) * (1.0 + lift), _mat(color)],
-		[Vector3(0.48, 0.28, 0.2), Vector3(0.44, 0.34, 0.42), _mat(color.lightened(0.1))],
-		[Vector3(-0.3, 0.62 + lift, -0.15), Vector3(0.4, 0.32, 0.38), _mat(color.darkened(0.06))],
-	]
-	var puff_names := ["Canopy", "CanopySide", "CanopyTop"]
-	for puff in puffs.size():
-		var puff_pos: Vector3 = puffs[puff][0]
-		var puff_scale: Vector3 = puffs[puff][1]
-		_sphere(bush, puff_names[puff], puff_scale, puff_pos, puffs[puff][2])
-
-
-func _build_grass_tuft(parent: Node3D, index: int, pos: Vector3) -> void:
-	var color: Color = BUSH_COLORS[(index + 1) % BUSH_COLORS.size()].lightened(0.14)
-	var tuft := Node3D.new()
-	tuft.name = "Tuft"
-	tuft.position = pos
-	parent.add_child(tuft)
-	# Five blades fanned at varied tilts/heights read as a tuft clump
-	# rather than three matched spikes.
-	var tilts := [-0.42, -0.18, 0.05, 0.24, 0.45]
-	var heights := [0.42, 0.58, 0.5, 0.62, 0.44]
-	for blade in 5:
-		var blade_pos := Vector3(
-			float(blade - 2) * 0.13, heights[blade] * 0.48, float((blade % 2) * 2 - 1) * 0.08
-		)
-		var cone := _cone(
-			tuft, "Blade%d" % blade, 0.01, 0.1, heights[blade], blade_pos, _mat(color)
-		)
-		cone.rotation.z = tilts[blade]
-
-
-func _build_flower_clump(parent: Node3D, index: int, pos: Vector3) -> void:
-	var clump := Node3D.new()
-	clump.name = "Flowers"
-	clump.position = pos
-	parent.add_child(clump)
-	var offsets := [
-		Vector3.ZERO,
-		Vector3(0.3, 0.0, 0.18),
-		Vector3(-0.28, 0.0, 0.22),
-		Vector3(0.18, 0.0, -0.26),
-		Vector3(-0.2, 0.0, -0.18),
-	]
-	var stem_mat := _mat(Color(0.30, 0.52, 0.26))
-	var centre_mat := _mat(Color(0.98, 0.92, 0.72))
-	for flower in 5:
-		var flower_pos: Vector3 = offsets[flower]
-		var color: Color = FLOWER_COLORS[(index + flower) % FLOWER_COLORS.size()]
-		var stem_pos := flower_pos + Vector3(0, 0.17, 0)
-		_cylinder(clump, "Stem%d" % flower, 0.025, 0.025, 0.34, stem_pos, stem_mat)
-		# Flat disc head with a pale centre so flowers read at distance.
-		var head_pos := flower_pos + Vector3(0, 0.37, 0)
-		var head_scale := Vector3(0.16, 1, 0.16)
-		_disc(clump, "Head%d" % flower, head_scale, head_pos, _mat(color), float(flower) * 0.6)
-		var centre_pos := flower_pos + Vector3(0, 0.4, 0)
-		_sphere(clump, "Centre%d" % flower, Vector3(0.07, 0.06, 0.07), centre_pos, centre_mat)
-
-
-func _build_mushroom_pair(parent: Node3D, index: int) -> void:
-	var pair := Node3D.new()
-	pair.name = "Mushrooms"
-	parent.add_child(pair)
-	var cap_color := Color(0.85, 0.45, 0.30) if index % 2 == 0 else Color(0.88, 0.62, 0.30)
-	_build_mushroom(pair, "MushroomA", Vector3.ZERO, 1.0, cap_color)
-	_build_mushroom(pair, "MushroomB", Vector3(0.38, 0.0, 0.2), 0.65, cap_color.lightened(0.1))
-
-
-func _build_mushroom(
-	parent: Node3D, mushroom_name: String, pos: Vector3, mushroom_scale: float, cap_color: Color
-) -> void:
-	var mushroom := Node3D.new()
-	mushroom.name = mushroom_name
-	mushroom.position = pos
-	mushroom.scale = Vector3.ONE * mushroom_scale
-	parent.add_child(mushroom)
-	var stem_mat := _mat(Color(0.95, 0.90, 0.78))
-	_cylinder(mushroom, "Stem", 0.07, 0.09, 0.26, Vector3(0.0, 0.13, 0.0), stem_mat)
-	_sphere(mushroom, "Cap", Vector3(0.24, 0.15, 0.24), Vector3(0.0, 0.30, 0.0), _mat(cap_color))
-
-
-func _build_rock(parent: Node3D, index: int, pos: Vector3) -> void:
-	var color: Color = ROCK_COLORS[index % ROCK_COLORS.size()]
-	_sphere(parent, "Rock", Vector3(0.34, 0.22, 0.28), pos + Vector3(0.0, 0.10, 0.0), _mat(color))
-
-
-func _build_vine(parent: Node3D, vine_name: String, pos: Vector3, index: int) -> void:
-	var vine := Node3D.new()
-	vine.name = vine_name
-	vine.position = pos
-	parent.add_child(vine)
-	var color: Color = BUSH_COLORS[index % BUSH_COLORS.size()]
-	var leaf_scale := Vector3(0.20, 0.16, 0.20)
-	for step in 3:
-		var leaf_pos := Vector3(0.0, 0.35 + float(step) * 0.32, 0.0)
-		_sphere(vine, "Leaf%d" % step, leaf_scale, leaf_pos, _mat(color))
-	var flower_color: Color = FLOWER_COLORS[index % FLOWER_COLORS.size()]
-	_sphere(vine, "Bloom", Vector3(0.10, 0.09, 0.10), Vector3(0.12, 0.72, 0.10), _mat(flower_color))
-
-
 func _build_bunting_swag(
 	parent: Node3D, swag_name: String, start_x: float, end_x: float, color_offset: int
 ) -> void:
@@ -771,113 +416,6 @@ func _build_bunting_swag(
 		var y := 3.18 - sin(t * PI) * 0.30
 		var color: Color = BUNTING_COLORS[(flag + color_offset) % BUNTING_COLORS.size()]
 		_cone(swag, "Flag%d" % flag, 0.3, 0.02, 0.55, Vector3(x, y - 0.28, -7.55), _mat(color))
-
-
-func _build_tree(
-	parent: Node3D,
-	tree_name: String,
-	pos: Vector3,
-	kind: String,
-	tree_scale: float,
-	canopy_color: Color,
-	yaw: float = 0.0
-) -> void:
-	var tree := Node3D.new()
-	tree.name = tree_name
-	tree.position = pos
-	tree.scale = Vector3.ONE * tree_scale
-	tree.rotation.y = yaw
-	parent.add_child(tree)
-	var trunk_mat := _mat(Color(0.45, 0.32, 0.20))
-	var canopy_mat := _mat(canopy_color)
-	# Optional yaw from the spec rotates the crown so repeated trees
-	# never present the same silhouette.
-	match kind:
-		"round":
-			_cylinder(tree, "Trunk", 0.26, 0.42, 1.9, Vector3(0.0, 0.95, 0.0), trunk_mat)
-			# Root flare grounds the trunk instead of a thin pole.
-			_cone(tree, "RootFlare", 0.55, 0.3, 0.5, Vector3(0.0, 0.25, 0.0), trunk_mat)
-			_sphere(tree, "Canopy", Vector3(1.55, 1.3, 1.55), Vector3(0.0, 2.75, 0.0), canopy_mat)
-			var side_mat := _mat(canopy_color.lightened(0.1))
-			var side_pos := Vector3(1.05, 2.25, 0.35)
-			_sphere(tree, "CanopySide", Vector3(1.05, 0.85, 1.05), side_pos, side_mat)
-			var back_mat := _mat(canopy_color.darkened(0.08))
-			var back_pos := Vector3(-0.95, 2.45, -0.3)
-			_sphere(tree, "CanopyBack", Vector3(0.95, 0.8, 0.95), back_pos, back_mat)
-		"pine":
-			_cylinder(tree, "Trunk", 0.2, 0.32, 1.5, Vector3(0.0, 0.75, 0.0), trunk_mat)
-			_cone(tree, "LayerLow", 0.15, 1.75, 2.4, Vector3(0.0, 2.3, 0.0), canopy_mat)
-			var mid_mat := _mat(canopy_color.lightened(0.07))
-			_cone(tree, "LayerMid", 0.12, 1.25, 2.0, Vector3(0.0, 3.8, 0.0), mid_mat)
-			_cone(tree, "LayerTop", 0.08, 0.72, 1.6, Vector3(0.0, 5.15, 0.0), canopy_mat)
-			_sphere(tree, "TopTuft", Vector3(0.5, 0.45, 0.5), Vector3(0.0, 5.9, 0.0), canopy_mat)
-		_:
-			_build_palm(tree, trunk_mat, canopy_mat)
-
-
-func _build_palm(tree: Node3D, trunk_mat: Material, canopy_mat: Material) -> void:
-	# Leaning segmented trunk with a flattened frond crown.
-	var lean := 0.45
-	for step in 3:
-		var segment_y := 0.95 + float(step) * 1.8
-		var segment_x := lean * float(step)
-		var seg_pos := Vector3(segment_x, segment_y, 0.0)
-		var segment := _cylinder(tree, "TrunkSeg%d" % step, 0.20, 0.26, 1.9, seg_pos, trunk_mat)
-		segment.rotation.z = -0.24
-	var crown_pos := Vector3(lean * 2.0 + 0.25, 5.6, 0.0)
-	_sphere(tree, "Crown", Vector3(0.85, 0.5, 0.85), crown_pos, canopy_mat)
-	# Six drooping fronds in two tiers (upper flatter, lower more droop).
-	for leaf in 6:
-		var tier := leaf / 3
-		var leaf_angle := float(leaf % 3) * TAU / 3.0 + 0.4 + float(tier) * 0.55
-		var reach := 1.55 if tier == 0 else 1.3
-		var drop := 0.35 if tier == 0 else 0.85
-		var leaf_pos := crown_pos + Vector3(cos(leaf_angle) * reach, -drop, sin(leaf_angle) * reach)
-		var frond := _box(tree, "Frond%d" % leaf, Vector3(2.8, 0.12, 0.55), leaf_pos, canopy_mat)
-		frond.rotation.y = -leaf_angle
-		frond.rotation.z = -0.5 if tier == 0 else -0.85
-
-
-func _build_egg_nest(parent: Node3D, nest_name: String, pos: Vector3) -> void:
-	var nest := Node3D.new()
-	nest.name = nest_name
-	nest.position = pos
-	parent.add_child(nest)
-	# Twig rim leaning inward over a darker woven base; eggs nestle
-	# smaller inside the rim so it reads built, not a flat disc.
-	var base_mat := _mat(Color(0.48, 0.37, 0.23))
-	_disc(nest, "NestBase", Vector3(0.95, 1, 0.85), Vector3(0, 0.05, 0), base_mat)
-	var twig_mat := _mat(Color(0.58, 0.44, 0.27))
-	var twig_light := _mat(Color(0.68, 0.53, 0.33))
-	for twig in 8:
-		var angle := float(twig) * TAU / 8.0
-		var twig_pos := Vector3(cos(angle) * 0.52, 0.2, sin(angle) * 0.48)
-		var twig_choice := twig_mat if twig % 2 == 0 else twig_light
-		var twig_mesh := _cylinder(nest, "Twig%d" % twig, 0.045, 0.06, 0.55, twig_pos, twig_choice)
-		twig_mesh.rotation.x = sin(angle) * 0.5
-		twig_mesh.rotation.z = -cos(angle) * 0.5
-	var egg_offsets := [
-		Vector3(-0.28, 0.3, 0.08), Vector3(0.26, 0.3, -0.12), Vector3(0.0, 0.34, 0.3)
-	]
-	var egg_colors := [Color(0.96, 0.90, 0.76), Color(0.90, 0.82, 0.66), Color(0.94, 0.86, 0.70)]
-	for egg in 3:
-		var egg_pos: Vector3 = egg_offsets[egg]
-		var egg_color: Color = egg_colors[egg]
-		var egg_mesh := _sphere(
-			nest, "Egg%d" % egg, Vector3(0.27, 0.36, 0.27), egg_pos, _mat(egg_color)
-		)
-		egg_mesh.rotation.z = 0.22 if egg == 0 else -0.18
-
-
-func _outward_offset(post_position: Vector3) -> Vector3:
-	# Unit step away from the yard centre for a fence-line position:
-	# posts on a side step straight out, corner posts step diagonally.
-	var offset := Vector3.ZERO
-	if absf(absf(post_position.x) - Hub.FENCE_HALF_EXTENTS.x) < 0.01:
-		offset.x = signf(post_position.x)
-	if absf(absf(post_position.z) - Hub.FENCE_HALF_EXTENTS.y) < 0.01:
-		offset.z = signf(post_position.z)
-	return offset.normalized()
 
 
 func _group(group_name: String) -> Node3D:
@@ -986,15 +524,3 @@ func _cone(
 	instance.position = pos
 	parent.add_child(instance)
 	return instance
-
-
-func _cylinder(
-	parent: Node3D,
-	node_name: String,
-	top_radius: float,
-	bottom_radius: float,
-	height: float,
-	pos: Vector3,
-	material: Material
-) -> MeshInstance3D:
-	return _cone(parent, node_name, top_radius, bottom_radius, height, pos, material)
