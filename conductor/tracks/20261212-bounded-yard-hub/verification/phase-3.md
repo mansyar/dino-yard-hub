@@ -295,6 +295,42 @@ verdict against each item below. Note anything that needs fixing by evidence
   deviation; `project.godot`, bounds constants, camera, movement,
   input, door logic, animation and signs unchanged.
 
+- Primary verification, asset-sourcing fix (2026-12-13): the primary agent
+  independently viewed `phase-3-assets-after.png` against the round-2
+  before-frame and confirms the procedural vegetation is gone: the
+  star-like palms, lollipop/disc trees, hilltop mini-trees, framing
+  tree_specs, and procedural bush/tuft/flower/mushroom/rock/vine builders
+  were deleted from `scripts/hub_decoration.gd` (grep: no `_build_tree`,
+  `_build_palm`, or `tree_specs` remain), replaced by 35 hub-local kit
+  placements (`hub-placements.json`: tree ferns ×10, flowering magnolias
+  ×8, fern clumps ×4, club moss mats ×3, dinosaur nests ×3, cycads ×2,
+  river stones ×2, horsetail/hollow log/mossy stump ×1 each) loaded via
+  PlacementsLoader under `OutsideScenery` in `Hub.build_hub()` — all
+  outside the fence, all scale 1.0 at manifest sizes, all manifested kit
+  assets (verified by script). No CC0 download was needed and none was
+  made; `manifest.json` unchanged; the hub-local file exists because the
+  shared `placements.json` also feeds the proof yard. Geometric dressing
+  (path slabs/stones/pads, ground patches, hills, volcano cone, clouds,
+  bunting, fences, door motifs) unchanged; doors/signs/path/sightlines
+  clear, interior unobstructed, in-yard placement count semantics
+  unchanged. Residuals for the human gate: two pre-existing shared-kit
+  tall trees flanking the doors still exit the top of frame (authored
+  valley placements, deliberately untouched to protect the proof yard),
+  and the volcano's small warm crater disc from round 2 remains.
+  The primary agent re-ran the exact Phase 3 chain — exit `0`: lint
+  clean, format clean (19 files), 74/74 tests, 92.3% lines / 91.1%
+  branches (gate 80%), import clean, Windows export produced
+  `builds/dino-yard-hub.exe`, `manifest_verify: PASS (23 assets)`.
+  Diff against base `cc05c6f` touches only `hub.gd`,
+  `hub_decoration.gd`, `hub-placements.json`, decoration tests, and this
+  evidence; proof-yard scene/script/tests, shared `placements.json`,
+  `hub_trex.gd`, `hub_door.gd`, and `project.godot` diffs are empty.
+  The phase guard flags this round only for the brief-authorized evidence
+  PNG (same Touches-parser artifact as rounds 1–2) — the brief governs.
+  Status: **ready-for-replaytest**; AC-8 remains **pending-human-gate**
+  and check #4 stays **needs-work** until the dad+son re-playtest records
+  a verdict.
+
 ## Evidence paths
 
 - This file: `conductor/tracks/20261212-bounded-yard-hub/verification/phase-3.md`
