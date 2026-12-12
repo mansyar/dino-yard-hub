@@ -1,0 +1,597 @@
+{
+	"generated_by": "tests/test_asset_probe.gd",
+	"kits": {
+		"prehistoric-valley": [
+			{
+				"asset_id": "araucaria-monkey-puzzle-7c109d",
+				"bones": [],
+				"clips": [
+					{
+						"length": 44.0,
+						"loop_mode": 0,
+						"name": "tick",
+						"track_count": 6
+					}
+				],
+				"glb_path": "res://assets/polyfork/prehistoric-valley/araucaria-monkey-puzzle-7c109d.glb",
+				"measured_size_m": {
+					"x": 13.444,
+					"y": 30.0,
+					"z": 14.017
+				},
+				"mesh_instance_count": 7,
+				"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 6 tracks)",
+				"source_url": "https://polyfork.dev/cdn/araucaria-monkey-puzzle-7c109d.glb",
+				"title": "Araucaria Monkey Puzzle",
+				"triangles": 1626
+			},
+			{
+				"asset_id": "basalt-column-outcrop-f1339d",
+				"bones": [],
+				"clips": [],
+				"glb_path": "res://assets/polyfork/prehistoric-valley/basalt-column-outcrop-f1339d.glb",
+				"measured_size_m": {
+					"x": 1.5,
+					"y": 3.007,
+					"z": 2.0
+				},
+				"mesh_instance_count": 1,
+				"rig_notes": "static mesh; no skeleton, no animation clips",
+				"source_url": "https://polyfork.dev/cdn/basalt-column-outcrop-f1339d.glb",
+				"title": "Basalt Column Outcrop",
+				"triangles": 408
+			},
+			{
+				"asset_id": "club-moss-mat-edcb1b",
+				"bones": [],
+				"clips": [
+					{
+						"length": 44.0,
+						"loop_mode": 0,
+						"name": "tick",
+						"track_count": 4
+					}
+				],
+				"glb_path": "res://assets/polyfork/prehistoric-valley/club-moss-mat-edcb1b.glb",
+				"measured_size_m": {
+					"x": 1.5,
+					"y": 0.238,
+					"z": 1.0
+				},
+				"mesh_instance_count": 5,
+				"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 4 tracks)",
+				"source_url": "https://polyfork.dev/cdn/club-moss-mat-edcb1b.glb",
+				"title": "Club Moss Mat",
+				"triangles": 1357
+			},
+			{
+				"asset_id": "cycad-05ad50",
+				"bones": [],
+				"clips": [
+					{
+						"length": 44.0,
+						"loop_mode": 0,
+						"name": "tick",
+						"track_count": 4
+					}
+				],
+				"glb_path": "res://assets/polyfork/prehistoric-valley/cycad-05ad50.glb",
+				"measured_size_m": {
+					"x": 2.777,
+					"y": 3.0,
+					"z": 2.92
+				},
+				"mesh_instance_count": 5,
+				"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 4 tracks)",
+				"source_url": "https://polyfork.dev/cdn/cycad-05ad50.glb",
+				"title": "Cycad",
+				"triangles": 840
+			},
+			{
+				"asset_id": "dawn-redwood-001c29",
+				"bones": [],
+				"clips": [
+					{
+						"length": 44.0,
+						"loop_mode": 0,
+						"name": "tick",
+						"track_count": 9
+					}
+				],
+				"glb_path": "res://assets/polyfork/prehistoric-valley/dawn-redwood-001c29.glb",
+				"measured_size_m": {
+					"x": 7.594,
+					"y": 20.0,
+					"z": 7.344
+				},
+				"mesh_instance_count": 10,
+				"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 9 tracks)",
+				"source_url": "https://polyfork.dev/cdn/dawn-redwood-001c29.glb",
+				"title": "Dawn Redwood",
+				"triangles": 892
+			},
+			{
+				"asset_id": "dead-snag-0b1891",
+				"bones": [],
+				"clips": [
+					{
+						"length": 44.0,
+						"loop_mode": 0,
+						"name": "tick",
+						"track_count": 3
+					}
+				],
+				"glb_path": "res://assets/polyfork/prehistoric-valley/dead-snag-0b1891.glb",
+				"measured_size_m": {
+					"x": 2.0,
+					"y": 7.0,
+					"z": 2.0
+				},
+				"mesh_instance_count": 4,
+				"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 3 tracks)",
+				"source_url": "https://polyfork.dev/cdn/dead-snag-0b1891.glb",
+				"title": "Dead Snag",
+				"triangles": 849
+			},
+			{
+				"asset_id": "dinosaur-bone-pile-3c285a",
+				"bones": [],
+				"clips": [],
+				"glb_path": "res://assets/polyfork/prehistoric-valley/dinosaur-bone-pile-3c285a.glb",
+				"measured_size_m": {
+					"x": 2.0,
+					"y": 0.514,
+					"z": 1.5
+				},
+				"mesh_instance_count": 1,
+				"rig_notes": "static mesh; no skeleton, no animation clips",
+				"source_url": "https://polyfork.dev/cdn/dinosaur-bone-pile-3c285a.glb",
+				"title": "Dinosaur Bone Pile",
+				"triangles": 552
+			},
+			{
+				"asset_id": "dinosaur-nest-2be2b8",
+				"bones": [],
+				"clips": [
+					{
+						"length": 44.0,
+						"loop_mode": 0,
+						"name": "tick",
+						"track_count": 12
+					}
+				],
+				"glb_path": "res://assets/polyfork/prehistoric-valley/dinosaur-nest-2be2b8.glb",
+				"measured_size_m": {
+					"x": 2.0,
+					"y": 1.033,
+					"z": 2.0
+				},
+				"mesh_instance_count": 21,
+				"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 12 tracks)",
+				"source_url": "https://polyfork.dev/cdn/dinosaur-nest-2be2b8.glb",
+				"title": "Dinosaur Nest",
+				"triangles": 776
+			},
+			{
+				"asset_id": "dinosaur-skull-4c3a3c",
+				"bones": [],
+				"clips": [],
+				"glb_path": "res://assets/polyfork/prehistoric-valley/dinosaur-skull-4c3a3c.glb",
+				"measured_size_m": {
+					"x": 1.0,
+					"y": 0.943,
+					"z": 1.5
+				},
+				"mesh_instance_count": 1,
+				"rig_notes": "static mesh; no skeleton, no animation clips",
+				"source_url": "https://polyfork.dev/cdn/dinosaur-skull-4c3a3c.glb",
+				"title": "Dinosaur Skull",
+				"triangles": 826
+			},
+			{
+				"asset_id": "dinosaur-trackway-f0aec5",
+				"bones": [],
+				"clips": [],
+				"glb_path": "res://assets/polyfork/prehistoric-valley/dinosaur-trackway-f0aec5.glb",
+				"measured_size_m": {
+					"x": 1.0,
+					"y": 0.064,
+					"z": 1.0
+				},
+				"mesh_instance_count": 1,
+				"rig_notes": "static mesh; no skeleton, no animation clips",
+				"source_url": "https://polyfork.dev/cdn/dinosaur-trackway-f0aec5.glb",
+				"title": "Dinosaur Trackway",
+				"triangles": 242
+			},
+			{
+				"asset_id": "fern-clump-90ff4b",
+				"bones": [],
+				"clips": [
+					{
+						"length": 44.0,
+						"loop_mode": 0,
+						"name": "tick",
+						"track_count": 3
+					}
+				],
+				"glb_path": "res://assets/polyfork/prehistoric-valley/fern-clump-90ff4b.glb",
+				"measured_size_m": {
+					"x": 2.0,
+					"y": 0.66,
+					"z": 1.5
+				},
+				"mesh_instance_count": 4,
+				"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 3 tracks)",
+				"source_url": "https://polyfork.dev/cdn/fern-clump-90ff4b.glb",
+				"title": "Fern Clump",
+				"triangles": 1086
+			},
+			{
+				"asset_id": "fern-covered-boulder-2e0375",
+				"bones": [],
+				"clips": [
+					{
+						"length": 44.0,
+						"loop_mode": 0,
+						"name": "tick",
+						"track_count": 12
+					}
+				],
+				"glb_path": "res://assets/polyfork/prehistoric-valley/fern-covered-boulder-2e0375.glb",
+				"measured_size_m": {
+					"x": 2.0,
+					"y": 1.274,
+					"z": 1.5
+				},
+				"mesh_instance_count": 13,
+				"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 12 tracks)",
+				"source_url": "https://polyfork.dev/cdn/fern-covered-boulder-2e0375.glb",
+				"title": "Fern Covered Boulder",
+				"triangles": 807
+			},
+			{
+				"asset_id": "flowering-magnolia-dd76cb",
+				"bones": [],
+				"clips": [
+					{
+						"length": 44.0,
+						"loop_mode": 0,
+						"name": "tick",
+						"track_count": 1
+					}
+				],
+				"glb_path": "res://assets/polyfork/prehistoric-valley/flowering-magnolia-dd76cb.glb",
+				"measured_size_m": {
+					"x": 4.898,
+					"y": 6.096,
+					"z": 5.092
+				},
+				"mesh_instance_count": 2,
+				"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 1 tracks)",
+				"source_url": "https://polyfork.dev/cdn/flowering-magnolia-dd76cb.glb",
+				"title": "Flowering Magnolia",
+				"triangles": 934
+			},
+			{
+				"asset_id": "fossil-ribcage-b243c5",
+				"bones": [],
+				"clips": [],
+				"glb_path": "res://assets/polyfork/prehistoric-valley/fossil-ribcage-b243c5.glb",
+				"measured_size_m": {
+					"x": 2.0,
+					"y": 1.4,
+					"z": 3.5
+				},
+				"mesh_instance_count": 1,
+				"rig_notes": "static mesh; no skeleton, no animation clips",
+				"source_url": "https://polyfork.dev/cdn/fossil-ribcage-b243c5.glb",
+				"title": "Fossil Ribcage",
+				"triangles": 800
+			},
+			{
+				"asset_id": "giant-horsetail-stand-3a4f94",
+				"bones": [],
+				"clips": [
+					{
+						"length": 44.0,
+						"loop_mode": 0,
+						"name": "tick",
+						"track_count": 9
+					}
+				],
+				"glb_path": "res://assets/polyfork/prehistoric-valley/giant-horsetail-stand-3a4f94.glb",
+				"measured_size_m": {
+					"x": 1.5,
+					"y": 5.0,
+					"z": 1.5
+				},
+				"mesh_instance_count": 10,
+				"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 9 tracks)",
+				"source_url": "https://polyfork.dev/cdn/giant-horsetail-stand-3a4f94.glb",
+				"title": "Giant Horsetail Stand",
+				"triangles": 797
+			},
+			{
+				"asset_id": "ginkgo-tree-baa895",
+				"bones": [],
+				"clips": [
+					{
+						"length": 44.0,
+						"loop_mode": 0,
+						"name": "tick",
+						"track_count": 12
+					}
+				],
+				"glb_path": "res://assets/polyfork/prehistoric-valley/ginkgo-tree-baa895.glb",
+				"measured_size_m": {
+					"x": 5.847,
+					"y": 11.737,
+					"z": 6.138
+				},
+				"mesh_instance_count": 13,
+				"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 12 tracks)",
+				"source_url": "https://polyfork.dev/cdn/ginkgo-tree-baa895.glb",
+				"title": "Ginkgo Tree",
+				"triangles": 1080
+			},
+			{
+				"asset_id": "hollow-log-329fd7",
+				"bones": [],
+				"clips": [
+					{
+						"length": 44.0,
+						"loop_mode": 0,
+						"name": "tick",
+						"track_count": 6
+					}
+				],
+				"glb_path": "res://assets/polyfork/prehistoric-valley/hollow-log-329fd7.glb",
+				"measured_size_m": {
+					"x": 1.5,
+					"y": 1.452,
+					"z": 4.0
+				},
+				"mesh_instance_count": 7,
+				"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 6 tracks)",
+				"source_url": "https://polyfork.dev/cdn/hollow-log-329fd7.glb",
+				"title": "Hollow Log",
+				"triangles": 737
+			},
+			{
+				"asset_id": "moss-covered-stump-7253ab",
+				"bones": [],
+				"clips": [
+					{
+						"length": 44.0,
+						"loop_mode": 0,
+						"name": "tick",
+						"track_count": 1
+					}
+				],
+				"glb_path": "res://assets/polyfork/prehistoric-valley/moss-covered-stump-7253ab.glb",
+				"measured_size_m": {
+					"x": 1.0,
+					"y": 1.204,
+					"z": 1.0
+				},
+				"mesh_instance_count": 2,
+				"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 1 tracks)",
+				"source_url": "https://polyfork.dev/cdn/moss-covered-stump-7253ab.glb",
+				"title": "Moss Covered Stump",
+				"triangles": 815
+			},
+			{
+				"asset_id": "river-reed-cluster-cba87e",
+				"bones": [],
+				"clips": [
+					{
+						"length": 44.0,
+						"loop_mode": 0,
+						"name": "tick",
+						"track_count": 10
+					}
+				],
+				"glb_path": "res://assets/polyfork/prehistoric-valley/river-reed-cluster-cba87e.glb",
+				"measured_size_m": {
+					"x": 1.5,
+					"y": 1.925,
+					"z": 1.0
+				},
+				"mesh_instance_count": 11,
+				"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 10 tracks)",
+				"source_url": "https://polyfork.dev/cdn/river-reed-cluster-cba87e.glb",
+				"title": "River Reed Cluster",
+				"triangles": 900
+			},
+			{
+				"asset_id": "river-stone-cluster-0b55bc",
+				"bones": [],
+				"clips": [],
+				"glb_path": "res://assets/polyfork/prehistoric-valley/river-stone-cluster-0b55bc.glb",
+				"measured_size_m": {
+					"x": 1.5,
+					"y": 0.188,
+					"z": 1.0
+				},
+				"mesh_instance_count": 1,
+				"rig_notes": "static mesh; no skeleton, no animation clips",
+				"source_url": "https://polyfork.dev/cdn/river-stone-cluster-0b55bc.glb",
+				"title": "River Stone Cluster",
+				"triangles": 476
+			},
+			{
+				"asset_id": "tree-fern-78320e",
+				"bones": [],
+				"clips": [
+					{
+						"length": 44.0,
+						"loop_mode": 0,
+						"name": "tick",
+						"track_count": 2
+					}
+				],
+				"glb_path": "res://assets/polyfork/prehistoric-valley/tree-fern-78320e.glb",
+				"measured_size_m": {
+					"x": 4.439,
+					"y": 8.0,
+					"z": 4.027
+				},
+				"mesh_instance_count": 3,
+				"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 2 tracks)",
+				"source_url": "https://polyfork.dev/cdn/tree-fern-78320e.glb",
+				"title": "Tree Fern",
+				"triangles": 794
+			},
+			{
+				"asset_id": "volcanic-boulder-cluster-7e29ea",
+				"bones": [],
+				"clips": [],
+				"glb_path": "res://assets/polyfork/prehistoric-valley/volcanic-boulder-cluster-7e29ea.glb",
+				"measured_size_m": {
+					"x": 1.5,
+					"y": 1.15,
+					"z": 1.5
+				},
+				"mesh_instance_count": 1,
+				"rig_notes": "static mesh; no skeleton, no animation clips",
+				"source_url": "https://polyfork.dev/cdn/volcanic-boulder-cluster-7e29ea.glb",
+				"title": "Volcanic Boulder Cluster",
+				"triangles": 648
+			}
+		],
+		"prehistoric-valley_count": 22,
+		"tyrannosaurus-rex": [
+			{
+				"asset_id": "tyrannosaurus-rex-adf79f",
+				"bones": [
+					"Hips",
+					"Spine",
+					"Chest",
+					"Neck",
+					"Head",
+					"Jaw",
+					"LeftUpperArm",
+					"LeftLowerArm",
+					"LeftManus",
+					"RightUpperArm",
+					"RightLowerArm",
+					"RightManus",
+					"Tail",
+					"TailMid",
+					"TailTip",
+					"LeftHindUpLeg",
+					"LeftHindLeg",
+					"LeftHindHock",
+					"LeftHindFoot",
+					"RightHindUpLeg",
+					"RightHindLeg",
+					"RightHindHock",
+					"RightHindFoot"
+				],
+				"clips": [
+					{
+						"length": 8.0,
+						"loop_mode": 0,
+						"name": "Idle",
+						"track_count": 24
+					},
+					{
+						"length": 0.959999978542328,
+						"loop_mode": 0,
+						"name": "Run",
+						"track_count": 24
+					},
+					{
+						"length": 1.89999997615814,
+						"loop_mode": 0,
+						"name": "Walk",
+						"track_count": 24
+					}
+				],
+				"glb_path": "res://assets/polyfork/tyrannosaurus-rex/tyrannosaurus-rex.glb",
+				"measured_size_m": {
+					"x": 2.2,
+					"y": 4.5,
+					"z": 7.67
+				},
+				"mesh_instance_count": 1,
+				"rig_notes": "skeleton bones (23): Hips, Spine, Chest, Neck, Head, Jaw, LeftUpperArm, LeftLowerArm, LeftManus, RightUpperArm, RightLowerArm, RightManus, Tail, TailMid, TailTip, LeftHindUpLeg, LeftHindLeg, LeftHindHock, LeftHindFoot, RightHindUpLeg, RightHindLeg, RightHindHock, RightHindFoot; animations (3): Idle (8.000s, loop_mode 0, 24 tracks); Run (0.960s, loop_mode 0, 24 tracks); Walk (1.900s, loop_mode 0, 24 tracks)",
+				"source_url": "https://polyfork.dev/cdn/tyrannosaurus-rex-adf79f.glb",
+				"title": "Tyrannosaurus Rex",
+				"triangles": 2890
+			}
+		],
+		"tyrannosaurus-rex_count": 1
+	},
+	"schema": 1,
+	"trex": {
+		"asset_id": "tyrannosaurus-rex-adf79f",
+		"bones": [
+			"Hips",
+			"Spine",
+			"Chest",
+			"Neck",
+			"Head",
+			"Jaw",
+			"LeftUpperArm",
+			"LeftLowerArm",
+			"LeftManus",
+			"RightUpperArm",
+			"RightLowerArm",
+			"RightManus",
+			"Tail",
+			"TailMid",
+			"TailTip",
+			"LeftHindUpLeg",
+			"LeftHindLeg",
+			"LeftHindHock",
+			"LeftHindFoot",
+			"RightHindUpLeg",
+			"RightHindLeg",
+			"RightHindHock",
+			"RightHindFoot"
+		],
+		"catalogue_reason": "post-import measured AABB is the source of truth; catalogue deltas recorded per axis in size_delta_m",
+		"catalogue_size_m": {
+			"x": 2.2,
+			"y": 4.5,
+			"z": 7.67
+		},
+		"catalogue_triangles": 2890,
+		"catalogue_verdict": "confirmed",
+		"clips": [
+			{
+				"length": 8.0,
+				"loop_mode": 0,
+				"name": "Idle",
+				"track_count": 24
+			},
+			{
+				"length": 0.959999978542328,
+				"loop_mode": 0,
+				"name": "Run",
+				"track_count": 24
+			},
+			{
+				"length": 1.89999997615814,
+				"loop_mode": 0,
+				"name": "Walk",
+				"track_count": 24
+			}
+		],
+		"measured_size_m": {
+			"x": 2.2,
+			"y": 4.5,
+			"z": 7.67
+		},
+		"measured_triangles": 2890,
+		"rig_notes": "skeleton bones (23): Hips, Spine, Chest, Neck, Head, Jaw, LeftUpperArm, LeftLowerArm, LeftManus, RightUpperArm, RightLowerArm, RightManus, Tail, TailMid, TailTip, LeftHindUpLeg, LeftHindLeg, LeftHindHock, LeftHindFoot, RightHindUpLeg, RightHindLeg, RightHindHock, RightHindFoot; animations (3): Idle (8.000s, loop_mode 0, 24 tracks); Run (0.960s, loop_mode 0, 24 tracks); Walk (1.900s, loop_mode 0, 24 tracks)",
+		"size_delta_m": {
+			"x": 0.0,
+			"y": 0.0,
+			"z": 0.0
+		}
+	},
+	"walk_cycle_decision": "usable walk clip: 'Walk' (length 1.900s) -> wire AnimationPlayer playback in Phase 3"
+}
