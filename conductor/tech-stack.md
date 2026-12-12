@@ -23,7 +23,7 @@
 
 ## Testing & Quality — gd-tools
 
-- CLI **0.10.0** installed (MIT, Godot 4.5+); `gd-tools init` in the first track deploys test/editor/coverage addons + configs. Suites extend `GdToolsTest` (GUT rejected — dropped by gd-tools ≥0.6).
+- CLI **0.10.0** installed (MIT, Godot 4.5+); `gd-tools init` in the first track deploys test/editor/coverage addons + configs. Suites extend `GdToolsTest` (GUT rejected — dropped by gd-tools ≥0.6). *(2026-12-12, track `20261212-bootstrap-godot-project`: init done at repo root; `project.godot` (borderless fullscreen, renderer defaults unchanged), `scenes/main.tscn`, Fredoka SemiBold/Bold + OFL under `assets/fonts/` as default font, `Windows Desktop` preset → `builds/dino-yard-hub.exe`, and a `GdToolsTest` boot smoke suite landed; coverage gate is no-data until production code exists.)*
 - Commands: `gd-tools lint`, `gd-tools format --check`, `gd-tools test`, `gd-tools test --watch` (dev), `gd-tools test --coverage` (gate value set in workflow.md), `gd-tools coverage run` during dad playtests; plus headless Godot import/export smoke checks. Human gate every phase: dad+son playtest (fun/sound/clarity can't be automated).
 
 ## Local Development Environment

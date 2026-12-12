@@ -74,8 +74,11 @@ tower:
 ```
 
 Notes on the config: the Windows export preset (`Windows Desktop`) and
-`builds/` output path are created by the first track; until then the build
-layer reports partial with that reason. `fetch: true` fetches before track
+`builds/` output path were created by track `20261212-bootstrap-godot-project`
+(2026-12-12) and the export was verified headlessly. That track added no
+production GDScript, so the coverage gate reported no-data (`files: []`) — an
+accepted spec edge case, not a pass; later tracks with production code are
+measured normally. `fetch: true` fetches before track
 branching. `watch_ci` is on with a 15-minute cap; no CI workflow exists yet,
 so PRs currently have no checks to watch.
 

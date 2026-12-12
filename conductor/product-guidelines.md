@@ -16,7 +16,7 @@
 ## Accessibility
 
 - Parent-panel settings (keyboard-only, built in v1): remap the action button; swap stick axes; volume cap; voice on/off; gentle-glow toggle (steady highlight instead of pulsing — no strobe/flash anywhere).
-- Redundant coding: every action = word + picture icon + consistent colour. Chunky rounded bold typeface for all child-facing words (font file picked in the first track).
+- Redundant coding: every action = word + picture icon + consistent colour. Chunky rounded bold typeface for all child-facing words (Fredoka SemiBold/Bold, OFL — picked in the first track, `20261212-bootstrap-godot-project`, 2026-12-12; project default font, licence text kept in `assets/fonts/OFL.txt`).
 - Audio-safe for children: conservative peaks, no sudden transients or harsh buzzes, success tones that ascend; tested at maximum device volume.
 
 ## Design System & Components
@@ -45,4 +45,4 @@
 ## Open Questions & Assumptions
 
 - Follow-camera framing during turns is the top UX risk — verified in dad+son playtests, fixed by framing/framing-speed tweaks before any redesign.
-- Chunky font selection (licence + legibility at desk size) decided in the first track. Dad's home language recorded at audio-production time, not in repo docs.
+- Chunky font: Fredoka SemiBold/Bold (OFL) decided in the first track (2026-12-12); desk-size legibility of the actual signs is confirmed at dad+son playtest time. Dad's home language recorded at audio-production time, not in repo docs.
