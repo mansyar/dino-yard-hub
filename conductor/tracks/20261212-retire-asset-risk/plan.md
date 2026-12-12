@@ -37,16 +37,16 @@
 - **Covers:** FR-3, FR-4, FR-8, AC-3, AC-4, AC-8
 - **Touches:** `scripts/**`, `scenes/**`, `tests/**`, `gd-tools.toml`, `conductor/tracks/20261212-retire-asset-risk/**`
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe && godot --headless --path . -s tools/manifest_verify.gd`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: Placements loader (GDScript)** — covers: FR-3, FR-4
-  - [ ] **P2.T1.1: Load placements JSON; spawn GLB instances identity-mapped (three.js y-up → Godot y-up)**
-  - [ ] **P2.T1.2: Clear error on missing GLB reference (no silent null spawns)**
-- [ ] **P2.T2: Proof scene assembly** — covers: FR-3
-  - [ ] **P2.T2.1: Proof scene spawns full Prehistoric Valley placements plus T. rex at measured scale**
-- [ ] **P2.T3: Coverage fold-in and loader tests** — covers: FR-8
-  - [ ] **P2.T3.1: Set `gd-tools.toml` `min_percent=80`, `enabled=true`**
-  - [ ] **P2.T3.2: Integration tests: spawn count, position/scale tolerance, error cases; real coverage ≥80% on new code**
+- [x] **P2.T1:** Placements loader (GDScript)** — covers: FR-3, FR-4
+  - [x] **P2.T1.1:** Load placements JSON; spawn GLB instances identity-mapped (three.js y-up → Godot y-up)**
+  - [x] **P2.T1.2:** Clear error on missing GLB reference (no silent null spawns)**
+- [x] **P2.T2:** Proof scene assembly** — covers: FR-3
+  - [x] **P2.T2.1:** Proof scene spawns full Prehistoric Valley placements plus T. rex at measured scale**
+- [x] **P2.T3:** Coverage fold-in and loader tests** — covers: FR-8
+  - [x] **P2.T3.1:** Set `gd-tools.toml` `min_percent=80`, `enabled=true`**
+  - [x] **P2.T3.2:** Integration tests: spawn count, position/scale tolerance, error cases; real coverage ≥80% on new code**
 
 ## Phase 3: Walk-cycle decision implementation and playtest gate
 
