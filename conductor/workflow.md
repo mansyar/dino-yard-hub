@@ -79,10 +79,16 @@ Notes on the config: the Windows export preset (`Windows Desktop`) and
 production GDScript, so the coverage gate reported no-data (`files: []`) — an
 accepted spec edge case, not a pass; later tracks with production code are
 measured normally. `gd-tools.toml` ships generated coverage defaults
-(`min_percent=0`); the 80% gate is enforced by the explicit CLI `--min 80`
-flag until a production-code track sets `min_percent=80`. `fetch: true` fetches before track
+(`min_percent=0`); since track `20261212-retire-asset-risk` (2026-12-12)
+`gd-tools.toml` itself carries `enabled=true, min_percent=80`, and the CLI
+flag remains as belt-and-braces. `fetch: true` fetches before track
 branching. `watch_ci` is on with a 15-minute cap; no CI workflow exists yet,
-so PRs currently have no checks to watch.
+so PRs currently have no checks to watch. Export precondition (learned in
+track `20261212-retire-asset-risk`): `builds/` is gitignored and Godot does
+not create parent directories for `--export-release` — ensure `builds/`
+exists before exporting and assert `builds/dino-yard-hub.exe` exists on
+disk afterwards; a bare exit code is not proof (non-verbose runs can mask
+the failure).
 
 ## Development Commands
 
