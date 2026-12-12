@@ -67,27 +67,51 @@ func build_visuals(word: String) -> void:
 	var lock_material := StandardMaterial3D.new()
 	lock_material.albedo_color = Color(0.93, 0.86, 0.66)
 	lock_material.roughness = 0.6
-	_make_box(_panel, "LockBar", Vector3(1.5, 0.16, 0.08), Vector3(0.0, -0.82, 0.13), lock_material)
+	_make_box(_panel, "LockBar", Vector3(1.6, 0.22, 0.09), Vector3(0.0, -0.82, 0.13), lock_material)
+	_make_sphere(
+		_panel, "LockKnob", Vector3(0.12, 0.12, 0.08), Vector3(0.0, -0.82, 0.2), _frame_material
+	)
+	# Richer panel face: a frame-colour inset border and two darker
+	# plank grooves so the panel reads built, not a flat tint slab.
+	_make_box(
+		_panel, "TrimTop", Vector3(1.66, 0.12, 0.05), Vector3(0.0, 1.14, 0.105), _frame_material
+	)
+	_make_box(
+		_panel, "TrimBottom", Vector3(1.66, 0.12, 0.05), Vector3(0.0, -1.14, 0.105), _frame_material
+	)
+	_make_box(
+		_panel, "TrimLeft", Vector3(0.12, 2.4, 0.05), Vector3(-0.83, 0.0, 0.105), _frame_material
+	)
+	_make_box(
+		_panel, "TrimRight", Vector3(0.12, 2.4, 0.05), Vector3(0.83, 0.0, 0.105), _frame_material
+	)
+	var groove_material := _toy_material(panel_color_for_word(word).darkened(0.22))
+	_make_box(
+		_panel, "GrooveL", Vector3(0.05, 2.2, 0.03), Vector3(-0.45, 0.0, 0.1), groove_material
+	)
+	_make_box(_panel, "GrooveR", Vector3(0.05, 2.2, 0.03), Vector3(0.45, 0.0, 0.1), groove_material)
 	_build_motif(word)
+	_make_box(self, "PostLeft", Vector3(0.44, 3.2, 0.4), Vector3(-1.22, 1.6, 0.0), _frame_material)
+	_make_box(self, "PostRight", Vector3(0.44, 3.2, 0.4), Vector3(1.22, 1.6, 0.0), _frame_material)
 	_make_box(
-		self, "PostLeft", Vector3(0.32, 3.1, 0.32), Vector3(-1.15, 1.55, 0.0), _frame_material
+		self, "PostBaseL", Vector3(0.62, 0.3, 0.55), Vector3(-1.22, 0.15, 0.02), _frame_material
 	)
 	_make_box(
-		self, "PostRight", Vector3(0.32, 3.1, 0.32), Vector3(1.15, 1.55, 0.0), _frame_material
+		self, "PostBaseR", Vector3(0.62, 0.3, 0.55), Vector3(1.22, 0.15, 0.02), _frame_material
 	)
-	_make_box(self, "Lintel", Vector3(2.62, 0.32, 0.34), Vector3(0.0, 3.05, 0.0), _frame_material)
+	_make_box(self, "Lintel", Vector3(2.88, 0.42, 0.4), Vector3(0.0, 3.16, 0.0), _frame_material)
 	_make_sphere(
-		self, "FinialLeft", Vector3(0.23, 0.23, 0.23), Vector3(-1.15, 3.3, 0.0), finial_material
+		self, "FinialLeft", Vector3(0.24, 0.24, 0.18), Vector3(-1.3, 3.16, 0.24), finial_material
 	)
 	_make_sphere(
-		self, "FinialRight", Vector3(0.23, 0.23, 0.23), Vector3(1.15, 3.3, 0.0), finial_material
+		self, "FinialRight", Vector3(0.24, 0.24, 0.18), Vector3(1.3, 3.16, 0.24), finial_material
 	)
 	var step_material := StandardMaterial3D.new()
 	step_material.albedo_color = Color(0.74, 0.68, 0.56)
 	step_material.roughness = 0.95
 	_make_box(self, "Step", Vector3(2.1, 0.14, 0.6), Vector3(0.0, 0.07, 0.42), step_material)
 	_make_box(
-		self, "SignBoard", Vector3(2.95, 0.95, 0.1), Vector3(0.0, 3.68, -0.02), _sign_material
+		self, "SignBoard", Vector3(3.3, 1.06, 0.16), Vector3(0.0, 3.82, -0.02), _sign_material
 	)
 	_sign_label = Label3D.new()
 	_sign_label.name = "Sign"
@@ -98,7 +122,7 @@ func build_visuals(word: String) -> void:
 	_sign_label.modulate = Color.WHITE
 	_sign_label.outline_size = 16
 	_sign_label.outline_modulate = Color(0.12, 0.08, 0.04)
-	_sign_label.position = Vector3(0.0, 3.68, 0.09)
+	_sign_label.position = Vector3(0.0, 3.82, 0.15)
 	add_child(_sign_label)
 
 
@@ -291,10 +315,10 @@ static func sign_color_for_word(word: String) -> Color:
 
 
 static func motif_for_word(word: String) -> String:
-	## The simple friendly picture-shape on each door panel: a card
-	## with an arrow for PROGRAM, a wheel for TRUCKS, a rocket for
-	## SPACE, a leaf for FARM, and a road stripe for DRIVE. Unknown
-	## words fall back to the card picture.
+	## The simple friendly picture-shape on each door panel: a code
+	## card with an arrow for PROGRAM, a truck for TRUCKS, a rocket
+	## and ringed planet for SPACE, a barn leaf for FARM, and a
+	## vanishing road for DRIVE. Unknown words fall back to the card.
 	match word:
 		"PROGRAM":
 			return "card"
@@ -399,13 +423,13 @@ func _build_motif(word: String) -> void:
 
 
 func _build_card_motif(motif: Node3D) -> void:
-	# PROGRAM: a cream step card with three coloured slots and a
-	# friendly green arrow pointing the way.
+	# PROGRAM: a big cream code card with three bold coloured blocks
+	# (like chunky code bricks) and a friendly green arrow under it.
 	_make_box(
 		motif,
 		"Card",
-		Vector3(0.95, 0.62, 0.07),
-		Vector3(0.0, 0.18, 0.0),
+		Vector3(1.3, 0.85, 0.08),
+		Vector3(0.0, 0.22, 0.0),
 		_toy_material(Color(0.97, 0.94, 0.85))
 	)
 	var slot_colors := [Color(0.30, 0.65, 0.35), Color(0.95, 0.55, 0.25), Color(0.35, 0.50, 0.90)]
@@ -413,75 +437,61 @@ func _build_card_motif(motif: Node3D) -> void:
 		_make_box(
 			motif,
 			"Slot%d" % slot,
-			Vector3(0.14, 0.22, 0.03),
-			Vector3(-0.26 + float(slot) * 0.26, 0.22, 0.055),
+			Vector3(0.2, 0.36, 0.04),
+			Vector3(-0.36 + float(slot) * 0.36, 0.28, 0.06),
 			_toy_material(slot_colors[slot])
 		)
 	var arrow_material := _toy_material(Color(0.25, 0.62, 0.32))
 	_make_box(
-		motif, "ArrowShaft", Vector3(0.52, 0.13, 0.06), Vector3(-0.08, -0.48, 0.0), arrow_material
+		motif, "ArrowShaft", Vector3(0.75, 0.18, 0.07), Vector3(-0.12, -0.52, 0.0), arrow_material
 	)
 	var arrow_head := _make_cylinder(
-		motif, "ArrowHead", 0.01, 0.18, 0.32, Vector3(0.34, -0.48, 0.0), arrow_material
+		motif, "ArrowHead", 0.01, 0.26, 0.42, Vector3(0.42, -0.52, 0.0), arrow_material
 	)
 	arrow_head.rotation.z = -PI * 0.5
 
 
 func _build_wheel_motif(motif: Node3D) -> void:
-	# TRUCKS: one big friendly wheel with a cream hub on the panel.
-	var tyre := _make_cylinder(
-		motif,
-		"Tyre",
-		0.44,
-		0.44,
-		0.14,
-		Vector3(0.0, 0.05, 0.0),
-		_toy_material(Color(0.25, 0.24, 0.26))
-	)
+	# TRUCKS: a chunky truck profile in side view — cargo bed, cab
+	# with a cream window, and one big friendly wheel under the bed.
+	var body := _toy_material(Color(0.94, 0.50, 0.16))
+	var cream := _toy_material(Color(0.96, 0.90, 0.74))
+	var dark := _toy_material(Color(0.25, 0.24, 0.26))
+	_make_box(motif, "Bed", Vector3(0.8, 0.45, 0.09), Vector3(-0.32, 0.32, 0.0), body)
+	_make_box(motif, "Cab", Vector3(0.52, 0.62, 0.09), Vector3(0.38, 0.4, 0.0), body)
+	_make_box(motif, "CabWindow", Vector3(0.34, 0.26, 0.03), Vector3(0.4, 0.52, 0.06), cream)
+	_make_box(motif, "Chassis", Vector3(1.5, 0.14, 0.07), Vector3(0.0, -0.02, 0.0), dark)
+	var tyre := _make_cylinder(motif, "Tyre", 0.34, 0.34, 0.12, Vector3(-0.38, -0.3, 0.02), dark)
 	tyre.rotation.x = PI * 0.5
-	var hub := _make_cylinder(
-		motif,
-		"Hub",
-		0.20,
-		0.20,
-		0.18,
-		Vector3(0.0, 0.05, 0.03),
-		_toy_material(Color(0.96, 0.90, 0.74))
-	)
+	var hub := _make_cylinder(motif, "Hub", 0.16, 0.16, 0.16, Vector3(-0.38, -0.3, 0.06), cream)
 	hub.rotation.x = PI * 0.5
-	var dot := _make_cylinder(
-		motif,
-		"HubDot",
-		0.09,
-		0.09,
-		0.06,
-		Vector3(0.0, 0.05, 0.13),
-		_toy_material(Color(0.94, 0.50, 0.16))
-	)
+	var dot := _make_cylinder(motif, "HubDot", 0.08, 0.08, 0.06, Vector3(-0.38, -0.3, 0.13), body)
 	dot.rotation.x = PI * 0.5
-	_make_box(
-		motif,
-		"GroundLine",
-		Vector3(1.25, 0.12, 0.06),
-		Vector3(0.0, -0.62, 0.0),
-		_toy_material(Color(0.96, 0.90, 0.74))
+	var tyre2 := _make_cylinder(
+		motif, "TyreFront", 0.26, 0.26, 0.12, Vector3(0.45, -0.38, 0.02), dark
 	)
+	tyre2.rotation.x = PI * 0.5
+	var hub2 := _make_cylinder(
+		motif, "HubFront", 0.12, 0.12, 0.16, Vector3(0.45, -0.38, 0.06), cream
+	)
+	hub2.rotation.x = PI * 0.5
+	_make_box(motif, "GroundLine", Vector3(1.5, 0.12, 0.06), Vector3(0.0, -0.72, 0.0), cream)
 
 
 func _build_rocket_motif(motif: Node3D) -> void:
-	# SPACE: a small friendly rocket with a round window, red fins,
-	# and a soft flame puff underneath.
+	# SPACE: a big friendly rocket with a round window, red fins, a
+	# soft flame puff underneath, and a ringed planet beside it.
 	var body := _toy_material(Color(0.96, 0.94, 0.90))
 	var red := _toy_material(Color(0.85, 0.34, 0.30))
-	_make_cylinder(motif, "Body", 0.21, 0.24, 0.85, Vector3(0.0, -0.02, 0.0), body)
-	_make_cylinder(motif, "Nose", 0.01, 0.21, 0.38, Vector3(0.0, 0.58, 0.0), red)
+	_make_cylinder(motif, "Body", 0.27, 0.3, 1.05, Vector3(-0.12, -0.05, 0.0), body)
+	_make_cylinder(motif, "Nose", 0.01, 0.27, 0.5, Vector3(-0.12, 0.72, 0.0), red)
 	var window := _make_cylinder(
 		motif,
 		"Window",
-		0.10,
-		0.10,
+		0.13,
+		0.13,
 		0.06,
-		Vector3(0.0, 0.14, 0.21),
+		Vector3(-0.12, 0.18, 0.27),
 		_toy_material(Color(0.25, 0.35, 0.75))
 	)
 	window.rotation.x = PI * 0.5
@@ -489,86 +499,116 @@ func _build_rocket_motif(motif: Node3D) -> void:
 		var fin := _make_box(
 			motif,
 			"FinL" if side < 0.0 else "FinR",
-			Vector3(0.34, 0.52, 0.07),
-			Vector3(side * 0.32, -0.42, 0.0),
+			Vector3(0.42, 0.6, 0.08),
+			Vector3(-0.12 + side * 0.4, -0.5, 0.0),
 			red
 		)
 		fin.rotation.z = -side * 0.35
 	_make_cylinder(
 		motif,
 		"Flame",
-		0.15,
+		0.19,
 		0.01,
-		0.34,
-		Vector3(0.0, -0.68, 0.0),
+		0.45,
+		Vector3(-0.12, -0.82, 0.0),
 		_toy_material(Color(0.98, 0.62, 0.25))
 	)
+	_make_sphere(
+		motif,
+		"Planet",
+		Vector3(0.24, 0.24, 0.1),
+		Vector3(0.58, 0.55, 0.02),
+		_toy_material(Color(0.55, 0.45, 0.85))
+	)
+	var ring := _make_cylinder(
+		motif,
+		"PlanetRing",
+		0.36,
+		0.36,
+		0.05,
+		Vector3(0.58, 0.55, 0.0),
+		_toy_material(Color(0.98, 0.62, 0.25))
+	)
+	ring.rotation.x = 1.25
 	var star := _make_sphere(
 		motif,
 		"StarDot",
 		Vector3(0.13, 0.13, 0.05),
-		Vector3(0.55, 0.55, 0.0),
+		Vector3(-0.62, 0.5, 0.0),
 		_toy_material(Color(0.98, 0.82, 0.30))
 	)
 	star.rotation.z = PI * 0.25
 
 
 func _build_leaf_motif(motif: Node3D) -> void:
-	# FARM: one big green leaf with a pale vein, a brown stem, and a
-	# warm sun dot in the corner.
+	# FARM: a chunky little barn with a gabled roof and a big green
+	# leaf painted on its cream door, plus a warm sun dot.
+	var barn := _toy_material(Color(0.72, 0.30, 0.22))
+	var roof_mat := _toy_material(Color(0.45, 0.32, 0.20))
+	_make_box(motif, "Barn", Vector3(1.05, 0.75, 0.08), Vector3(0.0, -0.18, 0.0), barn)
+	var roof_l := _make_box(
+		motif, "RoofL", Vector3(0.78, 0.15, 0.09), Vector3(-0.3, 0.42, 0.01), roof_mat
+	)
+	roof_l.rotation.z = 0.62
+	var roof_r := _make_box(
+		motif, "RoofR", Vector3(0.78, 0.15, 0.09), Vector3(0.3, 0.42, 0.01), roof_mat
+	)
+	roof_r.rotation.z = -0.62
+	_make_box(
+		motif,
+		"BarnDoor",
+		Vector3(0.42, 0.52, 0.03),
+		Vector3(0.0, -0.3, 0.06),
+		_toy_material(Color(0.97, 0.93, 0.80))
+	)
 	var leaf := _make_sphere(
 		motif,
 		"Leaf",
-		Vector3(0.38, 0.60, 0.08),
-		Vector3(0.0, 0.05, 0.0),
+		Vector3(0.17, 0.27, 0.05),
+		Vector3(0.0, -0.26, 0.09),
 		_toy_material(Color(0.32, 0.68, 0.32))
 	)
 	leaf.rotation.z = -0.7
-	var vein := _make_box(
-		motif,
-		"Vein",
-		Vector3(0.07, 0.85, 0.03),
-		Vector3(0.0, 0.05, 0.08),
-		_toy_material(Color(0.75, 0.90, 0.55))
-	)
-	vein.rotation.z = -0.7
-	var stem := _make_cylinder(
-		motif,
-		"Stem",
-		0.035,
-		0.045,
-		0.42,
-		Vector3(-0.30, -0.52, 0.0),
-		_toy_material(Color(0.50, 0.36, 0.22))
-	)
-	stem.rotation.z = -0.7
 	_make_sphere(
 		motif,
 		"Sun",
-		Vector3(0.20, 0.20, 0.06),
-		Vector3(0.52, 0.52, 0.0),
+		Vector3(0.18, 0.18, 0.06),
+		Vector3(0.64, 0.6, 0.0),
 		_toy_material(Color(0.98, 0.80, 0.28))
 	)
 
 
 func _build_road_motif(motif: Node3D) -> void:
-	# DRIVE: a dark road band with pale edge lines and friendly
-	# dashed centre marks across the panel.
-	_make_box(
-		motif,
-		"RoadBand",
-		Vector3(1.55, 0.44, 0.06),
-		Vector3(0.0, -0.05, 0.0),
-		_toy_material(Color(0.30, 0.29, 0.33))
-	)
+	# DRIVE: a road vanishing up the panel — stacked bands narrowing
+	# with height, slanted pale edge lines, and shrinking centre
+	# dashes so the perspective reads at a glance.
+	var road_mat := _toy_material(Color(0.30, 0.29, 0.33))
 	var cream := _toy_material(Color(0.97, 0.93, 0.80))
-	_make_box(motif, "EdgeTop", Vector3(1.55, 0.07, 0.04), Vector3(0.0, 0.20, 0.03), cream)
-	_make_box(motif, "EdgeBottom", Vector3(1.55, 0.07, 0.04), Vector3(0.0, -0.30, 0.03), cream)
+	var widths := [1.45, 1.05, 0.68, 0.4]
+	var heights := [-0.55, -0.18, 0.16, 0.46]
+	for seg in 4:
+		_make_box(
+			motif,
+			"Seg%d" % seg,
+			Vector3(widths[seg], 0.36, 0.06),
+			Vector3(0.0, heights[seg], 0.0),
+			road_mat
+		)
+	var edge_l := _make_box(
+		motif, "EdgeL", Vector3(0.09, 1.35, 0.04), Vector3(-0.52, -0.05, 0.04), cream
+	)
+	edge_l.rotation.z = -0.34
+	var edge_r := _make_box(
+		motif, "EdgeR", Vector3(0.09, 1.35, 0.04), Vector3(0.52, -0.05, 0.04), cream
+	)
+	edge_r.rotation.z = 0.34
+	var dash_widths := [0.2, 0.15, 0.11]
+	var dash_heights := [-0.5, -0.05, 0.38]
 	for dash in 3:
 		_make_box(
 			motif,
 			"Dash%d" % dash,
-			Vector3(0.30, 0.10, 0.03),
-			Vector3(-0.5 + float(dash) * 0.5, -0.05, 0.045),
+			Vector3(dash_widths[dash], 0.22, 0.03),
+			Vector3(0.0, dash_heights[dash], 0.05),
 			cream
 		)
