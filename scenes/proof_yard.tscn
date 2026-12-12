@@ -1,6 +1,27 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/proof_yard.gd" id="1_proof"]
 
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+size = Vector2(80, 80)
+
+[sub_resource type="StandardMaterial3D" id="Mat_ground"]
+albedo_color = Color(0.32, 0.48, 0.28, 1)
+
 [node name="ProofYard" type="Node3D"]
 script = ExtResource("1_proof")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.95993, -0.610865, 0)
+light_energy = 1.2
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.01, 0)
+mesh = SubResource("PlaneMesh_ground")
+surface_material_override/0 = SubResource("Mat_ground")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(8.5, 4.5, 10.5)
+rotation = Vector3(-0.197, 0.679, 0)
+current = true
+fov = 60.0

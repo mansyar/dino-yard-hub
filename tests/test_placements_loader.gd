@@ -210,10 +210,18 @@ func test_proof_yard_spawns_placements_plus_trex_idempotently() -> void:
 		entries.size() + 1,
 		"total spawned children must be placements count + T. rex"
 	)
-	assert_eq(proof.get_child_count(), 2, "proof yard children must be the loader and the T. rex")
+	assert_eq(
+		proof.get_child_count(),
+		5,
+		"proof yard scene children must be Sun, Ground, Camera3D, loader, and T. rex"
+	)
+	var camera := proof.get_node_or_null("Camera3D") as Camera3D
+	assert_not_null(camera, "proof yard must carry a Camera3D (blank-screen regression guard)")
+	if camera != null:
+		assert_true(camera.current, "proof yard camera must be the current camera")
 	var second_total := int(proof.build_proof())
 	assert_eq(second_total, entries.size() + 1, "second build_proof must return the same total")
-	assert_eq(proof.get_child_count(), 2, "second build_proof must not double-spawn proof children")
+	assert_eq(proof.get_child_count(), 5, "second build_proof must not double-spawn proof children")
 	if proof.loader != null:
 		assert_eq(
 			proof.loader.get_child_count(),
