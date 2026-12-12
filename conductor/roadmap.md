@@ -16,7 +16,6 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-1 | Bootstrap Godot project: gd-tools init, Windows export preset, chunky font, verify chain green | chore | high | — | 20261212-bootstrap-godot-project | user |
 | RM-2 | Retire asset risk: Polyfork manifest/placements loader, coordinate conversion, T. rex scale + walk-cycle decision | feature | high | RM-1 | — | user |
 
 ## Next
