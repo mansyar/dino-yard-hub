@@ -16,7 +16,7 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-3 | Bounded yard hub: stick + one-button T. rex, station doors/word signs, locked future doors | feature | high | 20261212-retire-asset-risk | — | user |
+| RM-3 | Bounded yard hub: stick + one-button T. rex, station doors/word signs, locked future doors | feature | high | 20261212-retire-asset-risk | 20261212-bounded-yard-hub | user |
 
 ## Next
 
