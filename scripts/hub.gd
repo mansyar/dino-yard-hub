@@ -1,11 +1,13 @@
 class_name Hub
 extends Node3D
 
-## Bounded yard hub scene root: spawns the Valley placements subset that
-## falls inside the fence through PlacementsLoader (vertex-colour materials
-## included), builds the fence boundary visuals and the five locked station
-## doors with their word signs, and applies vertex-colour materials to the
-## scene-authored T. rex. build_hub() is idempotent, like
+## Bounded yard hub scene root: spawns the Valley placements through
+## PlacementsLoader (vertex-colour materials included), keeps the subset
+## inside the fence as in-yard scenery and the wider layout beyond it as
+## the lush outside border, builds the fence boundary visuals, the five
+## locked station doors with their word signs, and the storybook
+## decoration layers (HubDecoration), and applies vertex-colour materials
+## to the scene-authored T. rex. build_hub() is idempotent, like
 ## ProofYard.build_proof(). The playable clamp lives on HubTrex; the fence
 ## sits outside it so the T. rex can never visually cross the rails.
 ##
@@ -16,6 +18,8 @@ extends Node3D
 
 const PLACEMENTS_PATH := "res://assets/polyfork/prehistoric-valley/placements.json"
 const SCENERY_NODE := "Scenery"
+const OUTSIDE_SCENERY_NODE := "OutsideScenery"
+const DECORATION_NODE := "Decoration"
 const FENCE_NODE := "Fence"
 const DOORS_NODE := "Doors"
 const TREX_NODE := "HubTrex"
@@ -48,10 +52,11 @@ func _physics_process(delta: float) -> void:
 
 
 func build_hub() -> int:
-	## Spawn the in-yard Valley scenery subset, build the fence, and apply
-	## vertex-colour materials to the T. rex. Idempotent: a second call
-	## spawns nothing new and returns the same scenery count. Returns the
-	## spawned scenery count, or -1 when the placements fail to load.
+	## Spawn the in-yard Valley scenery subset, keep the wider layout
+	## outside the fence, build the fence, doors, and decoration, and
+	## apply vertex-colour materials to the T. rex. Idempotent: a second
+	## call spawns nothing new and returns the same scenery count. Returns
+	## the in-yard spawned scenery count, or -1 when placements fail.
 	if _built:
 		return _spawned
 	var scenery := _ensure_child(SCENERY_NODE)
@@ -63,15 +68,29 @@ func build_hub() -> int:
 			"Hub: placements failed to load from '%s'; hub scenery not built" % placements_path
 		)
 		return -1
-	_prune_outside_yard(loader)
+	_separate_outside_yard(loader)
 	_spawned = loader.get_child_count()
 	build_fence()
 	build_doors()
+	build_decoration()
 	var trex := get_node_or_null(TREX_NODE)
 	if trex != null:
 		PlacementsLoader.apply_vertex_color_materials(trex)
 	_built = true
 	return _spawned
+
+
+func build_decoration() -> HubDecoration:
+	## Build the storybook dressing (ground layers, paths, flora, outside
+	## border, hills and sky) as the Decoration child. Idempotent: an
+	## already-built decoration is returned untouched.
+	var decoration := get_node_or_null(DECORATION_NODE) as HubDecoration
+	if decoration == null:
+		decoration = HubDecoration.new()
+		decoration.name = DECORATION_NODE
+		add_child(decoration)
+	decoration.build_decoration()
+	return decoration
 
 
 func build_fence() -> void:
@@ -87,10 +106,18 @@ func build_fence() -> void:
 	var post_mesh := BoxMesh.new()
 	post_mesh.size = Vector3(0.18, FENCE_POST_HEIGHT, 0.18)
 	post_mesh.material = wood
-	for post_position in fence_post_positions(FENCE_HALF_EXTENTS, FENCE_POST_SPACING):
+	var post_positions := fence_post_positions(FENCE_HALF_EXTENTS, FENCE_POST_SPACING)
+	for post_index in post_positions.size():
+		# Slight deterministic height and tilt variation so the fence
+		# reads hand-built; positions, bounds, and rails are unchanged.
+		var height_scale := 1.0 + float(post_index % 3 - 1) * 0.045
 		var post := MeshInstance3D.new()
 		post.mesh = post_mesh
-		post.position = post_position + Vector3(0.0, FENCE_POST_HEIGHT * 0.5, 0.0)
+		post.scale = Vector3(1.0, height_scale, 1.0)
+		post.position = (
+			post_positions[post_index] + Vector3(0.0, FENCE_POST_HEIGHT * height_scale * 0.5, 0.0)
+		)
+		post.rotation.z = float(post_index % 5 - 2) * 0.02
 		fence.add_child(post)
 	_add_rail(fence, Vector3(0.0, 0.0, -FENCE_HALF_EXTENTS.y), FENCE_HALF_EXTENTS.x * 2.0, wood)
 	_add_rail(fence, Vector3(0.0, 0.0, FENCE_HALF_EXTENTS.y), FENCE_HALF_EXTENTS.x * 2.0, wood)
@@ -205,16 +232,20 @@ func _ensure_child(node_name: String) -> Node3D:
 	return child
 
 
-func _prune_outside_yard(parent: Node) -> void:
-	# The placements file is the wider Valley layout; the hub keeps only the
-	# subset inside the fence and removes the rest, freeing their subtrees.
+func _separate_outside_yard(parent: Node) -> void:
+	# The placements file is the wider Valley layout: pieces inside the
+	# fence stay under the loader as in-yard scenery, and the rest are
+	# kept beyond the fence as the lush outside border instead of being
+	# freed. Both parents sit at the hub origin, so positions carry over
+	# unchanged; non-spatial children are left alone.
+	var outside := _ensure_child(OUTSIDE_SCENERY_NODE)
 	for child in parent.get_children():
 		var child3d := child as Node3D
 		if child3d == null:
 			continue
 		if not within_half_extents(child3d.position, FENCE_HALF_EXTENTS):
 			parent.remove_child(child3d)
-			child3d.free()
+			outside.add_child(child3d)
 
 
 func _add_rail(
