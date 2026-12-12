@@ -69,6 +69,30 @@ func test_hub_builds_five_doors_with_sign_texts() -> void:
 				HubDoor.panel_color_for_word(EXPECTED_WORDS[index]),
 				"door %d panel must wear its tinted colour" % index
 			)
+		if motif != null:
+			assert_true(
+				motif.get_child_count() >= 6, "door %d motif must be bold toy parts" % index
+			)
+		var panel := door.get_panel()
+		if panel != null:
+			for trim in ["TrimTop", "TrimBottom", "TrimLeft", "TrimRight", "LockKnob"]:
+				assert_not_null(
+					panel.get_node_or_null(trim), "door %d panel must carry %s" % [index, trim]
+				)
+		for part in ["PostBaseL", "PostBaseR", "FinialLeft", "FinialRight", "SignBoard"]:
+			assert_not_null(door.get_node_or_null(part), "door %d must carry %s" % [index, part])
+		var board := door.get_node_or_null("SignBoard") as MeshInstance3D
+		var finial := door.get_node_or_null("FinialLeft") as Node3D
+		if board != null and finial != null:
+			var board_mesh := board.mesh as BoxMesh
+			assert_not_null(board_mesh, "door %d sign board must be a box" % index)
+			if board_mesh != null:
+				assert_true(board_mesh.size.x >= 3.0, "door %d sign board must be chunky" % index)
+				assert_true(board_mesh.size.z >= 0.14, "door %d sign board must be thick" % index)
+			assert_true(
+				finial.position.y < board.position.y - 0.3,
+				"door %d finial must clear the sign word" % index
+			)
 	_check_door_identity_helpers_cover_every_word_and_fallback()
 	hub.free()
 

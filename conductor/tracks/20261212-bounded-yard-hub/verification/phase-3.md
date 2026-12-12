@@ -124,9 +124,45 @@ verdict against each item below. Note anything that needs fixing by evidence
   or removed; warmer light/softer shadows). Visual dressing only — no
   movement, bounds, input, door-logic, animation, or proof-yard changes.
 - Before evidence: `phase-3-round1-before.png` (round-1 build, same fixed
-  camera/capture tool). After evidence and automated results to be appended
-  by the fix agent; status must return to ready-for-replaytest with AC-8
-  still pending-human-gate.
+  camera/capture tool). After evidence and automated results below; status
+  returns to ready-for-replaytest with AC-8 still pending-human-gate.
+- Landed: T1 ground/decoration/lighting commits `133a5b5` and `6b52f06`
+  (`scripts/hub_decoration.gd`, `scenes/hub.tscn`); T2 door commit
+  `0229134` (`scripts/hub_door.gd`); T3 tests/evidence committed separately.
+  Ground patches are now 100 small seeded irregular multi-disc clusters in
+  subtle greens with worn-dirt discs at the spawn; the T path is built from
+  28 overlapping sand slabs with speckles, stepping stones sit ON the path,
+  and each door has its own sandy pad; 38 mid-ground accent spots fill the
+  empty quadrants with the same off-path/spawn clearance as the generator.
+  Doors: inset frame trim, plank grooves, chunkier posts/bases/lintel,
+  thicker sign boards (finial studs moved below the sign so words stay
+  clear), and bold motifs — PROGRAM code blocks + arrow, TRUCKS truck
+  profile with big wheels, SPACE rocket + ringed planet, FARM barn + leaf,
+  DRIVE vanishing road with centre dashes. Bunting is three larger flags
+  per swag on the same strings. The volcano is smaller and fully in frame
+  (crater rim + warm lava disc + three smoke puffs clear of the clouds);
+  hills are three layered bands with mini-trees on the near band; clouds
+  are smaller and unclipped; bushes/trees/flowers/tufts are varied and
+  denser on the right side and foreground corners; the egg nest is a
+  twig-built nest with eggs inside the rim; lighting is warmer sun with
+  softer shadow opacity, slightly higher ambient and light fog. Camera
+  unchanged (fixed (0,19,22), pitch -0.62, fov 55); no movement, bounds,
+  input, door-logic, animation, or proof-yard changes.
+- Automated results (fix agent, 2026-12-13): `gd-tools lint` clean;
+  `gd-tools format --check` clean; `gd-tools test --coverage --min 80`
+  74/74 passed at 93.5% line coverage; headless import OK; Windows export
+  OK (`builds/dino-yard-hub.exe`); `manifest_verify: PASS (23 assets)`.
+- Screenshot self-check (after vs `phase-3-round1-before.png`, same fixed
+  camera): ground reads as clustered worn grass with a trodden spawn patch;
+  the slab path meanders organically with stones on it and five separate
+  door pads; all five motifs are recognizable at a glance and every sign
+  word reads cleanly; the volcano sits fully in frame with rim and smoke
+  separated from the clouds, layered hills behind; vegetation is dense and
+  varied on both sides with no bare mid-ground; light is warmer with softer
+  shadows. Residual minor notes: the right-hand palms still read a little
+  star-like, and one tall trunk exits the top of frame (also present in
+  round 1). AC-8 stays **pending-human-gate**; table check #4 stays
+  **needs-work**; no check is marked passed by the agent.
 
 ## Evidence paths
 
@@ -134,4 +170,5 @@ verdict against each item below. Note anything that needs fixing by evidence
 - `phase-3-before.png` — before-capture of the bare hub (same directory)
 - `phase-3-after.png` — fix-round-1 after-capture (same directory)
 - `phase-3-round1-before.png` — round-1 build judged "not good enough" (before-capture for fix round 2, same directory)
+- `phase-3-round2-after.png` — fix-round-2 after-capture, same fixed camera/capture tool (same directory)
 - Playtest artifacts (screenshots/video/notes), if captured: to be added by the human

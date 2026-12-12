@@ -119,7 +119,7 @@ func test_stepping_stones_lead_to_every_door() -> void:
 	assert_eq(stones.size(), 10, "two stepping stones must lead to each of the five doors")
 	for door_position in HubDoor.all_door_positions():
 		var lead_points := [
-			door_position + Vector3(0.0, 0.0, 0.75), door_position + Vector3(0.0, 0.0, 1.65)
+			door_position + Vector3(0.0, 0.0, 0.85), door_position + Vector3(0.0, 0.0, 1.85)
 		]
 		for lead in lead_points:
 			var found := false
@@ -205,6 +205,91 @@ func test_outside_scenery_and_sky_dressing_stay_beyond_the_fence() -> void:
 			if child.name.begins_with("Cloud"):
 				cloud_count += 1
 		assert_eq(cloud_count, 5, "every cloud puff must build")
+	hub.free()
+
+
+func test_round2_ground_path_flora_and_backdrop_specs() -> void:
+	var patches := HubDecoration.ground_patch_specs()
+	assert_true(patches.size() >= 90, "round 2 must scatter many small ground patches")
+	for index in patches.size():
+		var spec: Dictionary = patches[index]
+		var patch_scale: Vector2 = spec["scale"]
+		assert_true(
+			patch_scale.x <= 2.3 and patch_scale.y <= 2.3,
+			"patch %d must stay a small irregular disc, never a giant oval" % index
+		)
+		var pos: Vector3 = spec["pos"]
+		if index < 44:
+			assert_true(
+				Hub.within_half_extents(pos, Hub.FENCE_HALF_EXTENTS + Vector2(1.0, 1.0)),
+				"inside patch %d must stay in the yard" % index
+			)
+		else:
+			assert_false(
+				Hub.within_half_extents(pos, Hub.FENCE_HALF_EXTENTS),
+				"border patch %d must sit beyond the fence" % index
+			)
+	for spec in HubDecoration.worn_dirt_specs():
+		var worn_pos: Vector3 = spec[0]
+		var worn_scale: Vector2 = spec[1]
+		assert_true(worn_scale.x <= 2.2, "worn dirt must hug the spawn, not flood the yard")
+		var spawn_offset := Vector2(worn_pos.x, worn_pos.z - 4.0)
+		assert_true(
+			spawn_offset.length() <= 4.0, "worn dirt %s must cluster at the spawn" % str(worn_pos)
+		)
+	var accents := HubDecoration.midground_accent_positions()
+	assert_true(accents.size() >= 30, "mid-ground accents must fill the empty quadrants")
+	for accent in accents:
+		assert_true(
+			absf(accent.x) >= 2.1 - 0.001,
+			"accent %s must stay off the tree-less centre path" % str(accent)
+		)
+		assert_true(
+			Hub.within_half_extents(accent, Hub.FENCE_HALF_EXTENTS),
+			"accent %s must sit inside the fence" % str(accent)
+		)
+		var from_spawn := Vector2(accent.x, accent.z - 4.0).length()
+		assert_true(from_spawn >= 2.4, "accent %s must clear the spawn" % str(accent))
+	var pads := HubDecoration.door_pad_positions()
+	assert_eq(pads.size(), 5, "every door must get its own sandy pad")
+	assert_true(
+		(
+			HubDecoration.DOOR_ROW_PATH_Y < HubDecoration.DOOR_PAD_Y
+			and HubDecoration.DOOR_PAD_Y < HubDecoration.STEPPING_STONE_Y
+		),
+		"door pads must step between the door-row path and the stones"
+	)
+	for index in pads.size():
+		var door_position := HubDoor.door_position_for_index(index)
+		assert_almost_eq(
+			pads[index].z, door_position.z + 1.35, 0.001, "pad %d must sit at its door" % index
+		)
+		assert_almost_eq(pads[index].y, HubDecoration.DOOR_PAD_Y, 0.001, "pad %d height" % index)
+	var slabs := HubDecoration.main_path_slab_specs()
+	assert_true(slabs.size() >= 26, "the slab path must be built from many sandy slabs")
+	var volcano_pos := HubDecoration.volcano_position()
+	assert_true(
+		volcano_pos.x >= -34.0 and volcano_pos.x <= -24.0,
+		"the volcano must sit up-left, inside the fixed frame"
+	)
+	assert_true(
+		volcano_pos.z >= -36.0 and volcano_pos.z <= -26.0, "the volcano must stay fully framed"
+	)
+	for cloud_pos in HubDecoration.cloud_positions():
+		assert_true(cloud_pos.y <= 8.0, "clouds must shrink into the frame, never clip the top")
+		var from_volcano := Vector2(cloud_pos.x - volcano_pos.x, cloud_pos.z - volcano_pos.z)
+		assert_true(
+			from_volcano.length() >= 4.5, "cloud %s must clear the volcano smoke" % str(cloud_pos)
+		)
+	var hub := _instantiate_hub()
+	if hub == null:
+		return
+	hub.build_hub()
+	var volcano := hub.get_node_or_null("Decoration/HillsAndSky/Volcano")
+	assert_not_null(volcano, "the volcano must build")
+	if volcano != null:
+		for part in ["CraterRim", "Crater", "SmokeA", "SmokeB", "SmokeC"]:
+			assert_not_null(volcano.get_node_or_null(part), "the volcano must carry its %s" % part)
 	hub.free()
 
 
