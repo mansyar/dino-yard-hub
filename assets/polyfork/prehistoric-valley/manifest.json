@@ -1,0 +1,227 @@
+{
+	"kit": "prehistoric-valley-8638dc",
+	"source": "polyfork.dev",
+	"license": "CC BY 4.0",
+	"assets": [
+		{
+			"asset_id": "araucaria-monkey-puzzle-7c109d",
+			"title": "Araucaria Monkey Puzzle",
+			"glb_path": "res://assets/polyfork/prehistoric-valley/araucaria-monkey-puzzle-7c109d.glb",
+			"source_url": "https://polyfork.dev/cdn/araucaria-monkey-puzzle-7c109d.glb",
+			"measured_size_m": {"x": 13.444, "y": 30.0, "z": 14.017},
+			"triangles": 1626,
+			"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 6 tracks)",
+			"credit_line": "Araucaria Monkey Puzzle by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "basalt-column-outcrop-f1339d",
+			"title": "Basalt Column Outcrop",
+			"glb_path": "res://assets/polyfork/prehistoric-valley/basalt-column-outcrop-f1339d.glb",
+			"source_url": "https://polyfork.dev/cdn/basalt-column-outcrop-f1339d.glb",
+			"measured_size_m": {"x": 1.5, "y": 3.007, "z": 2.0},
+			"triangles": 408,
+			"rig_notes": "static mesh; no skeleton, no animation clips",
+			"credit_line": "Basalt Column Outcrop by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "club-moss-mat-edcb1b",
+			"title": "Club Moss Mat",
+			"glb_path": "res://assets/polyfork/prehistoric-valley/club-moss-mat-edcb1b.glb",
+			"source_url": "https://polyfork.dev/cdn/club-moss-mat-edcb1b.glb",
+			"measured_size_m": {"x": 1.5, "y": 0.238, "z": 1.0},
+			"triangles": 1357,
+			"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 4 tracks)",
+			"credit_line": "Club Moss Mat by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "cycad-05ad50",
+			"title": "Cycad",
+			"glb_path": "res://assets/polyfork/prehistoric-valley/cycad-05ad50.glb",
+			"source_url": "https://polyfork.dev/cdn/cycad-05ad50.glb",
+			"measured_size_m": {"x": 2.777, "y": 3.0, "z": 2.92},
+			"triangles": 840,
+			"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 4 tracks)",
+			"credit_line": "Cycad by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "dawn-redwood-001c29",
+			"title": "Dawn Redwood",
+			"glb_path": "res://assets/polyfork/prehistoric-valley/dawn-redwood-001c29.glb",
+			"source_url": "https://polyfork.dev/cdn/dawn-redwood-001c29.glb",
+			"measured_size_m": {"x": 7.594, "y": 20.0, "z": 7.344},
+			"triangles": 892,
+			"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 9 tracks)",
+			"credit_line": "Dawn Redwood by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "dead-snag-0b1891",
+			"title": "Dead Snag",
+			"glb_path": "res://assets/polyfork/prehistoric-valley/dead-snag-0b1891.glb",
+			"source_url": "https://polyfork.dev/cdn/dead-snag-0b1891.glb",
+			"measured_size_m": {"x": 2.0, "y": 7.0, "z": 2.0},
+			"triangles": 849,
+			"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 3 tracks)",
+			"credit_line": "Dead Snag by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "dinosaur-bone-pile-3c285a",
+			"title": "Dinosaur Bone Pile",
+			"glb_path": "res://assets/polyfork/prehistoric-valley/dinosaur-bone-pile-3c285a.glb",
+			"source_url": "https://polyfork.dev/cdn/dinosaur-bone-pile-3c285a.glb",
+			"measured_size_m": {"x": 2.0, "y": 0.514, "z": 1.5},
+			"triangles": 552,
+			"rig_notes": "static mesh; no skeleton, no animation clips",
+			"credit_line": "Dinosaur Bone Pile by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "dinosaur-nest-2be2b8",
+			"title": "Dinosaur Nest",
+			"glb_path": "res://assets/polyfork/prehistoric-valley/dinosaur-nest-2be2b8.glb",
+			"source_url": "https://polyfork.dev/cdn/dinosaur-nest-2be2b8.glb",
+			"measured_size_m": {"x": 2.0, "y": 1.033, "z": 2.0},
+			"triangles": 776,
+			"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 12 tracks)",
+			"credit_line": "Dinosaur Nest by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "dinosaur-skull-4c3a3c",
+			"title": "Dinosaur Skull",
+			"glb_path": "res://assets/polyfork/prehistoric-valley/dinosaur-skull-4c3a3c.glb",
+			"source_url": "https://polyfork.dev/cdn/dinosaur-skull-4c3a3c.glb",
+			"measured_size_m": {"x": 1.0, "y": 0.943, "z": 1.5},
+			"triangles": 826,
+			"rig_notes": "static mesh; no skeleton, no animation clips",
+			"credit_line": "Dinosaur Skull by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "dinosaur-trackway-f0aec5",
+			"title": "Dinosaur Trackway",
+			"glb_path": "res://assets/polyfork/prehistoric-valley/dinosaur-trackway-f0aec5.glb",
+			"source_url": "https://polyfork.dev/cdn/dinosaur-trackway-f0aec5.glb",
+			"measured_size_m": {"x": 1.0, "y": 0.064, "z": 1.0},
+			"triangles": 242,
+			"rig_notes": "static mesh; no skeleton, no animation clips",
+			"credit_line": "Dinosaur Trackway by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "fern-clump-90ff4b",
+			"title": "Fern Clump",
+			"glb_path": "res://assets/polyfork/prehistoric-valley/fern-clump-90ff4b.glb",
+			"source_url": "https://polyfork.dev/cdn/fern-clump-90ff4b.glb",
+			"measured_size_m": {"x": 2.0, "y": 0.66, "z": 1.5},
+			"triangles": 1086,
+			"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 3 tracks)",
+			"credit_line": "Fern Clump by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "fern-covered-boulder-2e0375",
+			"title": "Fern Covered Boulder",
+			"glb_path": "res://assets/polyfork/prehistoric-valley/fern-covered-boulder-2e0375.glb",
+			"source_url": "https://polyfork.dev/cdn/fern-covered-boulder-2e0375.glb",
+			"measured_size_m": {"x": 2.0, "y": 1.274, "z": 1.5},
+			"triangles": 807,
+			"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 12 tracks)",
+			"credit_line": "Fern Covered Boulder by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "flowering-magnolia-dd76cb",
+			"title": "Flowering Magnolia",
+			"glb_path": "res://assets/polyfork/prehistoric-valley/flowering-magnolia-dd76cb.glb",
+			"source_url": "https://polyfork.dev/cdn/flowering-magnolia-dd76cb.glb",
+			"measured_size_m": {"x": 4.898, "y": 6.096, "z": 5.092},
+			"triangles": 934,
+			"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 1 tracks)",
+			"credit_line": "Flowering Magnolia by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "fossil-ribcage-b243c5",
+			"title": "Fossil Ribcage",
+			"glb_path": "res://assets/polyfork/prehistoric-valley/fossil-ribcage-b243c5.glb",
+			"source_url": "https://polyfork.dev/cdn/fossil-ribcage-b243c5.glb",
+			"measured_size_m": {"x": 2.0, "y": 1.4, "z": 3.5},
+			"triangles": 800,
+			"rig_notes": "static mesh; no skeleton, no animation clips",
+			"credit_line": "Fossil Ribcage by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "giant-horsetail-stand-3a4f94",
+			"title": "Giant Horsetail Stand",
+			"glb_path": "res://assets/polyfork/prehistoric-valley/giant-horsetail-stand-3a4f94.glb",
+			"source_url": "https://polyfork.dev/cdn/giant-horsetail-stand-3a4f94.glb",
+			"measured_size_m": {"x": 1.5, "y": 5.0, "z": 1.5},
+			"triangles": 797,
+			"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 9 tracks)",
+			"credit_line": "Giant Horsetail Stand by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "ginkgo-tree-baa895",
+			"title": "Ginkgo Tree",
+			"glb_path": "res://assets/polyfork/prehistoric-valley/ginkgo-tree-baa895.glb",
+			"source_url": "https://polyfork.dev/cdn/ginkgo-tree-baa895.glb",
+			"measured_size_m": {"x": 5.847, "y": 11.737, "z": 6.138},
+			"triangles": 1080,
+			"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 12 tracks)",
+			"credit_line": "Ginkgo Tree by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "hollow-log-329fd7",
+			"title": "Hollow Log",
+			"glb_path": "res://assets/polyfork/prehistoric-valley/hollow-log-329fd7.glb",
+			"source_url": "https://polyfork.dev/cdn/hollow-log-329fd7.glb",
+			"measured_size_m": {"x": 1.5, "y": 1.452, "z": 4.0},
+			"triangles": 737,
+			"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 6 tracks)",
+			"credit_line": "Hollow Log by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "moss-covered-stump-7253ab",
+			"title": "Moss Covered Stump",
+			"glb_path": "res://assets/polyfork/prehistoric-valley/moss-covered-stump-7253ab.glb",
+			"source_url": "https://polyfork.dev/cdn/moss-covered-stump-7253ab.glb",
+			"measured_size_m": {"x": 1.0, "y": 1.204, "z": 1.0},
+			"triangles": 815,
+			"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 1 tracks)",
+			"credit_line": "Moss Covered Stump by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "river-reed-cluster-cba87e",
+			"title": "River Reed Cluster",
+			"glb_path": "res://assets/polyfork/prehistoric-valley/river-reed-cluster-cba87e.glb",
+			"source_url": "https://polyfork.dev/cdn/river-reed-cluster-cba87e.glb",
+			"measured_size_m": {"x": 1.5, "y": 1.925, "z": 1.0},
+			"triangles": 900,
+			"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 10 tracks)",
+			"credit_line": "River Reed Cluster by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "river-stone-cluster-0b55bc",
+			"title": "River Stone Cluster",
+			"glb_path": "res://assets/polyfork/prehistoric-valley/river-stone-cluster-0b55bc.glb",
+			"source_url": "https://polyfork.dev/cdn/river-stone-cluster-0b55bc.glb",
+			"measured_size_m": {"x": 1.5, "y": 0.188, "z": 1.0},
+			"triangles": 476,
+			"rig_notes": "static mesh; no skeleton, no animation clips",
+			"credit_line": "River Stone Cluster by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "tree-fern-78320e",
+			"title": "Tree Fern",
+			"glb_path": "res://assets/polyfork/prehistoric-valley/tree-fern-78320e.glb",
+			"source_url": "https://polyfork.dev/cdn/tree-fern-78320e.glb",
+			"measured_size_m": {"x": 4.439, "y": 8.0, "z": 4.027},
+			"triangles": 794,
+			"rig_notes": "animations (1): tick (44.000s, loop_mode 0, 2 tracks)",
+			"credit_line": "Tree Fern by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "volcanic-boulder-cluster-7e29ea",
+			"title": "Volcanic Boulder Cluster",
+			"glb_path": "res://assets/polyfork/prehistoric-valley/volcanic-boulder-cluster-7e29ea.glb",
+			"source_url": "https://polyfork.dev/cdn/volcanic-boulder-cluster-7e29ea.glb",
+			"measured_size_m": {"x": 1.5, "y": 1.15, "z": 1.5},
+			"triangles": 648,
+			"rig_notes": "static mesh; no skeleton, no animation clips",
+			"credit_line": "Volcanic Boulder Cluster by Polyfork (polyfork.dev), CC BY 4.0"
+		}
+	]
+}

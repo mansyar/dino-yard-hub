@@ -1,0 +1,21 @@
+{
+	"kit": "tyrannosaurus-rex-adf79f",
+	"source": "polyfork.dev",
+	"license": "CC BY 4.0",
+	"assets": [
+		{
+			"asset_id": "tyrannosaurus-rex-adf79f",
+			"title": "Tyrannosaurus Rex",
+			"glb_path": "res://assets/polyfork/tyrannosaurus-rex/tyrannosaurus-rex.glb",
+			"source_url": "https://polyfork.dev/cdn/tyrannosaurus-rex-adf79f.glb",
+			"measured_size_m": {
+				"x": 2.2,
+				"y": 4.5,
+				"z": 7.67
+			},
+			"triangles": 2890,
+			"rig_notes": "skeleton bones (23): Hips, Spine, Chest, Neck, Head, Jaw, LeftUpperArm, LeftLowerArm, LeftManus, RightUpperArm, RightLowerArm, RightManus, Tail, TailMid, TailTip, LeftHindUpLeg, LeftHindLeg, LeftHindHock, LeftHindFoot, RightHindUpLeg, RightHindLeg, RightHindHock, RightHindFoot; animations (3): Idle (8.000s, loop_mode 0, 24 tracks); Run (0.960s, loop_mode 0, 24 tracks); Walk (1.900s, loop_mode 0, 24 tracks)",
+			"credit_line": "Tyrannosaurus Rex by Polyfork (polyfork.dev), CC BY 4.0"
+		}
+	]
+}

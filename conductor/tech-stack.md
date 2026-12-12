@@ -9,6 +9,7 @@
 - Full GLBs from `polyfork.dev/cdn/{id}.glb` (free, no auth; game-embedded licence, mesh files CC BY 4.0 with credit line recorded in manifest). Flat-shaded vertex-colour, single material, no textures.
 - **Layout-as-data:** per-kit manifest we author (asset id, GLB path, real-metre size, tris, rig/animation notes, licence/credit) + placements JSON spawned by a Godot loader (three.js→Godot coordinate conversion is spike work). Knob variants pre-generated and committed as GLBs. No runtime JS — `buildKit`/terrain `.mjs`/look shaders reimplemented natively.
 - Kit zips/full layouts need a free-account key (only where we want a composed place's placements); individual GLBs never do. Key via env var if needed, never committed.
+- *Spike findings (2026-12-12, track `20261212-retire-asset-risk`):* three.js→Godot mapping is identity for y-up placements (loader asserts transforms within 0.001); GLB skeletons/clips import and play (T. rex `Walk` clip wired via `AnimationPlayer`); **but Polyfork vertex colours do not render as albedo in Godot's import — models appear white/gray in-game** (follow-up needed: material/vertex-colour-as-albedo setting). Loader + proof yard landed: `scripts/placements_loader.gd`, `scripts/proof_yard.gd`, `scenes/proof_yard.tscn`, per-kit manifests + `tools/manifest_verify.gd` gate. `project.godot` main scene currently points at `scenes/proof_yard.tscn` (switched for the dad+son playtest); the `scenes/main.tscn` placeholder is retained.
 
 ## Audio — Local-First Hybrid, Pre-Rendered `.ogg`
 
@@ -44,5 +45,5 @@
 
 ## Open Questions & Assumptions
 
-- GLB hierarchy/animation/material import + coordinate conversion signs — retired by the asset-pipeline spike (first track).
+- GLB hierarchy/animation import + coordinate conversion signs — retired by the asset-risk spike (identity mapping measured; T. rex Walk clip plays). GLB material/vertex-colour rendering remains open (models render white — see Assets note).
 - Kit-layout account key availability; Kokoro voice pick by dad's ear; Stable Audio offload speed vs ElevenLabs burst; ACE-Step HF LICENSE-file status re-checked before shipping; coverage-gate % decided in workflow.md.
