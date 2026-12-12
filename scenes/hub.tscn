@@ -14,16 +14,23 @@ albedo_color = Color(0.30, 0.48, 0.27, 1)
 background_mode = 1
 background_color = Color(0.55, 0.72, 0.95, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.9, 0.95, 1, 1)
-ambient_light_energy = 0.6
+ambient_light_color = Color(0.95, 0.96, 0.9, 1)
+ambient_light_energy = 0.85
+fog_enabled = true
+fog_light_color = Color(0.62, 0.76, 0.96, 1)
+fog_density = 0.004
+adjustment_enabled = true
+adjustment_saturation = 1.08
 
 [node name="Hub" type="Node3D"]
 script = ExtResource("1_hub")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation = Vector3(-0.95993, -0.610865, 0)
-light_energy = 1.2
+light_color = Color(1, 0.94, 0.82, 1)
+light_energy = 1.15
 shadow_enabled = true
+shadow_opacity = 0.55
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_sky")
