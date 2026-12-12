@@ -3,15 +3,23 @@ extends Node3D
 
 ## Bounded yard hub scene root: spawns the Valley placements subset that
 ## falls inside the fence through PlacementsLoader (vertex-colour materials
-## included), builds the fence boundary visuals, and applies vertex-colour
-## materials to the scene-authored T. rex. build_hub() is idempotent, like
+## included), builds the fence boundary visuals and the five locked station
+## doors with their word signs, and applies vertex-colour materials to the
+## scene-authored T. rex. build_hub() is idempotent, like
 ## ProofYard.build_proof(). The playable clamp lives on HubTrex; the fence
 ## sits outside it so the T. rex can never visually cross the rails.
+##
+## Door interaction lives here: each physics step the nearest door in
+## range gets a steady highlight, the one button wiggles it, and every
+## door stays locked in this track. The selection and stepping rules are
+## plain methods over the built doors so tests can drive them headlessly.
 
 const PLACEMENTS_PATH := "res://assets/polyfork/prehistoric-valley/placements.json"
 const SCENERY_NODE := "Scenery"
 const FENCE_NODE := "Fence"
+const DOORS_NODE := "Doors"
 const TREX_NODE := "HubTrex"
+const ACTION_INTERACT := "interact"
 const FENCE_HALF_EXTENTS := Vector2(14.0, 10.0)
 const FENCE_POST_SPACING := 2.0
 const FENCE_POST_HEIGHT := 1.4
@@ -19,12 +27,24 @@ const FENCE_RAIL_HEIGHTS := [0.55, 1.15]
 
 var loader: PlacementsLoader
 var placements_path := PLACEMENTS_PATH
+var doors: Array[HubDoor] = []
 var _built := false
 var _spawned := 0
 
 
 func _ready() -> void:
 	build_hub()
+
+
+func _physics_process(delta: float) -> void:
+	if not _built:
+		return
+	var trex := get_node_or_null(TREX_NODE) as Node3D
+	if trex == null:
+		return
+	step_interaction(delta, trex.position)
+	if Input.is_action_just_pressed(ACTION_INTERACT):
+		interact_with_nearest_door(trex.position)
 
 
 func build_hub() -> int:
@@ -46,6 +66,7 @@ func build_hub() -> int:
 	_prune_outside_yard(loader)
 	_spawned = loader.get_child_count()
 	build_fence()
+	build_doors()
 	var trex := get_node_or_null(TREX_NODE)
 	if trex != null:
 		PlacementsLoader.apply_vertex_color_materials(trex)
@@ -79,6 +100,76 @@ func build_fence() -> void:
 	_add_rail(
 		fence, Vector3(FENCE_HALF_EXTENTS.x, 0.0, 0.0), FENCE_HALF_EXTENTS.y * 2.0, wood, PI * 0.5
 	)
+
+
+func build_doors() -> int:
+	## Build the five locked station doors along the far yard edge, each
+	## with its one-word sign. Idempotent: an already-built row is collected
+	## and left untouched. Returns the door count.
+	var doors_node := _ensure_child(DOORS_NODE)
+	if doors_node.get_child_count() > 0:
+		_collect_doors()
+		return doors.size()
+	for index in HubDoor.SIGN_WORDS.size():
+		var word: String = HubDoor.SIGN_WORDS[index]
+		var door := HubDoor.new()
+		door.name = "Door_" + word
+		door.position = HubDoor.door_position_for_index(index)
+		doors_node.add_child(door)
+		door.build_visuals(word)
+	_collect_doors()
+	return doors.size()
+
+
+func selected_door_for(player_position: Vector3) -> HubDoor:
+	## The nearest built door within interaction range of the player, or
+	## null when no door is in range (or no doors have been built).
+	var positions: Array[Vector3] = []
+	for door in doors:
+		positions.append(door.position)
+	var index := HubDoor.nearest_door_index(player_position, positions, HubDoor.INTERACT_RANGE)
+	if index < 0:
+		return null
+	return doors[index]
+
+
+func refresh_door_highlights(player_position: Vector3) -> HubDoor:
+	## Point the steady highlight at the nearest door in range: exactly
+	## that door is highlighted and every other door stays dim. Returns
+	## the selected door, or null when nothing is in range.
+	var selected := selected_door_for(player_position)
+	for door in doors:
+		door.set_highlighted(door == selected)
+	return selected
+
+
+func interact_with_nearest_door(player_position: Vector3) -> bool:
+	## One-button press at the nearest door: a soft wiggle, and the door
+	## stays locked. Returns true when a door was in range to wiggle.
+	var selected := refresh_door_highlights(player_position)
+	if selected == null:
+		return false
+	selected.trigger_wiggle()
+	return true
+
+
+func step_interaction(delta: float, player_position: Vector3) -> HubDoor:
+	## One interaction step: refresh the proximity highlight and advance
+	## every door wiggle by delta. Returns the highlighted door, if any.
+	var selected := refresh_door_highlights(player_position)
+	for door in doors:
+		door.step_wiggle(delta)
+	return selected
+
+
+func _collect_doors() -> void:
+	doors.clear()
+	var doors_node := get_node_or_null(DOORS_NODE) as Node3D
+	if doors_node == null:
+		return
+	for child in doors_node.get_children():
+		if child is HubDoor:
+			doors.append(child as HubDoor)
 
 
 static func fence_post_positions(half_extents: Vector2, spacing: float) -> Array[Vector3]:
