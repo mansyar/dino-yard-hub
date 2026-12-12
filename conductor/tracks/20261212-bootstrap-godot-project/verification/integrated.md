@@ -35,5 +35,5 @@ track.
 which reports no-data (0.0%, empty file list) because this track adds no
 production GDScript to measure and NFR-4 forbids a placeholder script to
 manufacture coverage. This is the spec-documented edge case, recorded as
-partial for AC-4/AC-7 coverage in `phase-1.md`; it is not claimed as a passed
+partial for AC-7 coverage in `phase-1.md` (AC-4 passes); it is not claimed as a passed
 80% gate. No coverage figure was fabricated.

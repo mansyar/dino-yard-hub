@@ -17,7 +17,7 @@
 - **Touches:** `project.godot`, `export_presets.cfg`, `icon.svg`, `scenes/**`,
   `assets/fonts/**`, `tests/**`, `addons/**` (deployed by `gd-tools init`)
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe`
-- **Status:** verified
+- **Status:** verified-with-override (coverage-override-accepted; AC-7 partial — evidence result partial)
 
 - [x] **P1.T1: Initialize project & gd-tools** — covers: FR-1, FR-2
   - [x] **P1.T1.1: Run `gd-tools init` at the repo root** — confirm its
@@ -40,7 +40,7 @@
     Verification command exactly as written; write
     `conductor/tracks/20261212-bootstrap-godot-project/verification/phase-1.md`.
 
-**Result:** verified (coverage gate partial by spec edge case — see below)
+**Result:** verified-with-override (coverage-override-accepted; evidence result partial; AC-7 partial — see below)
 **Checkpoint:** 8f5cb7a
 **Evidence:** conductor/tracks/20261212-bootstrap-godot-project/verification/phase-1.md
 

@@ -78,7 +78,9 @@ Notes on the config: the Windows export preset (`Windows Desktop`) and
 (2026-12-12) and the export was verified headlessly. That track added no
 production GDScript, so the coverage gate reported no-data (`files: []`) — an
 accepted spec edge case, not a pass; later tracks with production code are
-measured normally. `fetch: true` fetches before track
+measured normally. `gd-tools.toml` ships generated coverage defaults
+(`min_percent=0`); the 80% gate is enforced by the explicit CLI `--min 80`
+flag until a production-code track sets `min_percent=80`. `fetch: true` fetches before track
 branching. `watch_ci` is on with a 15-minute cap; no CI workflow exists yet,
 so PRs currently have no checks to watch.
 
