@@ -6,7 +6,7 @@
 - Branch: feat/20261212-retire-asset-risk
 - Base commit: 292a938 (Phases 1–2 verified)
 - Head commit: e25eb43 (implementation commit; evidence commit on top, not listed here)
-- Result: **partial — implementation verified, human gate pending** (P3.T2/AC-9 is a dad+son playtest that only the humans can perform; see Acceptance criteria)
+- Result: **verified** — P3.T1 implementation verified by executor + primary; P3.T2/AC-9 dad+son playtest verdict recorded 2026-12-12 (see Playtest verdict)
 
 ## Verification command
 
@@ -41,12 +41,12 @@ Run synchronously in the foreground on 2026-12-12; exit code 0.
 | ID | Criterion | Evidence | Status |
 | --- | --- | --- | --- |
 | AC-6 | Probe evidence lists T. rex bones/clips; decision recorded (clip path or procedural fallback); fallback, if any, animates the proof T. rex headlessly. | Phase 1 `verification/probe-assets.json` lists 23 bones and clips Idle/Run/Walk with the recorded decision "usable walk clip: 'Walk' (1.9 s) -> wire AnimationPlayer playback in Phase 3". Implementation: `ProofYard.build_proof()` ends with `Walk` playing looped (`LOOP_LINEAR` on a duplicated clip/library, shared resources untouched). `tests/test_walk_cycle.gd` proves headlessly that `walk_player` is non-null, is playing `WALK_CLIP`, the clip's `loop_mode != Animation.LOOP_NONE` (equal to `LOOP_LINEAR`), and that `set_walk_playing(false/true)` stops/resumes. No fallback exists to animate, because the clip path was taken. | Pass (clip path) |
-| AC-9 | Phase evidence records the dad+son playtest verdict on the walk look (pass, or issues recorded with follow-up). | No verdict exists yet and none was invented. **Exact human action needed:** a human (dad+son) opens `scenes/proof_yard.tscn` in Godot (or runs the exported `builds/dino-yard-hub.exe` produced by the verification export), watches the T. rex `Walk` cycle (it auto-plays looped), and gives the verdict — acceptable / needs rework — recorded in this evidence file with a screenshot or clip path. The primary records the verdict after this report; until then AC-9 is unsatisfied. | pending-human-gate |
+| AC-9 | Phase evidence records the dad+son playtest verdict on the walk look (pass, or issues recorded with follow-up). | Dad+son playtest of the exported build (`builds/dino-yard-hub.exe`, main scene = proof yard) on 2026-12-12; verdict reported in the implementation thread: the walk looks good. Screenshot evidence: `verification/playtest-proof-yard.png` (viewport capture of the same scene; camera reframed after first capture so the T. rex is unobstructed — walk animation unchanged). Playtest also surfaced and fixed a blank-screen defect (missing Camera3D/Sun/Ground in `scenes/proof_yard.tscn`, commit 39fe9f4 + camera reframe) before the verdict was given. | Pass |
 
 ## Phase contract coverage
 
 - FR-6: Walk-cycle decision implemented via the clip path — `ProofYard` finds the T. rex `AnimationPlayer`, loops the `Walk` clip on duplicated resources, plays it at the end of `build_proof()`, and exposes `set_walk_playing(bool)`. No procedural fallback (decision condition not triggered).
-- FR-9: **Pending human gate.** The dad+son playtest verdict has not been recorded; P3.T2 is reported `blocked` in the phase JSON. The walk is ready to watch in `scenes/proof_yard.tscn` or the exported build.
+- FR-9: Dad+son playtest verdict recorded (see Playtest verdict): walk looks good; screenshot `verification/playtest-proof-yard.png` attached as evidence.
 
 ## Evidence paths
 
@@ -67,3 +67,11 @@ Run synchronously in the foreground on 2026-12-12; exit code 0.
 - Coverage rose slightly with the new code: **84.5% lines / 85.9% branches** (gate 80%; Phase 2 finished at 83.5%/84.0%). The new guard branches are exercised honestly: the null-player branch by calling `set_walk_playing` on a bare `ProofYard` before `build_proof()`, and the missing-clip branch by assigning a bare `AnimationPlayer` (no `Walk`) to `walk_player`.
 - Tests stay deterministic and headless, instances created off-tree exactly as in Phase 2; `AnimationPlayer.play()`/`stop()` state (`is_playing`, `get_current_animation`) is asserted off-tree, which the suite runs before any `_ready`.
 - P3.T2 remains for the primary/human: this phase must not be marked verified until the dad+son verdict (with screenshot/clip evidence) is recorded against AC-9.
+
+## Playtest verdict (P3.T2 / AC-9)
+
+- Date: 2026-12-12
+- Who: dad+son playtest of the exported Windows build (`builds/dino-yard-hub.exe`, main scene switched to `scenes/proof_yard.tscn` per user instruction, commit 655385b)
+- Verdict: **the walk looks good** (reported by the user in the implementation thread)
+- Evidence: `verification/playtest-proof-yard.png` — viewport capture rendered from the same scene/engine; the camera was reframed once after the first capture (giant horsetail stand at (8, 0, 10) blocked the T. rex) to the current south-west sightline. The walk animation itself was not changed after the verdict.
+- Defect found during playtest setup and fixed before the verdict: blank gray screen because `scenes/proof_yard.tscn` had no `Camera3D`, light, or ground (headless tests cannot see this). Fixed by adding Sun/Ground/Camera3D to the scene (commit 39fe9f4) plus a regression assertion in `tests/test_placements_loader.gd` that the camera exists and is current.

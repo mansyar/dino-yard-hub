@@ -56,9 +56,9 @@
 - **Covers:** FR-6, FR-9, AC-6, AC-9
 - **Touches:** `scripts/**`, `scenes/**`, `tests/**`, `conductor/tracks/20261212-retire-asset-risk/**`
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe && godot --headless --path . -s tools/manifest_verify.gd` — plus human gate: dad+son playtest verdict recorded in evidence (workflow manual exception).
-- **Status:** blocked — P3.T1 implementation verified; P3.T2 dad+son playtest verdict is a human gate (reported to control tower, awaiting verdict)
+- **Status:** verified
 
 - [x] **P3.T1:** Implement walk-cycle decision** — covers: FR-6
   - [x] **P3.T1.1:** Wire AnimationPlayer clip playback, or minimal procedural leg-swing/bob fallback if probe found no usable clip**
-- [ ] **P3.T2: Record playtest verdict** — covers: FR-9
-  - [ ] **P3.T2.1: Dad+son playtest verdict on the walk look recorded with screenshot/clip evidence (human gate)**
+- [x] **P3.T2:** Record playtest verdict** — covers: FR-9
+  - [x] **P3.T2.1:** Dad+son playtest verdict on the walk look recorded with screenshot/clip evidence (human gate)**
