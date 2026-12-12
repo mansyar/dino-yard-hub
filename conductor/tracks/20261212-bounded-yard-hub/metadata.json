@@ -6,7 +6,7 @@
   "priority": "high",
   "depends_on": ["20261212-retire-asset-risk"],
   "created_at": "2026-12-12T23:18:46+11:00",
-  "updated_at": "2026-12-12T23:20:44+11:00",
+  "updated_at": "2026-12-12T23:38:09+11:00",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "t3/bounded-yard-hub",
@@ -14,11 +14,11 @@
   "base_sha": "7e8dacb814e22c5e4d3f88ab7d455d38d8133502",
   "progress": {
     "phases_total": 3,
-    "phases_verified": 0,
-    "tasks_total": 6,
-    "tasks_done": 0
+    "phases_verified": 1,
+    "tasks_total": 19,
+    "tasks_done": 11
   },
-  "last_checkpoint": null,
+  "last_checkpoint": "b72f2a1161038bab9d3a7f03ed219ce0520f5fe7",
   "review_verdict": null,
   "review_rounds": 0,
   "doc_sync": "pending",
