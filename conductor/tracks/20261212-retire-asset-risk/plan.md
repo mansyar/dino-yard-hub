@@ -16,17 +16,17 @@
 - **Covers:** FR-1, FR-2, FR-5, FR-6 (probe + decision), FR-7, AC-1, AC-2, AC-5, AC-6 (probe), AC-7
 - **Touches:** `assets/polyfork/**`, `tools/**`, `tests/**`, `conductor/tracks/20261212-retire-asset-risk/**`
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe && godot --headless --path . -s tools/manifest_verify.gd`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Fetch Polyfork assets** — covers: FR-2
-  - [ ] **P1.T1.1: Download T. rex GLB and Prehistoric Valley GLBs to `assets/polyfork/`**
-  - [ ] **P1.T1.2: Obtain composed placements JSON (`POLYFORK_API_KEY` env only if needed; record fallback if unavailable)**
-- [ ] **P1.T2: Probe GLBs headlessly** — covers: FR-5, FR-6
-  - [ ] **P1.T2.1: Measure per-asset AABB size and tris against catalogue values**
-  - [ ] **P1.T2.2: Probe T. rex rig bones and animation clips; record walk-cycle decision evidence**
-- [ ] **P1.T3: Author manifests and manifest-verify gate** — covers: FR-1, FR-7
-  - [ ] **P1.T3.1: Write per-kit manifest JSONs from measured values (credit lines included)**
-  - [ ] **P1.T3.2: Implement `tools/manifest_verify.gd`; hard gate passes (ids resolve, sizes match, credits present)**
+- [x] **P1.T1: Fetch Polyfork assets** — covers: FR-2
+  - [x] **P1.T1.1: Download T. rex GLB and Prehistoric Valley GLBs to `assets/polyfork/`**
+  - [x] **P1.T1.2: Obtain composed placements JSON (`POLYFORK_API_KEY` env only if needed; record fallback if unavailable)** — fallback applied: hand-authored placements (no key; kit has no composed layout)
+- [x] **P1.T2: Probe GLBs headlessly** — covers: FR-5, FR-6
+  - [x] **P1.T2.1: Measure per-asset AABB size and tris against catalogue values**
+  - [x] **P1.T2.2: Probe T. rex rig bones and animation clips; record walk-cycle decision evidence** — decision: wire usable `Walk` clip (1.9 s, 23 bones) in Phase 3
+- [x] **P1.T3: Author manifests and manifest-verify gate** — covers: FR-1, FR-7
+  - [x] **P1.T3.1: Write per-kit manifest JSONs from measured values (credit lines included)**
+  - [x] **P1.T3.2: Implement `tools/manifest_verify.gd`; hard gate passes (ids resolve, sizes match, credits present)**
 
 ## Phase 2: Placements loader, proof scene, coverage fold-in
 
