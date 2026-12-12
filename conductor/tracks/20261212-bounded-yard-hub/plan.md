@@ -1,6 +1,6 @@
 # Bounded yard hub: stick + one-button T. rex, station doors/word signs, locked future doors — Implementation Plan
 
-> **Branch:** `feat/20261212-bounded-yard-hub`
+> **Branch:** `t3/bounded-yard-hub`
 > **Base:** `main` @ `7e8dacb814e22c5e4d3f88ab7d455d38d8133502`
 >
 > Phase states are `pending`, `in_progress`, `verified`, `failed`, or `blocked`.
