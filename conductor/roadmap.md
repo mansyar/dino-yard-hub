@@ -16,17 +16,16 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
+| RM-9 | Hybrid audio production: dad lines + Kokoro narration, jsfxr/generated SFX spike, ACE-Step music, ffmpeg loudnorm + generation log | chore | high | RM-4 | — | user |
+| RM-6 | Nest persistence: baby hatching, `user://` JSON save, parent reset | feature | medium | RM-4 | — | user |
 
 ## Next
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-9 | Hybrid audio production: dad lines + Kokoro narration, jsfxr/generated SFX spike, ACE-Step music, ffmpeg loudnorm + generation log | chore | high | RM-4 | — | user |
 | RM-5 | Adaptive endless egg hunts: near/far egg choice, clean-run ramp rules (playtest-tuned) | feature | medium | RM-4 | — | user |
-| RM-6 | Nest persistence: baby hatching, `user://` JSON save, parent reset | feature | medium | RM-4 | — | user |
 | RM-7 | Sunset ritual: parent-set 5/10/15 timer, dim-to-sleep goodbye | feature | medium | RM-6 | — | user |
 | RM-8 | Parent panel: keyboard-only settings (remap, axes, volume/voice, glow, scenery, difficulty caps, credits) | feature | medium | RM-6 | — | user |
-| RM-15 | Debt paydown: CI checks on PRs, final app icon, volcano crater soften | chore | medium | — | 20261214-debt-paydown | user |
 
 ## Later
 
