@@ -1,0 +1,31 @@
+{
+  "track_id": "20261214-debt-paydown",
+  "type": "chore",
+  "status": "new",
+  "created_at": "2026-12-14T00:31:00+11:00",
+  "updated_at": "2026-12-14T00:31:00+11:00",
+  "description": "Debt paydown: CI checks on PRs, final app icon, volcano crater soften",
+  "branch": "chore/20261214-debt-paydown",
+  "base_branch": "main",
+  "base_sha": "4e665553dff851d927e56db6a3cdd992d18d7d74",
+  "depends_on": [],
+  "phases": [
+    {
+      "id": 1,
+      "name": "Pay down debt",
+      "status": "pending",
+      "tasks": [
+        {"id": "T1", "name": "Add pinned CI workflow (lint/format/coverage/import/manifest on PRs+main)", "status": "pending"},
+        {"id": "T2", "name": "Replace placeholder icon.svg with final original dino icon", "status": "pending"},
+        {"id": "T3", "name": "Soften volcano crater disc; before/after evidence; full chain green", "status": "pending"}
+      ]
+    }
+  ],
+  "progress": {
+    "total_phases": 1,
+    "completed_phases": 0,
+    "total_tasks": 3,
+    "completed_tasks": 0,
+    "percentage": 0
+  }
+}
