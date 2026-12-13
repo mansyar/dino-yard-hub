@@ -1,12 +1,10 @@
 class_name ProgramStation
 extends Node3D
 
-## Program-a-Dino station: the rex stands on chunky tiles while the
-## child builds a route on foreground word-cards, presses GO, and
+## Program-a-Dino station: rex on chunky tiles; child builds a route, presses GO, and
 ## watches it act out tile by tile. ProgramExecutor owns headings and
 ## outcomes; this script owns dressing, boards, focus input, playback,
-## and camera poses. Input is ignored during runs; a bonk resumes
-## editing, and reaching the nest unlocks the next lesson sign.
+## and camera poses. Input ignored during runs; bonk resumes editing; nest unlocks next lesson.
 
 const TILE_SIZE_M := 3.0
 const HUB_SCENE_PATH := "res://scenes/hub.tscn"
@@ -210,8 +208,7 @@ func _process(delta: float) -> void:
 
 
 func _consume_input_edges() -> Dictionary:
-	## Poll every action once and report rising edges only; edges seen
-	## while a run plays are consumed here and never acted on later.
+	## Poll every action once (rising edges only); run-time edges are consumed, never acted on.
 	var left_edge := _poll_edge(ACTION_LEFT)
 	var up_edge := _poll_edge(ACTION_UP)
 	var right_edge := _poll_edge(ACTION_RIGHT)
@@ -268,6 +265,7 @@ func build_station() -> int:
 	for action in [ACTION_LEFT, ACTION_RIGHT, ACTION_UP, ACTION_DOWN, ACTION_INTERACT]:
 		_held_actions[action] = Input.is_action_pressed(action)
 	_refresh_highlights()
+	AudioBuses.begin_scene_audio(self, AudioBuses.STATION_PAD, AudioBuses.PRESS_GO_VOICE)
 	return _scenery_count
 
 
@@ -353,14 +351,14 @@ func move_focus(delta: int) -> bool:
 
 func activate_focused() -> Dictionary:
 	## One-button press on the focused target: cycle a card, run GO,
-	## switch to an unlocked lesson, wiggle a locked sign once, or exit
-	## to the hub. Ignored while a run plays.
+	## switch lesson, wiggle a locked sign once, or exit to the hub. Ignored during runs.
 	if not _built or not is_editing():
 		return {"action": "none"}
 	var result := cards_state.activate_focused()
 	match str(result.get("action", "")):
 		"cycle":
 			_refresh_card_visual(int(result.get("index", -1)))
+			AudioBuses.play_named(self, &"Sfx", AudioBuses.SFX_BUS, AudioBuses.TICK_SFX)
 		"go":
 			start_run()
 		"lesson":
@@ -374,8 +372,7 @@ func activate_focused() -> Dictionary:
 
 
 func request_hub_exit() -> bool:
-	## Leave for the hub scene. Off-tree (headless tests) the exit is
-	## recorded instead of performed, so the guard never crashes.
+	## Leave for the hub scene; off-tree tests only record the exit, never crash.
 	exit_requested = true
 	if is_inside_tree():
 		get_tree().change_scene_to_file(HUB_SCENE_PATH)
@@ -383,8 +380,7 @@ func request_hub_exit() -> bool:
 
 
 func start_run() -> bool:
-	## Replay the placed cards through the executor and animate the
-	## recorded steps. The cards themselves are never changed by a run.
+	## Replay the placed cards through the executor, animating recorded steps; cards never change.
 	if not _built or not is_editing():
 		return false
 	_reset_rex_to_start()
@@ -395,13 +391,14 @@ func start_run() -> bool:
 	_state = STATE_RUNNING
 	_camera_mode = "follow"
 	_begin_step(0)
+	AudioBuses.play_named(self, &"Sfx", AudioBuses.SFX_BUS, AudioBuses.CHIME_SFX)
+	AudioBuses.play_named(self, &"Voice", AudioBuses.VOICE_BUS, AudioBuses.GO_VOICE)
 	_refresh_highlights()
 	return true
 
 
 func advance_run(delta: float) -> void:
-	## Advance run playback by delta with accumulated step time, so
-	## tests and captures can freeze any moment deterministically.
+	## Advance run playback by delta (accumulated step time) so tests can freeze any moment.
 	if delta <= 0.0 or _state == STATE_EDITING:
 		return
 	var remaining_delta := delta
@@ -431,6 +428,7 @@ func _trigger_sign_wiggle(number: int) -> void:
 	_wiggle_lesson_number = number
 	_sign_wiggle_remaining = HubDoor.WIGGLE_DURATION
 	step_sign_wiggle(0.0)
+	AudioBuses.play_named(self, &"Sfx", AudioBuses.SFX_BUS, AudioBuses.WIGGLE_SFX)
 
 
 func step_sign_wiggle(delta: float) -> void:
@@ -595,6 +593,7 @@ func _begin_step(index: int) -> void:
 	_to_yaw = yaw_for_program_heading(int(_current_step["to_heading"]))
 	_set_rex_moving(not _step_is_turn(_current_step))
 	_apply_step_pose(0.0, 0.0)
+	AudioBuses.play_bonk_sounds(self, _current_step)
 
 
 func _apply_step_pose(t: float, camera_weight: float) -> void:
@@ -638,6 +637,8 @@ func _complete_step() -> void:
 func _start_celebration() -> void:
 	_state = STATE_CELEBRATE
 	_celebrate_remaining = CELEBRATE_DURATION
+	AudioBuses.play_named(self, &"Sfx", AudioBuses.SFX_BUS, AudioBuses.EGG_SFX)
+	AudioBuses.play_named(self, &"Voice", AudioBuses.VOICE_BUS, AudioBuses.EGG_VOICE)
 	cards_state.unlock_next()
 	_refresh_lesson_sign_looks()
 	_set_rex_moving(false)

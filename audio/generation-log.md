@@ -101,6 +101,77 @@ peak-capped (a sparse click cannot reach -18 LUFS gated without
 exceeding -1 dBTP, so the cap wins per spec and actuals are
 recorded). No shipped asset exceeds -1 dBTP.
 
+## Music loops (FR-3, Phase 2)
+
+### ACE-Step spike (bounded probe, this phase)
+
+Probed before generating: `comfy --json cloud whoami` reported
+`signed_in: false`; `comfy --json model search --text ace` failed
+with `server_not_running` (connection refused at 127.0.0.1:8188 —
+no local ComfyUI server running); `comfy --json nodes search ace`
+returned no ACE nodes from the cached catalog, and the cached
+audio-node listing (`nodes ls --produces AUDIO`) showed no ACE-Step
+nodes. Standing up a server plus installing the ACE-Step node pack
+and multi-GB checkpoint was out of bounds for the spike, so the
+brief's procedural fallback shipped instead: decision
+**fallback** for both loops. Probe artifacts are kept unshipped
+under `.conductor/evidence/` (`ace-nodes-search.json`,
+`ace-audio-nodes.json`, `music-raw/`).
+
+### Procedural pads
+
+Synth: `.conductor/evidence/music_make_pad.py` (numpy 2.4.2,
+Python 3.13.5). Each pad is a 64 s stereo 44.1 kHz loop: four 16 s
+chords with 4 s raised-cosine crossfades, segment envelopes placed
+on circular time so the loop seam crossfades exactly like the
+interior boundaries (complementary raised cosines sum to unity).
+Tones are sine fundamentals plus low 2nd (0.22) / 3rd (0.07)
+harmonics; the right channel is detuned +0.18% for width. Raw WAV
+peak before loudnorm: 3.3761 linear (normalized to 0.6 peak on
+render).
+
+- `audio/music/hub_pad.ogg` — C–Am–F–G gentle hub loop.
+  Raw: `.conductor/evidence/music-raw/hub_pad-raw.wav`.
+- `audio/music/station_pad.ogg` — F–C–Dm–Bb station variant (same
+  generator, different chord set).
+  Raw: `.conductor/evidence/music-raw/station_pad-raw.wav`.
+
+Loudnorm (documented direct two-pass ffmpeg; `tools/audio_loudnorm.py`
+targets -18 LUFS with silence trim and is deliberately not reused —
+trimming would break the loop seam). Target: integrated
+**-24 LUFS**, true-peak cap **-1 dBTP**, kept stereo (no mono fold —
+a stereo pad decorrelates at the seam), libvorbis `-q:a 4`.
+
+Pass 1 (measurement, both files use `print_format=json`):
+
+```
+ffmpeg -hide_banner -i <raw.wav> -vn -af loudnorm=I=-24:TP=-1:LRA=11:print_format=json -f null -
+```
+
+| File | input_i | input_tp | input_lra | input_thresh | target_offset |
+| --- | --- | --- | --- | --- | --- |
+| hub_pad-raw.wav | -11.82 | -4.44 | 1.30 | -21.82 | 0.11 |
+| station_pad-raw.wav | -11.89 | -4.44 | 1.50 | -21.89 | -0.08 |
+
+Pass 2 (apply measured values, `linear=true`):
+
+```
+ffmpeg -hide_banner -y -i .conductor/evidence/music-raw/hub_pad-raw.wav -vn -af "loudnorm=I=-24:TP=-1:LRA=11:measured_I=-11.82:measured_LRA=1.30:measured_TP=-4.44:measured_thresh=-21.82:offset=0.11:linear=true" -c:a libvorbis -q:a 4 audio/music/hub_pad.ogg
+ffmpeg -hide_banner -y -i .conductor/evidence/music-raw/station_pad-raw.wav -vn -af "loudnorm=I=-24:TP=-1:LRA=11:measured_I=-11.89:measured_LRA=1.50:measured_TP=-4.44:measured_thresh=-21.89:offset=-0.08:linear=true" -c:a libvorbis -q:a 4 audio/music/station_pad.ogg
+```
+
+Shipped measurements (fresh loudnorm analysis of the Ogg files):
+
+| Asset (`audio/music/`) | Decision | Final LUFS | Final TP dBTP | LRA | Dur s | Licence |
+| --- | --- | --- | --- | --- | --- | --- |
+| hub_pad.ogg | fallback (ACE unavailable) | -23.99 | -16.32 | 1.30 | 64.0 | procedural synth |
+| station_pad.ogg | fallback (ACE unavailable) | -24.00 | -16.32 | 1.50 | 64.0 | procedural synth |
+
+Both sit on the -24 LUFS ambience/music-bed target with true peak
+far under the -1 dBTP cap. Godot loops the whole file
+(`AudioBuses.make_looping` enables whole-file looping on a
+duplicate; Ogg Vorbis streams loop via `loop`/`loop_offset`).
+
 ## Tooling notes
 
 - Kokoro install (bounded): `pip install kokoro==0.7.16` pins
