@@ -38,7 +38,7 @@ Not run (per brief, primary-owned): manifest gate `godot --headless --path . -s 
 
 | ID | Criterion | Evidence | Status |
 |---|---|---|---|
-| AC-1 | PR shows a green CI check running FR-1 steps (lint, format, coverage-gated tests, import, manifest gate) | `.github/workflows/verify.yml` implements the pinned steps/triggers; local equivalents (commands 1–4) all exit 0 | **Pending PR check** — proven by this track's own PR after it opens; record run URL/outcome here |
+| AC-1 | PR shows a green CI check running FR-1 steps (lint, format, coverage-gated tests, import, manifest gate) | `.github/workflows/verify.yml` implements the pinned steps/triggers; local equivalents (commands 1–4) all exit 0 | **Pass** — PR #4 `Verify` run green on `32d6515`: https://github.com/mansyar/dino-yard-hub/actions/runs/49117551233 (after 3 workflow-environment fixes — gdtoolkit 4.5.0 pin `dceac56`, import-before-tests `1f37540`, GodotSharp install `32d6515`; no checks weakened) |
 | AC-2 | `icon.svg` is the new final icon, `project.godot` references it, Windows export succeeds | New `icon.svg` (see Files changed); `project.godot` `config/icon="res://icon.svg"` unchanged; command 5 exit 0 with exe asserted on disk | Pass |
 | AC-3 | Before/after hub screenshots show softened crater; no other framing change | Before: `phase-1-before.png`; after: `phase-1-after.png` (same fixed camera/capture tool, captured by primary). Framing identical; crater disc muted (material-only diff, 2 lines in `_build_volcano`; crater reads small at this fixed framing, diff is the precise evidence) | Pass |
 | AC-4 | Full local verify chain green (lint, format, tests ≥80%, import, manifest gate, export with exe asserted) | Commands 1–5 above all exit 0 (coverage 92.5% lines / 91.1% branches ≥ 80; exe asserted present); manifest gate run by primary: `manifest_verify: PASS (23 assets checked)` | Pass |
@@ -64,6 +64,9 @@ Not run (per brief, primary-owned): manifest gate `godot --headless --path . -s 
 - Diff review vs brief: exactly `.github/workflows/verify.yml` (new), `icon.svg`,
   crater material 2 lines in `scripts/hub_decoration.gd`, and this evidence file.
   `gd-tools.toml`, hub movement code, and `project.godot` untouched.
-- AC-1 remains **pending PR check**: this track's own PR must show the green
-  `Verify` workflow run; outcome recorded here after the PR opens.
-- Verdict: **accepted** (AC-2, AC-3, AC-4 pass; AC-1 pending PR run).
+- AC-1 **Pass**: this track's own PR #4 `Verify` workflow ran green on
+  `32d6515` (run 49117551233, https://github.com/mansyar/dino-yard-hub/actions/runs/49117551233)
+  after three workflow-environment fixes (no checks weakened): pin gdtoolkit
+  4.5.0 (`dceac56`), run headless import before tests (`1f37540`), install
+  GodotSharp assemblies beside the mono binary (`32d6515`).
+- Verdict: **accepted** (AC-1, AC-2, AC-3, AC-4 pass).

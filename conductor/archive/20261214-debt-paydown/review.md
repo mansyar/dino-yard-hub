@@ -30,7 +30,7 @@ commit `9b10c47`); evidence: `verification/integrated.md`, `verification/phase-1
 | integration | `godot --headless --path . -s tools/manifest_verify.gd` | pass (23 assets) | integrated.md |
 | smoke | `godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe` | pass (exe+pck asserted) | integrated.md |
 | visual | fixed-camera before/after captures | pass (framing identical) | phase-1-before/after.png |
-| CI | GitHub `Verify` check on this track's PR (AC-1) | not-run (pending PR by design) | recorded after PR opens |
+| CI | GitHub `Verify` check on this track's PR (AC-1) | pass | PR #4 run 49117551233 green on `32d6515`: https://github.com/mansyar/dino-yard-hub/actions/runs/49117551233 (3 workflow-environment fixes, no checks weakened) |
 
 ## Requirements
 
