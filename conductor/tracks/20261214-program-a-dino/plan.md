@@ -34,19 +34,19 @@
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd && New-Item -ItemType Directory -Force builds | Out-Null && godot --export-release "Windows Desktop" builds/dino-yard-hub.exe && Test-Path builds/dino-yard-hub.exe`
 - **Status:** pending
 
-- [ ] **P2.T1: Station scene dressing** — covers: FR-2
-  - [ ] **P2.T1.1: `program_a_dino.tscn` planning view** — tiles, start pad, egg/log props via manifested placements
-  - [ ] **P2.T1.2: Signs** — lesson signs 1/2/3, RETURN sign, card slot displays with word + icon
-- [ ] **P2.T2: Card interaction** — covers: FR-3, FR-4, FR-9
-  - [ ] **P2.T2.1: Focus movement + card cycling** (wrap, steady highlight, input ignored during run, keyboard equivalents)
-  - [ ] **P2.T2.2: GO slot gating + lesson switching/reset**
-- [ ] **P2.T3: GO run presentation** — covers: FR-5, FR-6, FR-7
-  - [ ] **P2.T3.1: Sequential playback** — active-card glow, T. rex walk/turn/jump animation, follow camera during run only
-  - [ ] **P2.T3.2: Bonk + egg celebration + unlock state** (in-session)
-- [ ] **P2.T4: Hub door wiring + station tests** — covers: FR-1, AC-1, AC-3, AC-6, AC-9
-  - [ ] **P2.T4.1: PROGRAM door enterable** from the hub; RETURN exits to hub
-  - [ ] **P2.T4.2: Station interaction tests** (focus/cycle/GO gating, lesson switching, keyboard equivalents)
-- [ ] **P2.T5: Evidence captures** — covers: AC-2, AC-7
+- [x] **P2.T1: Station scene dressing** — covers: FR-2
+  - [x] **P2.T1.1: `program_a_dino.tscn` planning view** — tiles, start pad, egg/log props via manifested placements
+  - [x] **P2.T1.2: Signs** — lesson signs 1/2/3, RETURN sign, card slot displays with word + icon
+- [x] **P2.T2: Card interaction** — covers: FR-3, FR-4, FR-9
+  - [x] **P2.T2.1: Focus movement + card cycling** (wrap, steady highlight, input ignored during run, keyboard equivalents)
+  - [x] **P2.T2.2: GO slot gating + lesson switching/reset**
+- [x] **P2.T3: GO run presentation** — covers: FR-5, FR-6, FR-7
+  - [x] **P2.T3.1: Sequential playback** — active-card glow, T. rex walk/turn/jump animation, follow camera during run only
+  - [x] **P2.T3.2: Bonk + egg celebration + unlock state** (in-session)
+- [x] **P2.T4: Hub door wiring + station tests** — covers: FR-1, AC-1, AC-3, AC-6, AC-9
+  - [x] **P2.T4.1: PROGRAM door enterable** from the hub; RETURN exits to hub
+  - [x] **P2.T4.2: Station interaction tests** (focus/cycle/GO gating, lesson switching, keyboard equivalents)
+- [x] **P2.T5: Evidence captures** — covers: AC-2, AC-7
   - Planning / run / bonk / egg screenshots recorded in `verification/`
 
 ## Phase 3: Dad+son playtest hard gate
