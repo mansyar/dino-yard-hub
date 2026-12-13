@@ -14,15 +14,19 @@
 - **Covers:** FR-1, FR-2, FR-4, FR-5; AC-1, AC-2, AC-4
 - **Touches:** `audio/voice/**`, `audio/sfx/**`, `audio/generation-log.md`, `tools/audio_*`, `conductor/tracks/20261214-audio-production/verification/**`
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import` plus loudnorm measurements recorded in `verification/phase-1.md`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: Kokoro core line set** — covers: FR-1
-  - [ ] **P1.T1.1: Probe Kokoro availability; generate the ~10–15 line core set (station prompts, GO, bonk, egg, door names)**
-  - [ ] **P1.T1.2: Record per-line log entries (text, voice/params, tool version)**
-- [ ] **P1.T2: jsfxr SFX spike set** — covers: FR-2
-  - [ ] **P2.T2.1: Generate bonk, hop, egg, chime, wiggle, tick via jsfxr; record accept or ffmpeg-synth fallback per sound**
-- [ ] **P1.T3: Loudnorm pass and measurements** — covers: FR-4, FR-5
-  - [ ] **P1.T3.1: ffmpeg-loudnorm every Phase 1 asset to gentle targets with capped true peaks; record measurements in the generation log**
+- [x] **P1.T1: Kokoro core line set** — covers: FR-1
+  - [x] **P1.T1.1: Probe Kokoro availability; generate the ~10–15 line core set (station prompts, GO, bonk, egg, door names)**
+  - [x] **P1.T1.2: Record per-line log entries (text, voice/params, tool version)**
+- [x] **P1.T2: jsfxr SFX spike set** — covers: FR-2
+  - [x] **P2.T2.1: Generate bonk, hop, egg, chime, wiggle, tick via jsfxr; record accept or ffmpeg-synth fallback per sound**
+- [x] **P1.T3: Loudnorm pass and measurements** — covers: FR-4, FR-5
+  - [x] **P1.T3.1: ffmpeg-loudnorm every Phase 1 asset to gentle targets with capped true peaks; record measurements in the generation log**
+
+**Result:** verified
+**Checkpoint:** 206250d
+**Evidence:** conductor/tracks/20261214-audio-production/verification/phase-1.md
 
 ## Phase 2: Music, buses, and event wiring
 
