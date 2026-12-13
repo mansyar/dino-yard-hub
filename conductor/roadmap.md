@@ -16,13 +16,12 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-3 | Bounded yard hub: stick + one-button T. rex, station doors/word signs, locked future doors | feature | high | 20261212-retire-asset-risk | 20261212-bounded-yard-hub | user |
+| RM-4 | Program-a-Dino core loop: step cards/slots, GO run (glow + follow camera), turns/jump, silly-bump debug, handmade lessons | feature | high | 20261212-bounded-yard-hub | — | user |
 
 ## Next
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-4 | Program-a-Dino core loop: step cards/slots, GO run (glow + follow camera), turns/jump, silly-bump debug, handmade lessons | feature | high | RM-3 | — | user |
 | RM-9 | Hybrid audio production: dad lines + Kokoro narration, jsfxr/generated SFX spike, ACE-Step music, ffmpeg loudnorm + generation log | chore | high | RM-4 | — | user |
 | RM-5 | Adaptive endless egg hunts: near/far egg choice, clean-run ramp rules (playtest-tuned) | feature | medium | RM-4 | — | user |
 | RM-6 | Nest persistence: baby hatching, `user://` JSON save, parent reset | feature | medium | RM-4 | — | user |
