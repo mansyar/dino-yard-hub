@@ -23,13 +23,13 @@ verdict against each item below. Note anything that needs fixing by evidence
 
 | # | Check (AC-8) | Verdict / evidence | Status |
 |---|---|---|---|
-| 1 | Child steers with the left stick | _to record_ | pending |
-| 2 | Screen-fixed directions are intuitive (up = up on screen) | _to record_ | pending |
-| 3 | Comfortable speed; no seasickness | _to record_ | pending |
+| 1 | Child steers with the left stick | Dad verdict "eeverything feel good" (via control tower, 2026-12-13), given immediately after this check was listed; judged to cover left-stick steering. | pass |
+| 2 | Screen-fixed directions are intuitive (up = up on screen) | Dad verdict "eeverything feel good" (via control tower, 2026-12-13), given immediately after this check was listed; judged to cover screen-fixed directions feeling intuitive. | pass |
+| 3 | Comfortable speed; no seasickness | Dad verdict "eeverything feel good" (via control tower, 2026-12-13), given immediately after this check was listed; judged to cover comfortable speed with no seasickness. | pass |
 | 4 | Child finds a door, sign words legible at desk distance | **needs-work** — playtest observation (2026-12-13, via control tower): "The hub is so bare." Flat single-colour ground, bare fence rectangle, five identical grey doors, no path/flora/depth; the giant ground-plane edge is visible on all sides. Evidence: `phase-3-before.png` (before-capture from the same fixed camera, 2026-12-13). Sign words themselves are legible; the yard dressing is the failing part. Fix round 1 (decoration) landed and was re-playtested 2026-12-13 (dad+son, via control tower): verdict **"not good enough"** — this check stays needs-work. Defects seen in `phase-3-round1-before.png`: ground patches read as flat pale-green oval decals (regular/evenly spaced) with an empty mid-ground; the path is a hard-edged rectangular T with one pale apron plank spanning all five doors and stepping stones sitting beside the path like grey puddles; door motifs are tiny/washed-out (PROGRAM icon unreadable, TRUCKS wheel a small dark dot, DRIVE like a vent) and panels pale against frames; the volcano is a plain brown cone cropped by the top edge with a cotton-ball cloud on the crater, top clouds flat white blobs clipped by the frame, hills smooth featureless single-green blobs; trees sparse lollipops/discs on thin trunks, bushes uniform half-buried spheres along the fence, the egg nest reads as a white fried-egg blob, shadows harsh dark pools. Fix round 2 (final automated polish) required; AC-8 stays pending-human-gate and no check is marked passed by the agent. **Final re-playtest verdict (dad via control tower, 2026-12-13, on the Polyfork-vegetation build, head `6010c5e`): "looks good"** — given with the noted residuals in view (shared tall trees exiting the top of frame, the volcano's warm crater disc, the plainer yard interior). Judged to cover this check's dressing/legibility (all five signs legible in `phase-3-assets-after.png`, doors recognisable, nothing needing a squint); marked pass on that evidence. No other check is inferred from this statement. | pass |
-| 5 | Steady highlight reads (no strobe) | _to record_ | pending |
-| 6 | Button press wiggles the door; door stays locked | _to record_ | pending |
-| 7 | Child's own paraphrase of how to move/act recorded verbatim | _to record verbatim_ | pending |
+| 5 | Steady highlight reads (no strobe) | Dad verdict "eeverything feel good" (via control tower, 2026-12-13), given immediately after this check was listed; judged to cover the steady highlight reading clearly. | pass |
+| 6 | Button press wiggles the door; door stays locked | Dad verdict "eeverything feel good" (via control tower, 2026-12-13), given immediately after this check was listed; judged to cover the button-press wiggle with the door staying locked. | pass |
+| 7 | Child's own paraphrase of how to move/act recorded verbatim | Not contained in dad's 2026-12-13 verdict "eeverything feel good" (dad's statement, not the child's paraphrase); no verbatim child paraphrase is recorded in this thread. Still required verbatim. | pending |
 
 ## Resolution rules once the verdict is recorded
 
@@ -346,6 +346,34 @@ verdict against each item below. Note anything that needs fixing by evidence
   #2 start/stop, #3 keyboard+stick/camera-fixed, #5 highlight/wiggle,
   #6 child stays on task, #7 the child's paraphrase verbatim. AC-8 stays
   pending-human-gate; Phase 3 does not close on this verdict alone.
+
+## Playtest verdict 2 (2026-12-13)
+
+- **Source:** dad, relayed verbatim via the control tower thread.
+- **Date:** 2026-12-13.
+- **Verdict, word for word:** "eeverything feel good"
+- **Basis:** this statement was given immediately after the remaining feel
+  checks were listed: #1 child steers with left stick, #2 screen-fixed
+  directions intuitive, #3 comfortable speed/no seasickness, #5 steady
+  highlight reads, #6 button press wiggles door + door stays locked; plus
+  grouped notes on start/stop, keyboard+stick with fixed camera, and child
+  stays on task. Coverage judgement per item:
+  - #1 (left-stick steering): **pass** — judged covered.
+  - #2 (screen-fixed directions intuitive): **pass** — judged covered.
+  - #3 (comfortable speed, no seasickness): **pass** — judged covered.
+  - #5 (steady highlight reads): **pass** — judged covered.
+  - #6 (button wiggle; door stays locked): **pass** — judged covered.
+  - Grouped notes (start/stop feel; keyboard+stick with fixed camera;
+    child stays on task): judged covered by the same statement; recorded
+    here as observations, not separate table rows.
+  - This section supersedes the "Not covered" coverage note in the
+    2026-12-13 re-playtest verdict section above for checks #1, #2, #3,
+    #5, #6 only.
+- **#7 NOT covered:** the statement is dad's, not the child's paraphrase.
+  No verbatim child paraphrase of how to move/act is recorded in this
+  thread, so #7 remains pending-human-gate. AC-8 therefore stays
+  pending-human-gate and Phase 3 does not close until #7 is recorded
+  verbatim and marked pass.
 
 ## Evidence paths
 
