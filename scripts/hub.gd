@@ -1,0 +1,285 @@
+class_name Hub
+extends Node3D
+
+## Bounded yard hub scene root: spawns the Valley placements through
+## PlacementsLoader (vertex-colour materials included), keeps the subset
+## inside the fence as in-yard scenery and the wider layout beyond it as
+## the lush outside border, then spawns the hub-local placements file
+## (hub-placements.json, all outside the fence) under OutsideScenery so
+## the shared placements.json the proof yard loads stays untouched.
+## Builds the fence boundary visuals, the five locked station doors with
+## their word signs, and the storybook decoration layers
+## (HubDecoration), and applies vertex-colour materials to the
+## scene-authored T. rex. build_hub() is idempotent, like
+## ProofYard.build_proof(). The playable clamp lives on HubTrex; the fence
+## sits outside it so the T. rex can never visually cross the rails.
+##
+## Door interaction lives here: each physics step the nearest door in
+## range gets a steady highlight, the one button wiggles it, and every
+## door stays locked in this track. The selection and stepping rules are
+## plain methods over the built doors so tests can drive them headlessly.
+
+const PLACEMENTS_PATH := "res://assets/polyfork/prehistoric-valley/placements.json"
+const HUB_PLACEMENTS_PATH := "res://assets/polyfork/prehistoric-valley/hub-placements.json"
+const SCENERY_NODE := "Scenery"
+const OUTSIDE_SCENERY_NODE := "OutsideScenery"
+const HUB_PLACEMENTS_NODE := "HubPlacements"
+const DECORATION_NODE := "Decoration"
+const FENCE_NODE := "Fence"
+const DOORS_NODE := "Doors"
+const TREX_NODE := "HubTrex"
+const ACTION_INTERACT := "interact"
+const FENCE_HALF_EXTENTS := Vector2(14.0, 10.0)
+const FENCE_POST_SPACING := 2.0
+const FENCE_POST_HEIGHT := 1.4
+const FENCE_RAIL_HEIGHTS := [0.55, 1.15]
+
+var loader: PlacementsLoader
+var hub_loader: PlacementsLoader
+var placements_path := PLACEMENTS_PATH
+var hub_placements_path := HUB_PLACEMENTS_PATH
+var doors: Array[HubDoor] = []
+var _built := false
+var _spawned := 0
+
+
+func _ready() -> void:
+	build_hub()
+
+
+func _physics_process(delta: float) -> void:
+	if not _built:
+		return
+	var trex := get_node_or_null(TREX_NODE) as Node3D
+	if trex == null:
+		return
+	step_interaction(delta, trex.position)
+	if Input.is_action_just_pressed(ACTION_INTERACT):
+		interact_with_nearest_door(trex.position)
+
+
+func build_hub() -> int:
+	## Spawn the in-yard Valley scenery subset, keep the wider layout
+	## outside the fence, build the fence, doors, and decoration, and
+	## apply vertex-colour materials to the T. rex. Idempotent: a second
+	## call spawns nothing new and returns the same scenery count. Returns
+	## the in-yard spawned scenery count, or -1 when placements fail.
+	if _built:
+		return _spawned
+	var scenery := _ensure_child(SCENERY_NODE)
+	loader = PlacementsLoader.new()
+	scenery.add_child(loader)
+	var spawned := loader.load_placements(placements_path)
+	if spawned < 0:
+		printerr(
+			"Hub: placements failed to load from '%s'; hub scenery not built" % placements_path
+		)
+		return -1
+	_separate_outside_yard(loader)
+	_spawned = loader.get_child_count()
+	# Hub-local kit placements (framing/border trees and plants replacing
+	# the retired procedural vegetation) load under OutsideScenery from
+	# their own file, so the shared placements the proof yard spawns —
+	# and therefore the in-yard count above — stay unchanged. Every hub
+	# entry is authored outside the fence at measured scale 1.0.
+	hub_loader = PlacementsLoader.new()
+	hub_loader.name = HUB_PLACEMENTS_NODE
+	_ensure_child(OUTSIDE_SCENERY_NODE).add_child(hub_loader)
+	if hub_loader.load_placements(hub_placements_path) < 0:
+		printerr(
+			(
+				"Hub: hub placements failed to load from '%s'; hub scenery not built"
+				% hub_placements_path
+			)
+		)
+		return -1
+	build_fence()
+	build_doors()
+	build_decoration()
+	var trex := get_node_or_null(TREX_NODE)
+	if trex != null:
+		PlacementsLoader.apply_vertex_color_materials(trex)
+	_built = true
+	return _spawned
+
+
+func build_decoration() -> HubDecoration:
+	## Build the storybook dressing (ground layers, paths, bunting, hills
+	## and sky) as the Decoration child. Idempotent: an
+	## already-built decoration is returned untouched.
+	var decoration := get_node_or_null(DECORATION_NODE) as HubDecoration
+	if decoration == null:
+		decoration = HubDecoration.new()
+		decoration.name = DECORATION_NODE
+		add_child(decoration)
+	decoration.build_decoration()
+	return decoration
+
+
+func build_fence() -> void:
+	## Build the fence boundary visuals: posts around the yard rectangle
+	## plus two rails per side. Idempotent: an already-built fence is left
+	## untouched.
+	var fence := _ensure_child(FENCE_NODE)
+	if fence.get_child_count() > 0:
+		return
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.45, 0.32, 0.2)
+	wood.roughness = 0.9
+	var post_mesh := BoxMesh.new()
+	post_mesh.size = Vector3(0.18, FENCE_POST_HEIGHT, 0.18)
+	post_mesh.material = wood
+	var post_positions := fence_post_positions(FENCE_HALF_EXTENTS, FENCE_POST_SPACING)
+	for post_index in post_positions.size():
+		# Slight deterministic height and tilt variation so the fence
+		# reads hand-built; positions, bounds, and rails are unchanged.
+		var height_scale := 1.0 + float(post_index % 3 - 1) * 0.045
+		var post := MeshInstance3D.new()
+		post.mesh = post_mesh
+		post.scale = Vector3(1.0, height_scale, 1.0)
+		post.position = (
+			post_positions[post_index] + Vector3(0.0, FENCE_POST_HEIGHT * height_scale * 0.5, 0.0)
+		)
+		post.rotation.z = float(post_index % 5 - 2) * 0.02
+		fence.add_child(post)
+	_add_rail(fence, Vector3(0.0, 0.0, -FENCE_HALF_EXTENTS.y), FENCE_HALF_EXTENTS.x * 2.0, wood)
+	_add_rail(fence, Vector3(0.0, 0.0, FENCE_HALF_EXTENTS.y), FENCE_HALF_EXTENTS.x * 2.0, wood)
+	_add_rail(
+		fence, Vector3(-FENCE_HALF_EXTENTS.x, 0.0, 0.0), FENCE_HALF_EXTENTS.y * 2.0, wood, PI * 0.5
+	)
+	_add_rail(
+		fence, Vector3(FENCE_HALF_EXTENTS.x, 0.0, 0.0), FENCE_HALF_EXTENTS.y * 2.0, wood, PI * 0.5
+	)
+
+
+func build_doors() -> int:
+	## Build the five locked station doors along the far yard edge, each
+	## with its one-word sign. Idempotent: an already-built row is collected
+	## and left untouched. Returns the door count.
+	var doors_node := _ensure_child(DOORS_NODE)
+	if doors_node.get_child_count() > 0:
+		_collect_doors()
+		return doors.size()
+	for index in HubDoor.SIGN_WORDS.size():
+		var word: String = HubDoor.SIGN_WORDS[index]
+		var door := HubDoor.new()
+		door.name = "Door_" + word
+		door.position = HubDoor.door_position_for_index(index)
+		doors_node.add_child(door)
+		door.build_visuals(word)
+	_collect_doors()
+	return doors.size()
+
+
+func selected_door_for(player_position: Vector3) -> HubDoor:
+	## The nearest built door within interaction range of the player, or
+	## null when no door is in range (or no doors have been built).
+	var positions: Array[Vector3] = []
+	for door in doors:
+		positions.append(door.position)
+	var index := HubDoor.nearest_door_index(player_position, positions, HubDoor.INTERACT_RANGE)
+	if index < 0:
+		return null
+	return doors[index]
+
+
+func refresh_door_highlights(player_position: Vector3) -> HubDoor:
+	## Point the steady highlight at the nearest door in range: exactly
+	## that door is highlighted and every other door stays dim. Returns
+	## the selected door, or null when nothing is in range.
+	var selected := selected_door_for(player_position)
+	for door in doors:
+		door.set_highlighted(door == selected)
+	return selected
+
+
+func interact_with_nearest_door(player_position: Vector3) -> bool:
+	## One-button press at the nearest door: a soft wiggle, and the door
+	## stays locked. Returns true when a door was in range to wiggle.
+	var selected := refresh_door_highlights(player_position)
+	if selected == null:
+		return false
+	selected.trigger_wiggle()
+	return true
+
+
+func step_interaction(delta: float, player_position: Vector3) -> HubDoor:
+	## One interaction step: refresh the proximity highlight and advance
+	## every door wiggle by delta. Returns the highlighted door, if any.
+	var selected := refresh_door_highlights(player_position)
+	for door in doors:
+		door.step_wiggle(delta)
+	return selected
+
+
+func _collect_doors() -> void:
+	doors.clear()
+	var doors_node := get_node_or_null(DOORS_NODE) as Node3D
+	if doors_node == null:
+		return
+	for child in doors_node.get_children():
+		if child is HubDoor:
+			doors.append(child as HubDoor)
+
+
+static func fence_post_positions(half_extents: Vector2, spacing: float) -> Array[Vector3]:
+	## Post positions around the yard rectangle perimeter, corners included
+	## exactly once. Spacing is approximate: each side is divided into whole
+	## steps of at most the requested spacing.
+	var positions: Array[Vector3] = []
+	var steps_x := maxi(1, int(round(half_extents.x * 2.0 / spacing)))
+	var steps_z := maxi(1, int(round(half_extents.y * 2.0 / spacing)))
+	for step in steps_x + 1:
+		var x := -half_extents.x + (2.0 * half_extents.x * float(step) / float(steps_x))
+		positions.append(Vector3(x, 0.0, -half_extents.y))
+		positions.append(Vector3(x, 0.0, half_extents.y))
+	for step in range(1, steps_z):
+		var z := -half_extents.y + (2.0 * half_extents.y * float(step) / float(steps_z))
+		positions.append(Vector3(-half_extents.x, 0.0, z))
+		positions.append(Vector3(half_extents.x, 0.0, z))
+	return positions
+
+
+static func within_half_extents(position: Vector3, half_extents: Vector2) -> bool:
+	## True when position lies inside the rectangle centred on the origin
+	## (boundary inclusive).
+	return absf(position.x) <= half_extents.x and absf(position.z) <= half_extents.y
+
+
+func _ensure_child(node_name: String) -> Node3D:
+	var child := get_node_or_null(node_name) as Node3D
+	if child == null:
+		child = Node3D.new()
+		child.name = node_name
+		add_child(child)
+	return child
+
+
+func _separate_outside_yard(parent: Node) -> void:
+	# The placements file is the wider Valley layout: pieces inside the
+	# fence stay under the loader as in-yard scenery, and the rest are
+	# kept beyond the fence as the lush outside border instead of being
+	# freed. Both parents sit at the hub origin, so positions carry over
+	# unchanged; non-spatial children are left alone.
+	var outside := _ensure_child(OUTSIDE_SCENERY_NODE)
+	for child in parent.get_children():
+		var child3d := child as Node3D
+		if child3d == null:
+			continue
+		if not within_half_extents(child3d.position, FENCE_HALF_EXTENTS):
+			parent.remove_child(child3d)
+			outside.add_child(child3d)
+
+
+func _add_rail(
+	fence: Node3D, center: Vector3, length: float, material: Material, yaw: float = 0.0
+) -> void:
+	for rail_height in FENCE_RAIL_HEIGHTS:
+		var rail_mesh := BoxMesh.new()
+		rail_mesh.size = Vector3(length, 0.12, 0.08)
+		rail_mesh.material = material
+		var rail := MeshInstance3D.new()
+		rail.mesh = rail_mesh
+		rail.position = center + Vector3(0.0, float(rail_height), 0.0)
+		rail.rotation.y = yaw
+		fence.add_child(rail)
