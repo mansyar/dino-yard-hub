@@ -16,14 +16,17 @@
 - **Touches:** `assets/audio/sfx/spike-nanobanana/`, `tools/spectrogram_to_audio.py`
   (or equivalent local converter), `docs/audio-generation-log.md`
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && New-Item -ItemType Directory -Force builds && gd-tools export-release "Windows Desktop" builds/dino-yard-hub.exe && Test-Path builds/dino-yard-hub.exe` plus ffprobe duration check per WAV
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified
+- **Checkpoint:** 2aceba5
+- **Evidence:** conductor/tracks/20261214-nano-banana-sfx-spike/verification/phase-1.md
 
-- [ ] **P1.T1: Generate 4 spectrogram images via Antigravity** — covers: FR-1
-  - [ ] Egg-hatch crackle (short bright speckles/arcs, 1–3 s)
-  - [ ] Silly bonk (single low thump arc, 0.3–1 s)
-  - [ ] Happy arpeggio ding (rising steps, 1–3 s)
-  - [ ] Dawn birdsong (scattered chirps high band, 4–8 s)
-- [ ] **P1.T2: Convert PNGs to WAVs, loudnorm, write generation log** — covers:
+- [x] **P1.T1: Generate 4 spectrogram images via Antigravity** — covers: FR-1
+  - [x] Egg-hatch crackle (short bright speckles/arcs, 1–3 s)
+  - [x] Silly bonk (single low thump arc, 0.3–1 s)
+  - [x] Happy arpeggio ding (rising steps, 1–3 s)
+  - [x] Dawn birdsong (scattered chirps high band, 4–8 s)
+- [x] **P1.T2: Convert PNGs to WAVs, loudnorm, write generation log** — covers:
   FR-2, FR-3, FR-4
 
 ## Phase 2: Dad ear gate
