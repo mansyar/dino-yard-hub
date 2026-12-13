@@ -26,7 +26,7 @@ verdict against each item below. Note anything that needs fixing by evidence
 | 1 | Child steers with the left stick | _to record_ | pending |
 | 2 | Screen-fixed directions are intuitive (up = up on screen) | _to record_ | pending |
 | 3 | Comfortable speed; no seasickness | _to record_ | pending |
-| 4 | Child finds a door, sign words legible at desk distance | **needs-work** — playtest observation (2026-12-13, via control tower): "The hub is so bare." Flat single-colour ground, bare fence rectangle, five identical grey doors, no path/flora/depth; the giant ground-plane edge is visible on all sides. Evidence: `phase-3-before.png` (before-capture from the same fixed camera, 2026-12-13). Sign words themselves are legible; the yard dressing is the failing part. Fix round 1 (decoration) landed and was re-playtested 2026-12-13 (dad+son, via control tower): verdict **"not good enough"** — this check stays needs-work. Defects seen in `phase-3-round1-before.png`: ground patches read as flat pale-green oval decals (regular/evenly spaced) with an empty mid-ground; the path is a hard-edged rectangular T with one pale apron plank spanning all five doors and stepping stones sitting beside the path like grey puddles; door motifs are tiny/washed-out (PROGRAM icon unreadable, TRUCKS wheel a small dark dot, DRIVE like a vent) and panels pale against frames; the volcano is a plain brown cone cropped by the top edge with a cotton-ball cloud on the crater, top clouds flat white blobs clipped by the frame, hills smooth featureless single-green blobs; trees sparse lollipops/discs on thin trunks, bushes uniform half-buried spheres along the fence, the egg nest reads as a white fried-egg blob, shadows harsh dark pools. Fix round 2 (final automated polish) required; AC-8 stays pending-human-gate and no check is marked passed by the agent. | needs-work |
+| 4 | Child finds a door, sign words legible at desk distance | **needs-work** — playtest observation (2026-12-13, via control tower): "The hub is so bare." Flat single-colour ground, bare fence rectangle, five identical grey doors, no path/flora/depth; the giant ground-plane edge is visible on all sides. Evidence: `phase-3-before.png` (before-capture from the same fixed camera, 2026-12-13). Sign words themselves are legible; the yard dressing is the failing part. Fix round 1 (decoration) landed and was re-playtested 2026-12-13 (dad+son, via control tower): verdict **"not good enough"** — this check stays needs-work. Defects seen in `phase-3-round1-before.png`: ground patches read as flat pale-green oval decals (regular/evenly spaced) with an empty mid-ground; the path is a hard-edged rectangular T with one pale apron plank spanning all five doors and stepping stones sitting beside the path like grey puddles; door motifs are tiny/washed-out (PROGRAM icon unreadable, TRUCKS wheel a small dark dot, DRIVE like a vent) and panels pale against frames; the volcano is a plain brown cone cropped by the top edge with a cotton-ball cloud on the crater, top clouds flat white blobs clipped by the frame, hills smooth featureless single-green blobs; trees sparse lollipops/discs on thin trunks, bushes uniform half-buried spheres along the fence, the egg nest reads as a white fried-egg blob, shadows harsh dark pools. Fix round 2 (final automated polish) required; AC-8 stays pending-human-gate and no check is marked passed by the agent. **Final re-playtest verdict (dad via control tower, 2026-12-13, on the Polyfork-vegetation build, head `6010c5e`): "looks good"** — given with the noted residuals in view (shared tall trees exiting the top of frame, the volcano's warm crater disc, the plainer yard interior). Judged to cover this check's dressing/legibility (all five signs legible in `phase-3-assets-after.png`, doors recognisable, nothing needing a squint); marked pass on that evidence. No other check is inferred from this statement. | pass |
 | 5 | Steady highlight reads (no strobe) | _to record_ | pending |
 | 6 | Button press wiggles the door; door stays locked | _to record_ | pending |
 | 7 | Child's own paraphrase of how to move/act recorded verbatim | _to record verbatim_ | pending |
@@ -330,6 +330,22 @@ verdict against each item below. Note anything that needs fixing by evidence
   Status: **ready-for-replaytest**; AC-8 remains **pending-human-gate**
   and check #4 stays **needs-work** until the dad+son re-playtest records
   a verdict.
+
+## Re-playtest verdict (2026-12-13)
+
+- **Source:** dad, relayed verbatim via the control tower thread.
+- **Build tested:** head `6010c5e` (hub with Polyfork vegetation).
+- **Verdict, word for word:** "looks good"
+- **Scope judged:** the hub look — AC-8 check #4 (dressing/legibility),
+  including the noted residuals (shared tall trees exiting the top of
+  frame, warm crater disc, plainer yard interior). Check #4 is marked
+  pass on this evidence.
+- **Not covered:** checks #1, #2, #3, #5, #6, #7 are **not** inferred from
+  this statement and remain pending (no recorded dad+son evidence for them
+  exists in this thread yet). Still needed: #1 steering/directions,
+  #2 start/stop, #3 keyboard+stick/camera-fixed, #5 highlight/wiggle,
+  #6 child stays on task, #7 the child's paraphrase verbatim. AC-8 stays
+  pending-human-gate; Phase 3 does not close on this verdict alone.
 
 ## Evidence paths
 
