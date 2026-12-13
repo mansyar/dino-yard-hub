@@ -43,7 +43,7 @@ the bonk bump (`scripts/program_executor.gd`), egg celebration and
 | Asset (`audio/voice/`) | Text (source) | Final LUFS | Final TP dBTP | Dur s |
 | --- | --- | --- | --- | --- |
 | pick_a_card.ogg | "Pick a card." (card-cycle prompt) | -18.16 | -4.28 | 0.824 |
-| press_go.ogg | "Press GO when you are ready." (GO prompt) | -18.26 | -1.40 | 1.613 |
+| press_go.ogg | "Press go when you are ready." (GO prompt; lowercase input — see regeneration note) | -18.13 | -3.83 | 1.505 |
 | go.ogg | "Go!" (GO board) | -18.10 | -5.18 | 0.530 |
 | bonk.ogg | "Bonk! A silly bump. Let's try a different card." (bonk bump) | -18.79 | -1.19 | 2.894 |
 | egg_found.ogg | "You found the egg! Hooray!" (egg celebration) | -18.07 | -3.55 | 1.482 |
@@ -60,6 +60,18 @@ the bonk bump (`scripts/program_executor.gd`), egg celebration and
 Shipped durations are after silence trim; raw Kokoro renders were
 0.53–3.63 s per line (see `tools/audio_generate_voice.py` output
 records in the Phase 1 evidence). No asset exceeds the -1 dBTP cap.
+
+**Regeneration (Phase 3 gate fix, 2026-12-14):** `press_go.ogg` was
+regenerated after dad's ear-pick verdict — "the press go sound,
+spell the GO (G-O). it should say the word GO". Root cause: misaki
+phonemizes all-caps `GO` as `dʒiˈO` (the letters G-O); lowercase
+`go` yields `ɡˌO` (the word). Input text changed to "Press go when
+you are ready." (`tools/audio_generate_voice.py --only press_go`),
+same Kokoro-82M / `af_heart` @ 0.9 / CPU, re-loudnormed with
+`tools/audio_loudnorm.py` to the same targets (final -18.13 LUFS,
+TP -3.83 dBTP, 1.505 s; pipeline phonemes
+`pɹˈɛs ɡˌO wˌʌn ju ɑɹ ɹˈɛdi.`). **Pending dad re-pick**; no other
+line changed.
 
 ## SFX set (FR-2)
 

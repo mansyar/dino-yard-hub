@@ -36,7 +36,9 @@ SAMPLE_RATE = 24000
 # (line_id, spoken text, source in game strings)
 LINES = [
     ("pick_a_card", "Pick a card.", "station card-cycle prompt"),
-    ("press_go", "Press GO when you are ready.", "GO board prompt"),
+    # Lowercase "go": misaki phonemizes all-caps "GO" as the letters
+    # dʒiˈO; lowercase yields the word ɡˌO (dad ear-pick fix, 2026-12-14).
+    ("press_go", "Press go when you are ready.", "GO board prompt"),
     ("go", "Go!", "GO board"),
     ("bonk", "Bonk! A silly bump. Let's try a different card.", "executor bonk bump"),
     ("egg_found", "You found the egg! Hooray!", "egg celebration"),
@@ -93,6 +95,11 @@ def main() -> int:
         default=str(repo_root / ".conductor" / "evidence" / "voice-raw"),
         help="directory for raw WAV renders (default: .conductor/evidence/voice-raw)",
     )
+    parser.add_argument(
+        "--only",
+        default="",
+        help="render only the named line_id (single-line regeneration)",
+    )
     args = parser.parse_args()
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -104,8 +111,14 @@ def main() -> int:
     from kokoro import KPipeline
 
     pipeline = KPipeline(lang_code=LANG_CODE, device="cpu")
+    lines = [
+        entry for entry in LINES if not args.only or entry[0] == args.only
+    ]
+    if not lines:
+        print(json.dumps({"error": f"no line_id matches --only {args.only!r}"}))
+        return 1
     results = []
-    for line_id, text, source in LINES:
+    for line_id, text, source in lines:
         segments = []
         phonemes = []
         for result in pipeline(text, voice=VOICE, speed=SPEED, split_pattern=None):
