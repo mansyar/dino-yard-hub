@@ -4,5 +4,5 @@
 - [x] **Track: Retire asset risk: Polyfork manifest/placements loader, coordinate conversion, T. rex scale + walk-cycle decision** — [20261212-retire-asset-risk](./archive/20261212-retire-asset-risk/index.md) — feature — high
 - [x] **Track: Bounded yard hub: stick + one-button T. rex, station doors/word signs, locked future doors** — [20261212-bounded-yard-hub](./archive/20261212-bounded-yard-hub/index.md) — feature — high
 - [x] **Track: Debt paydown: CI checks on PRs, final app icon, volcano crater soften** - [20261214-debt-paydown](./archive/20261214-debt-paydown/index.md) - chore - medium
-- [ ] **Track: Spike: Nano Banana spectrogram SFX via Antigravity** — [20261214-nano-banana-sfx-spike](./tracks/20261214-nano-banana-sfx-spike/index.md) — chore — medium
+- [~] **Track: Spike: Nano Banana spectrogram SFX via Antigravity** — [20261214-nano-banana-sfx-spike](./tracks/20261214-nano-banana-sfx-spike/index.md) — chore — medium
 - [x] **Track: Program-a-Dino core loop: step cards/slots, GO run (glow + follow camera), turns/jump, silly-bump debug, handmade lessons** — [20261214-program-a-dino](./archive/20261214-program-a-dino/index.md) — feature — high
