@@ -1,10 +1,13 @@
 extends GdToolsTest
 
-## BabyDino behaviour (FR-7, AC-2/AC-4 headless half): per-species
-## baby scale lands near 1 m, rigged species play Idle/Walk clips,
-## clip-less babies use the procedural fallback without erroring,
-## FOLLOW closes distance to a target, SETTLE stays near its anchor,
-## and hop() animates then settles back at rest.
+## BabyDino behaviour (FR-7, AC-2/AC-4 headless half; R1 gait): per-
+## species baby scale lands near 1.35 m, rigged species play
+## Idle/Walk clips with the Walk cadence calibrated to the actual
+## ground speed and a distance-locked gait overlay (bob/pitch/roll
+## advance by distance travelled, never raw time) in both FOLLOW
+## and SETTLE, clip-less babies step with the overlay alone without
+## erroring, FOLLOW closes distance to a target, SETTLE stays near
+## its anchor, and hop() animates then settles back at rest.
 
 
 func _make_root() -> Node3D:
@@ -20,20 +23,52 @@ func _make_baby(root: Node3D, species: String, at: Vector3) -> BabyDino:
 	return baby
 
 
-func test_species_scales_land_near_one_metre() -> void:
+func test_species_scales_land_near_1_35_metres() -> void:
 	var root := _make_root()
 	var expectations := {
-		"triceratops-base": 0.16,
-		"compsognathus-base": 1.0,
-		"stegosaurus-base": 0.154,
+		"triceratops-base": 0.216,
+		"compsognathus-base": 1.35,
+		"stegosaurus-base": 0.208,
 	}
 	for species in expectations:
 		var baby := _make_baby(root, species, Vector3.ZERO)
 		var measured := baby.scaled_max_dimension()
-		assert_gt(measured, 0.8, "%s measured %.3f m" % [species, measured])
-		assert_lt(measured, 1.25, "%s measured %.3f m" % [species, measured])
+		assert_gt(measured, 1.1, "%s measured %.3f m" % [species, measured])
+		assert_lt(measured, 1.6, "%s measured %.3f m" % [species, measured])
 		assert_almost_eq(baby.scale_factor(), float(expectations[species]), 0.001)
 		assert_almost_eq(measured, BabyDino.TARGET_MAX_DIMENSION_M, 0.25)
+		# Still baby-sized next to the ~7.7 m rex: the 1.35 m target
+		# must stay well under 2 m.
+		assert_lt(measured, 2.0, "%s no longer baby-sized: %.3f m" % [species, measured])
+
+
+func test_gait_calibration_helpers() -> void:
+	# Stride assumption: one full Walk cycle advances the baby by
+	# about its own body length, ~1.35 m for every species.
+	for species in ["triceratops-base", "compsognathus-base", "stegosaurus-base"]:
+		assert_almost_eq(
+			BabyDino.stride_length_for_species(species),
+			BabyDino.TARGET_MAX_DIMENSION_M,
+			0.05,
+			"%s stride" % species
+		)
+	assert_almost_eq(
+		BabyDino.stride_length_for_species("no-such-species"),
+		BabyDino.TARGET_MAX_DIMENSION_M,
+		0.001
+	)
+	# speed_scale = clip_length * ground_speed / stride_length.
+	assert_almost_eq(BabyDino.calibrated_walk_speed_scale(1.4, 3.0, 1.35), 3.111, 0.01)
+	assert_almost_eq(BabyDino.calibrated_walk_speed_scale(0.8, 3.0, 1.35), 1.778, 0.01)
+	assert_almost_eq(BabyDino.calibrated_walk_speed_scale(2.4, 3.0, 1.35), 5.333, 0.01)
+	assert_almost_eq(BabyDino.calibrated_walk_speed_scale(2.4, 0.8, 1.35), 1.422, 0.01)
+	# Unusable inputs fall back to the authored cadence; extremes clamp.
+	assert_almost_eq(BabyDino.calibrated_walk_speed_scale(0.0, 3.0, 1.35), 1.0, 0.001)
+	assert_almost_eq(BabyDino.calibrated_walk_speed_scale(1.4, 0.0, 1.35), 1.0, 0.001)
+	assert_almost_eq(BabyDino.calibrated_walk_speed_scale(1.4, 3.0, 0.0), 1.0, 0.001)
+	assert_almost_eq(
+		BabyDino.calibrated_walk_speed_scale(2.4, 3.0, 0.1), BabyDino.MAX_WALK_SPEED_SCALE, 0.001
+	)
 
 
 func test_rigged_species_use_clips_unknown_species_falls_back() -> void:
@@ -71,6 +106,160 @@ func test_follow_closes_distance_and_turns_toward_target() -> void:
 	assert_eq(baby.current_clip_name(), "Idle")
 
 
+func test_follow_walk_cadence_matches_ground_speed() -> void:
+	var root := _make_root()
+	# Manifested Walk clip lengths (phase 1), used as the independent
+	# expectation for the runtime clip lengths.
+	var clip_expectations := {
+		"triceratops-base": 1.4,
+		"compsognathus-base": 0.8,
+		"stegosaurus-base": 2.4,
+	}
+	for species in clip_expectations:
+		var baby := _make_baby(root, species, Vector3.ZERO)
+		var target := Node3D.new()
+		root.add_child(target)
+		target.position = Vector3(30.0, 0.0, 0.0)
+		baby.set_follow_target(target)
+		var visual := baby.get_node("Visual") as Node3D
+		var y_min := INF
+		var y_max := -INF
+		var pitch_min := INF
+		var pitch_max := -INF
+		for i in 20:
+			baby.step_behavior(0.05)
+			y_min = minf(y_min, visual.position.y)
+			y_max = maxf(y_max, visual.position.y)
+			pitch_min = minf(pitch_min, visual.rotation.x)
+			pitch_max = maxf(pitch_max, visual.rotation.x)
+		assert_true(baby.is_moving(), "%s should be moving" % species)
+		assert_eq(baby.current_clip_name(), "Walk")
+		var snap := baby.gait_snapshot()
+		assert_almost_eq(
+			float(snap["walk_clip_length_s"]),
+			float(clip_expectations[species]),
+			0.1,
+			"%s Walk clip length" % species
+		)
+		# Ground speed is the real FOLLOW advance speed.
+		assert_almost_eq(float(snap["ground_speed_m_s"]), BabyDino.FOLLOW_SPEED, 0.05)
+		# Cadence invariant: one Walk cycle must cover exactly one
+		# stride at this ground speed, i.e.
+		# ground_speed * clip_length / speed_scale == stride_length.
+		var implied_stride := (
+			float(snap["ground_speed_m_s"])
+			* float(snap["walk_clip_length_s"])
+			/ float(snap["walk_speed_scale"])
+		)
+		assert_almost_eq(
+			implied_stride,
+			float(snap["stride_length_m"]),
+			float(snap["stride_length_m"]) * 0.05,
+			(
+				"%s implied stride %.3f vs %.3f"
+				% [species, implied_stride, float(snap["stride_length_m"])]
+			)
+		)
+		# The calibrated scale is actually applied to the player.
+		var player := _find_animation_player(visual)
+		assert_true(player != null, "%s has an AnimationPlayer" % species)
+		if player != null:
+			assert_almost_eq(player.speed_scale, float(snap["walk_speed_scale"]), 0.01)
+		# Distance-locked gait: travelled distance matches the real
+		# displacement (20 steps x 0.05 s x 3.0 m/s = 3.0 m), and the
+		# phase is TAU per stride of that distance.
+		var displacement := baby.position.distance_to(Vector3.ZERO)
+		assert_almost_eq(float(snap["gait_distance_m"]), displacement, 0.05)
+		assert_almost_eq(float(snap["gait_distance_m"]), 3.0, 0.05)
+		assert_almost_eq(
+			float(snap["gait_phase"]),
+			TAU * float(snap["gait_distance_m"]) / float(snap["stride_length_m"]),
+			0.01
+		)
+		# The visual bob/pitch visibly oscillates while moving.
+		assert_gt(y_max - y_min, 0.03, "%s bob range %.3f" % [species, y_max - y_min])
+		assert_gt(
+			pitch_max - pitch_min, 0.06, "%s pitch range %.3f" % [species, pitch_max - pitch_min]
+		)
+		# On arrival the baby idles and the overlay returns to rest.
+		for i in 400:
+			baby.step_behavior(0.05)
+		assert_false(baby.is_moving(), "%s should arrive and idle" % species)
+		assert_eq(baby.current_clip_name(), "Idle")
+		assert_almost_eq(visual.position.y, 0.0, 0.001)
+		assert_almost_eq(visual.rotation.x, 0.0, 0.001)
+
+
+func test_settle_cadence_matches_slower_ground_speed() -> void:
+	var root := _make_root()
+	var anchor := Vector3(2.0, 0.0, 2.0)
+	var baby := _make_baby(root, "stegosaurus-base", anchor)
+	baby.nest_spot = 3
+	baby.set_settle_anchor(anchor)
+	var visual := baby.get_node("Visual") as Node3D
+	var y_min := INF
+	var y_max := -INF
+	var saw_full_speed_step := false
+	for i in 240:
+		baby.step_behavior(0.05)
+		if not baby.is_moving():
+			continue
+		var snap := baby.gait_snapshot()
+		# Every moving step's Walk cadence matches that step's actual
+		# ground speed (the SETTLE speed is far below FOLLOW_SPEED).
+		var expected := BabyDino.calibrated_walk_speed_scale(
+			float(snap["walk_clip_length_s"]),
+			float(snap["ground_speed_m_s"]),
+			float(snap["stride_length_m"])
+		)
+		assert_almost_eq(float(snap["walk_speed_scale"]), expected, 0.02, "settle step %d" % i)
+		assert_lt(float(snap["ground_speed_m_s"]), BabyDino.FOLLOW_SPEED)
+		if float(snap["ground_speed_m_s"]) > 0.7:
+			saw_full_speed_step = true
+			# At the full 0.8 m/s SETTLE speed the stegosaurus Walk
+			# scale is ~1.42, well below its ~5.33 FOLLOW scale.
+			assert_lt(float(snap["walk_speed_scale"]), 2.0)
+		y_min = minf(y_min, visual.position.y)
+		y_max = maxf(y_max, visual.position.y)
+	assert_true(saw_full_speed_step)
+	assert_gt(y_max - y_min, 0.02, "settle bob range %.3f" % (y_max - y_min))
+	assert_gt(float(baby.gait_snapshot()["gait_distance_m"]), 1.0)
+
+
+func test_placeholder_steps_with_gait_overlay_without_clips() -> void:
+	var root := _make_root()
+	var baby := _make_baby(root, "no-such-species", Vector3.ZERO)
+	var target := Node3D.new()
+	root.add_child(target)
+	target.position = Vector3(30.0, 0.0, 0.0)
+	baby.set_follow_target(target)
+	var visual := baby.get_node("Visual") as Node3D
+	var y_min := INF
+	var y_max := -INF
+	var pitch_min := INF
+	var pitch_max := -INF
+	for i in 20:
+		baby.step_behavior(0.05)
+		y_min = minf(y_min, visual.position.y)
+		y_max = maxf(y_max, visual.position.y)
+		pitch_min = minf(pitch_min, visual.rotation.x)
+		pitch_max = maxf(pitch_max, visual.rotation.x)
+	assert_true(baby.is_moving())
+	assert_false(baby.uses_clips())
+	var snap := baby.gait_snapshot()
+	assert_almost_eq(float(snap["walk_clip_length_s"]), 0.0, 0.001)
+	assert_almost_eq(float(snap["walk_speed_scale"]), 1.0, 0.001)
+	assert_almost_eq(float(snap["gait_distance_m"]), 3.0, 0.05)
+	assert_gt(y_max - y_min, 0.03, "placeholder bob range %.3f" % (y_max - y_min))
+	assert_gt(pitch_max - pitch_min, 0.06, "placeholder pitch range %.3f" % (pitch_max - pitch_min))
+
+
+func _find_animation_player(visual: Node3D) -> AnimationPlayer:
+	for node in visual.find_children("*", "AnimationPlayer", true, false):
+		return node as AnimationPlayer
+	return null
+
+
 func test_follow_without_target_is_safe() -> void:
 	var root := _make_root()
 	var baby := _make_baby(root, "compsognathus-base", Vector3.ZERO)
@@ -100,6 +289,10 @@ func test_settle_stays_near_anchor() -> void:
 func test_hop_animates_then_settles() -> void:
 	var root := _make_root()
 	var baby := _make_baby(root, "triceratops-base", Vector3.ZERO)
+	# Park the baby idle (follow with no target) so SETTLE wandering
+	# cannot keep the gait overlay moving at the hop's end: the rest
+	# assertions below are about the hop arc returning to zero.
+	baby.set_follow_target(null)
 	var visual := baby.get_node("Visual") as Node3D
 	assert_false(baby.is_hopping())
 	baby.hop()

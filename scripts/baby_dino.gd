@@ -2,15 +2,21 @@ class_name BabyDino
 extends Node3D
 
 ## One hatched baby dino: a manifested baby-species GLB (or a simple
-## placeholder body when the GLB cannot be loaded) scaled to about a
-## metre, following a target, settling around an anchor spot, and
-## hopping when greeted. Motion is code-driven and stepped explicitly
-## through step_behavior(delta), mirroring how Hub steps its doors, so
-## tests can drive follow/settle/hop headlessly with injected deltas.
+## placeholder body when the GLB cannot be loaded) scaled to about
+## 1.35 m largest dimension, following a target, settling around an
+## anchor spot, and hopping when greeted. Motion is code-driven and
+## stepped explicitly through step_behavior(delta), mirroring how Hub
+## steps its doors, so tests can drive follow/settle/hop headlessly
+## with injected deltas.
 ## Rigged species play their Idle/Walk clips (found case-insensitively
-## and looped like the rex path); species without a usable player or
-## clip fall back to a gentle procedural bob. Missing clips never
-## error (FR-7).
+## and looped like the rex path), with the Walk clip's playback speed
+## calibrated to the baby's actual ground speed (see
+## calibrated_walk_speed_scale). On top of the clips, a gait overlay
+## (bob/pitch/roll on the visual holder) advances by distance actually
+## travelled divided by stride length -- never by raw time -- so the
+## stepping cadence cannot drift from the translation at any speed,
+## and clip-less species step with the same overlay alone. Missing
+## clips never error (FR-7).
 ##
 ## The station owns station babies (FOLLOW the rex) and the hub owns
 ## nest babies (SETTLE at their nest spot); this class only moves
@@ -27,15 +33,31 @@ const GLB_PATHS: Dictionary = {
 }
 
 ## Uniform per-species scale so the baby's largest dimension lands at
-## about 1 m (manifest measured sizes: triceratops 6.26 m -> 0.16,
-## compsognathus 0.998 m -> 1.0, stegosaurus 6.491 m -> 0.154).
+## about 1.35 m (manifest measured sizes: triceratops 6.26 m -> 0.216,
+## compsognathus 0.998 m -> 1.35, stegosaurus 6.491 m -> 0.208). The
+## manifested GLB sizes/credits are untouched; only this runtime scale
+## changed (R1: "a bit larger" so babies read at camera distance).
 const SPECIES_SCALES: Dictionary = {
-	"triceratops-base": 0.16,
-	"compsognathus-base": 1.0,
-	"stegosaurus-base": 0.154,
+	"triceratops-base": 0.216,
+	"compsognathus-base": 1.35,
+	"stegosaurus-base": 0.208,
 }
 const DEFAULT_SCALE := 1.0
-const TARGET_MAX_DIMENSION_M := 1.0
+const TARGET_MAX_DIMENSION_M := 1.35
+
+## Manifested (adult GLB) largest dimension per species, from the
+## baby-dinosaurs manifest. Stride length is derived from these at
+## baby scale: one full Walk cycle advances the baby by about its own
+## body length (STRIDE_FRACTION_OF_BODY_LENGTH = 1.0), i.e. ~1.35 m
+## for every species at the target scale.
+const MANIFESTED_MAX_DIMENSIONS_M: Dictionary = {
+	"triceratops-base": 6.26,
+	"compsognathus-base": 0.998,
+	"stegosaurus-base": 6.491,
+}
+const STRIDE_FRACTION_OF_BODY_LENGTH := 1.0
+const MIN_WALK_SPEED_SCALE := 0.05
+const MAX_WALK_SPEED_SCALE := 8.0
 
 const FOLLOW_STOP_DISTANCE := 1.4
 const FOLLOW_ARRIVE_EPSILON := 0.02
@@ -46,9 +68,14 @@ const SETTLE_SPEED := 0.8
 const HOP_DURATION := 0.5
 const HOP_HEIGHT := 0.35
 const HOP_WIGGLE_AMPLITUDE := 0.18
-const BOB_HEIGHT := 0.06
-const HIGHLIGHT_RING_INNER_RADIUS := 0.62
-const HIGHLIGHT_RING_OUTER_RADIUS := 0.78
+const BOB_HEIGHT := 0.05
+const GAIT_PITCH_AMPLITUDE := 0.06
+const GAIT_ROLL_AMPLITUDE := 0.05
+## Highlight ring radii scaled prop. with the 1.35x larger baby
+## (0.62/0.78 at the old ~1 m size -> 0.84/1.05 now) so the ring
+## still frames the body.
+const HIGHLIGHT_RING_INNER_RADIUS := 0.84
+const HIGHLIGHT_RING_OUTER_RADIUS := 1.05
 const HIGHLIGHT_COLOR := Color(1.0, 0.85, 0.35)
 
 var species_id := ""
@@ -70,7 +97,10 @@ var _highlighted := false
 var _highlight_ring: MeshInstance3D
 var _elapsed := 0.0
 var _hop_remaining := 0.0
-var _bob_phase := 0.0
+var _gait_distance_m := 0.0
+var _walk_clip_length_s := 0.0
+var _walk_speed_scale := 1.0
+var _ground_speed_m_s := 0.0
 var _aabb_found := false
 var _aabb_result := AABB()
 
@@ -87,7 +117,7 @@ static func glb_path_for_species(species: String) -> String:
 
 
 static func scale_for_species(species: String) -> float:
-	## Uniform baby scale for a species (about 1 m largest dimension).
+	## Uniform baby scale for a species (~1.35 m largest dimension).
 	return float(SPECIES_SCALES.get(species, DEFAULT_SCALE))
 
 
@@ -111,6 +141,32 @@ static func hop_wiggle_angle_for_remaining(remaining: float) -> float:
 	return HOP_WIGGLE_AMPLITUDE * envelope * sin(elapsed * 18.0)
 
 
+static func stride_length_for_species(species: String) -> float:
+	## Ground distance (m) one full Walk cycle should advance the
+	## baby: STRIDE_FRACTION_OF_BODY_LENGTH x its manifested largest
+	## dimension at runtime baby scale (~1.35 m for every species at
+	## the target scale). Unknown species fall back to the target.
+	var manifested := float(MANIFESTED_MAX_DIMENSIONS_M.get(species, 0.0))
+	if manifested <= 0.0:
+		return TARGET_MAX_DIMENSION_M * STRIDE_FRACTION_OF_BODY_LENGTH
+	return manifested * scale_for_species(species) * STRIDE_FRACTION_OF_BODY_LENGTH
+
+
+static func calibrated_walk_speed_scale(
+	clip_length_s: float, ground_speed_m_s: float, stride_length_m: float
+) -> float:
+	## AnimationPlayer speed_scale that makes one Walk cycle cover
+	## exactly stride_length_m at ground_speed_m_s: the clip must
+	## play clip_length_s of animation per (stride / ground_speed) s
+	## of real time, so speed_scale = clip_length_s * ground_speed /
+	## stride_length. Clamped to a sane band; 1.0 when any input is
+	## unusable (speed_scale 1.0 = the clip's authored cadence).
+	if clip_length_s <= 0.0 or ground_speed_m_s <= 0.0 or stride_length_m <= 0.0:
+		return 1.0
+	var raw := clip_length_s * ground_speed_m_s / stride_length_m
+	return clampf(raw, MIN_WALK_SPEED_SCALE, MAX_WALK_SPEED_SCALE)
+
+
 func setup_species(species: String) -> bool:
 	## Load the species GLB under the visual holder at baby scale and
 	## set up its clips. An unknown species (or an unloadable GLB)
@@ -127,6 +183,11 @@ func setup_species(species: String) -> bool:
 	_anim_player = null
 	_idle_clip = ""
 	_walk_clip = ""
+	_gait_distance_m = 0.0
+	_walk_clip_length_s = 0.0
+	_walk_speed_scale = 1.0
+	_ground_speed_m_s = 0.0
+	_moving = false
 	var glb_path := glb_path_for_species(species)
 	if glb_path != "" and ResourceLoader.exists(glb_path):
 		var packed := load(glb_path) as PackedScene
@@ -178,6 +239,28 @@ func current_clip_name() -> String:
 
 func is_moving() -> bool:
 	return _moving
+
+
+func gait_snapshot() -> Dictionary:
+	## Gait state for tests/diagnostics, in one snapshot (the class
+	## public-method budget is tight): stride_length_m is the ground
+	## distance one full Walk cycle advances this baby;
+	## gait_distance_m is the total ground distance actually
+	## travelled since setup (the overlay phase derives from it,
+	## never from raw time); gait_phase is TAU per stride of travel;
+	## walk_clip_length_s is the Walk clip duration at speed_scale
+	## 1.0 (0 when clip-less); walk_speed_scale is the speed_scale
+	## last applied to the Walk clip (1.0 at rest); ground_speed_m_s
+	## is the last moving step's actual advance speed.
+	var stride := stride_length_for_species(species_id)
+	return {
+		"stride_length_m": stride,
+		"gait_distance_m": _gait_distance_m,
+		"gait_phase": TAU * _gait_distance_m / stride if stride > 0.0 else 0.0,
+		"walk_clip_length_s": _walk_clip_length_s,
+		"walk_speed_scale": _walk_speed_scale,
+		"ground_speed_m_s": _ground_speed_m_s,
+	}
 
 
 func is_following() -> bool:
@@ -242,8 +325,6 @@ func step_behavior(delta: float) -> void:
 			_step_settle(delta)
 	if _hop_remaining > 0.0:
 		_hop_remaining = maxf(0.0, _hop_remaining - delta)
-	if not uses_clips():
-		_bob_phase += delta * (10.0 if _moving else 2.0)
 	_update_visual_offset()
 
 
@@ -327,6 +408,7 @@ func _step_follow(delta: float) -> void:
 		return
 	var advance := minf(follow_speed * delta, distance - follow_stop_distance)
 	_set_world_position(_self_world_position() + direction * advance)
+	_record_advance(advance, delta)
 	_set_moving(true)
 
 
@@ -350,6 +432,7 @@ func _step_settle(delta: float) -> void:
 	_face_direction(direction, delta)
 	var advance := minf(SETTLE_SPEED * delta, distance)
 	_set_world_position(_self_world_position() + direction * advance)
+	_record_advance(advance, delta)
 	_set_moving(true)
 
 
@@ -362,10 +445,32 @@ func _face_direction(direction: Vector3, delta: float) -> void:
 	rotation.y = HubTrex.turn_toward_yaw(rotation.y, target_yaw, TURN_SPEED * delta)
 
 
+func _record_advance(advance_m: float, delta: float) -> void:
+	## Accumulate actual ground travel for the distance-locked gait
+	## phase, and remember the step's real ground speed so the Walk
+	## clip cadence can be calibrated to it.
+	_gait_distance_m += advance_m
+	if delta > 0.0:
+		_ground_speed_m_s = advance_m / delta
+
+
 func _set_moving(moving: bool) -> void:
 	_moving = moving
+	if not moving:
+		_ground_speed_m_s = 0.0
 	if _anim_player == null:
 		return
+	# Calibrate cadence to the actual ground speed BEFORE the
+	# already-playing early return, so a speed change mid-Walk (for
+	# example FOLLOW handing over to a slower SETTLE) takes effect
+	# on the very next step instead of keeping the old cadence.
+	if moving and _walk_clip != "" and _walk_clip_length_s > 0.0:
+		_walk_speed_scale = calibrated_walk_speed_scale(
+			_walk_clip_length_s, _ground_speed_m_s, stride_length_for_species(species_id)
+		)
+		_anim_player.speed_scale = _walk_speed_scale
+	elif not moving:
+		_anim_player.speed_scale = 1.0
 	var clip := _walk_clip if moving and _walk_clip != "" else _idle_clip
 	if clip == "":
 		return
@@ -375,16 +480,29 @@ func _set_moving(moving: bool) -> void:
 
 
 func _update_visual_offset() -> void:
-	## Place the visual holder for the current hop and fallback bob.
-	## Clip-driven babies idle at rest height; the hop arc rides on
-	## top either way, and clip-less babies bob while moving.
+	## Place the visual holder for the current hop plus the gait
+	## overlay. The overlay phase comes from distance actually
+	## travelled, never from raw time, so it cannot
+	## drift from the translation at any speed; it applies to
+	## clip-driven and clip-less babies alike. At rest the overlay
+	## only breathes gently (clip-less babies) or sits still
+	## (clip-driven babies take their idle from the clip). The hop
+	## arc and wiggle ride on top either way.
 	if _visual == null:
 		return
 	var y := hop_height_for_remaining(_hop_remaining)
-	if not uses_clips():
-		y += absf(sin(_bob_phase)) * BOB_HEIGHT if _moving else sin(_elapsed * 2.0) * 0.02
+	var pitch := 0.0
+	var roll := hop_wiggle_angle_for_remaining(_hop_remaining)
+	if _moving:
+		var stride := stride_length_for_species(species_id)
+		var phase := TAU * _gait_distance_m / stride if stride > 0.0 else 0.0
+		y += absf(sin(phase)) * BOB_HEIGHT
+		pitch = sin(phase) * GAIT_PITCH_AMPLITUDE
+		roll += sin(phase * 0.5) * GAIT_ROLL_AMPLITUDE
+	elif not uses_clips():
+		y += sin(_elapsed * 2.0) * 0.02
 	_visual.position = Vector3(0.0, y, 0.0)
-	_visual.rotation = Vector3(0.0, 0.0, hop_wiggle_angle_for_remaining(_hop_remaining))
+	_visual.rotation = Vector3(pitch, 0.0, roll)
 
 
 func _self_world_position() -> Vector3:
@@ -474,6 +592,8 @@ func _setup_animation() -> void:
 		return
 	_idle_clip = _find_clip("idle")
 	_walk_clip = _find_clip("walk")
+	if _walk_clip != "":
+		_walk_clip_length_s = _clip_length_seconds(_walk_clip)
 	if _idle_clip != "":
 		_enable_clip_looping(_idle_clip)
 	if _walk_clip != "":
@@ -493,6 +613,20 @@ func _find_clip(wanted_lower: String) -> String:
 			if anim_name.to_lower() == wanted_lower:
 				return anim_name
 	return ""
+
+
+func _clip_length_seconds(clip: String) -> float:
+	## Duration (s) of a clip on the current player, or 0 when the
+	## clip cannot be found.
+	if _anim_player == null:
+		return 0.0
+	for library_name in _anim_player.get_animation_library_list():
+		var library := _anim_player.get_animation_library(library_name)
+		if library == null or not library.has_animation(clip):
+			continue
+		var anim := library.get_animation(clip)
+		return anim.length if anim != null else 0.0
+	return 0.0
 
 
 func _enable_clip_looping(clip: String) -> void:
