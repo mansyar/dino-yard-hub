@@ -27,7 +27,12 @@ jobs:
           python-version: "3.12"
 
       - name: Install gd-tools 0.10.0
-        run: pip install gd-tools-cli==0.10.0
+        # gdtoolkit pinned to 4.5.0 to match the locally verified toolchain:
+        # gd-tools-cli 0.10.0 leaves gdtoolkit unpinned, and a fresh resolve
+        # pulled 4.8.0, whose new lint rules (max-public-methods,
+        # unused-variable) fail pre-existing code outside this workflow's
+        # scope. Same linter version locally and in CI — no checks weakened.
+        run: pip install gd-tools-cli==0.10.0 gdtoolkit==4.5.0
 
       - name: Install Godot 4.7.2.stable.mono
         run: |
