@@ -61,3 +61,17 @@
 - [x] **P3.T1: Dad+son playtest verdict** — covers: AC-8
   - [x] **P3.T1.1: Record verdicts + child's verbatim paraphrase** in `verification/phase-3.md`
   - If the verdict is needs-work, legibility/feel fixes land inside Phase 3 (max 2 rounds), then the gate re-stops for re-playtest; AC-8 stays pending-human-gate until a pass verdict is recorded.
+
+## Phase R1: Review Fixes
+
+- **Goal:** Resolve review findings F1, F2, F3, F4 from the track review (verdict BLOCK).
+- **Depends on:** Phase 3
+- **Covers:** F1, F2, F3, F4
+- **Touches:** `scripts/program_station.gd`, `scripts/program_cards.gd`, `tests/test_program_station.gd`, `tests/test_program_cards.gd`, `conductor/tracks/20261214-program-a-dino/verification/phase-R1.md`, `conductor/tracks/20261214-program-a-dino/verification/run-mid-walk.png`, `conductor/tracks/20261214-program-a-dino/verification/run-jump-log.png`, `conductor/tracks/20261214-program-a-dino/verification/run-bonk.png`, `conductor/tracks/20261214-program-a-dino/verification/egg-celebration.png`
+- **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd`
+- **Status:** pending
+
+- [ ] **R1.T1: Resolve F1** — prime held-action state at build so a button/stick held through the door press is not a phantom first-frame edge in the station
+- [ ] **R1.T2: Resolve F2** — lesson unlocks persist for the app session across station re-entry (static/session storage adopted by each new station; test reset hook)
+- [ ] **R1.T3: Resolve F3** — `ProgramStation.set_card` refreshes board visuals on success; recapture run-state PNGs posed through it
+- [ ] **R1.T4: Resolve F4** — degraded-build test runs a full lesson to celebration/unlock with null props (and log jump with null log prop)
