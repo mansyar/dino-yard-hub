@@ -1,0 +1,60 @@
+# Audio production: full Kokoro voice core lines, jsfxr SFX spike, ACE-Step music spike, ffmpeg loudnorm + generation log — Implementation Plan
+
+> **Branch:** `chore/20261214-audio-production`
+> **Base:** `main` @ `89ef73b9ed6f8017173ec7d61b068b12503b634a`
+>
+> Phase states are `pending`, `in_progress`, `verified`, `failed`, or `blocked`.
+> Only the primary agent writes this file. Phase subagents report results and the
+> primary records them.
+
+## Phase 1: Voice and SFX production pipeline
+
+- **Goal:** Kokoro core lines and the jsfxr/fallback SFX set exist as committed, loudnormed assets with a complete generation log.
+- **Depends on:** none
+- **Covers:** FR-1, FR-2, FR-4, FR-5; AC-1, AC-2, AC-4
+- **Touches:** `audio/voice/**`, `audio/sfx/**`, `audio/generation-log.md`, `tools/audio_*`, `conductor/tracks/20261214-audio-production/verification/**`
+- **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import` plus loudnorm measurements recorded in `verification/phase-1.md`
+- **Status:** pending
+
+- [ ] **P1.T1: Kokoro core line set** — covers: FR-1
+  - [ ] **P1.T1.1: Probe Kokoro availability; generate the ~10–15 line core set (station prompts, GO, bonk, egg, door names)**
+  - [ ] **P1.T1.2: Record per-line log entries (text, voice/params, tool version)**
+- [ ] **P1.T2: jsfxr SFX spike set** — covers: FR-2
+  - [ ] **P2.T2.1: Generate bonk, hop, egg, chime, wiggle, tick via jsfxr; record accept or ffmpeg-synth fallback per sound**
+- [ ] **P1.T3: Loudnorm pass and measurements** — covers: FR-4, FR-5
+  - [ ] **P1.T3.1: ffmpeg-loudnorm every Phase 1 asset to gentle targets with capped true peaks; record measurements in the generation log**
+
+## Phase 2: Music, buses, and event wiring
+
+- **Goal:** Music loop shipped, buses with gentle defaults configured, hub/station events audible in the exported build.
+- **Depends on:** Phase 1
+- **Covers:** FR-3, FR-6; AC-3, AC-5, AC-7
+- **Touches:** `audio/music/**`, `audio/generation-log.md`, `scripts/audio_buses.gd`, `scripts/hub.gd`, `scripts/program_station.gd`, `project.godot`, `tests/test_audio*.gd`
+- **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe`
+- **Status:** pending
+
+- [ ] **P2.T1: ACE-Step music spike** — covers: FR-3
+  - [ ] **P2.T1.1: Generate one gentle hub loop (station variant if feasible); loudnorm and log; procedural-pad fallback if unavailable/rejected**
+- [ ] **P2.T2: Bus layout and gentle defaults** — covers: FR-6
+  - [ ] **P2.T2.1: Master/Music/SFX/Voice buses with fixed gentle defaults; headless bus-configuration tests**
+- [ ] **P2.T3: Event wiring and export proof** — covers: FR-6
+  - [ ] **P2.T3.1: Wire door wiggle, card cycle, GO, bonk, egg celebration (+ baby hop only if RM-6 is on the base); exported-build smoke evidence that audio ships and plays**
+
+## Phase 3: Dad ear-pick hard gate
+
+- **Goal:** AC-6 recorded from a real listen-and-pick session on the exported build; the track stops at this human gate until verdicts are recorded.
+- **Depends on:** Phase 2
+- **Covers:** AC-6
+- **Touches:** `conductor/tracks/20261214-audio-production/verification/**`, `audio/**` (regenerations/fallbacks only)
+- **Verification:** Human gate — verdict sheet in `verification/phase-3.md` completed by dad listening (no agent-command verification)
+- **Status:** pending
+
+- [ ] **P3.T1: Dad ear-pick session** — covers: AC-6
+  - [ ] **P3.T1.1: Voice quality, music mood, loudness comfort verdicts recorded; rejects regenerated or fallen back within the fix allowance**
+
+<!--
+The primary appends after acceptance:
+**Result:** verified
+**Checkpoint:** <short-sha>
+**Evidence:** conductor/tracks/<track-id>/verification/phase-1.md
+-->
