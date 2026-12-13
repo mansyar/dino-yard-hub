@@ -134,11 +134,26 @@ func test_bare_station_builds_itself_without_the_scene() -> void:
 	station.free()
 
 
-func test_unbuilt_station_ignores_focus_run_and_lesson_requests() -> void:
-	var broken := ProgramStation.new()
-	broken.placements_path = "res://does-not-exist.json"
-	assert_eq(broken.build_station(), -1, "a missing placements file must fail the build")
-	broken.free()
+func test_unbuilt_and_degraded_station_behavior() -> void:
+	var degraded := ProgramStation.new()
+	degraded.placements_path = "res://does-not-exist.json"
+	assert_eq(
+		degraded.build_station(),
+		0,
+		"a missing placements file must degrade to zero scenery, not fail the build"
+	)
+	assert_true(degraded.is_editing(), "a station with failed scenery must still reach editing")
+	assert_gt(
+		degraded.get_node("Tiles").get_child_count(),
+		0,
+		"a station with failed scenery must still build its tiles"
+	)
+	assert_gt(
+		degraded.get_node("Cards").get_child_count(),
+		0,
+		"a station with failed scenery must still build its foreground boards"
+	)
+	degraded.free()
 	var station := ProgramStation.new()
 	station._process(0.016)
 	assert_false(station.move_focus(1), "an unbuilt station must not move focus")
@@ -150,6 +165,15 @@ func test_unbuilt_station_ignores_focus_run_and_lesson_requests() -> void:
 	assert_false(station.select_lesson(1), "an unbuilt station must not select a lesson")
 	assert_false(station.start_run(), "an unbuilt station must not start a run")
 	station.free()
+	var built := _build_station()
+	if built != null:
+		built._egg_prop = null
+		built._log_prop = null
+		assert_true(built.cards_state.unlock_lesson(2), "lesson 2 must unlock for the switch check")
+		assert_true(built.select_lesson(2), "lesson switching must survive missing props")
+		assert_eq(built.active_lesson_number(), 2, "the lesson must switch despite missing props")
+		assert_true(built.is_editing(), "the station must stay in editing despite missing props")
+		built.free()
 
 
 func test_tile_mapping_heading_yaw_and_start_pose() -> void:

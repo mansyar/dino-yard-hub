@@ -232,9 +232,9 @@ func _poll_edge(action: String) -> bool:
 
 
 func build_station() -> int:
-	## Build (once) the scenery from the placements file and spawn the
-	## nest and log through the same loader pipeline so lessons can
-	## reposition them. Returns the scenery count, or -1 on failure.
+	## Build (once) the scenery from the placements file and spawn nest/log
+	## props via the same loader pipeline. Returns scenery spawned (0 on
+	## file failure). Dressing failures degrade; they never abort the build.
 	if _built:
 		return _scenery_count
 	_ensure_nodes()
@@ -250,8 +250,7 @@ func build_station() -> int:
 	_scenery_node.add_child(scenery_loader)
 	_scenery_count = scenery_loader.load_placements(placements_path)
 	if _scenery_count < 0:
-		printerr("ProgramStation: could not load placements from %s" % placements_path)
-		return -1
+		_scenery_count = 0
 	var props_loader := PlacementsLoader.new()
 	props_loader.name = "PropLoader"
 	_props_node.add_child(props_loader)
@@ -264,9 +263,6 @@ func build_station() -> int:
 	_log_prop = props_loader.spawn_entry(
 		_prop_entry(LOG_ASSET_ID, LOG_GLB_PATH, Vector3(0.0, -5.0, 0.0), 90.0)
 	)
-	if _egg_prop == null or _log_prop == null:
-		printerr("ProgramStation: could not spawn the nest or log prop")
-		return -1
 	_build_foreground()
 	_build_tiles()
 	_apply_props_for_lesson()
@@ -504,8 +500,11 @@ func _ensure_rex() -> void:
 		_rex_holder.name = "StationTrex"
 		add_child(_rex_holder)
 	if _rex_holder.get_child_count() == 0:
-		var rex_instance := (load(REX_GLB_PATH) as PackedScene).instantiate()
-		_rex_holder.add_child(rex_instance)
+		var rex_scene := load(REX_GLB_PATH) as PackedScene
+		if rex_scene == null:
+			printerr("ProgramStation: could not load the rex GLB from %s" % REX_GLB_PATH)
+			return
+		_rex_holder.add_child(rex_scene.instantiate())
 
 
 func _setup_rex_animation() -> void:

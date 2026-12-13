@@ -60,3 +60,110 @@ Phase 2 head re-verified by the orchestrator: lint 0, format 0,
 119/119 tests (90.4% lines / 89.7% branches), manifest PASS (23 assets),
 headless export produced builds/dino-yard-hub.exe (109,149,184 bytes).
 This does not close AC-8.
+
+## Fix round 1 — station invisible in exported build (2026-12-14)
+
+Dad report (AC-8 needs-work evidence, verbatim):
+
+> after i pressed the A button on door program, i only see dino on
+> green ground
+
+### Diagnosis (confirmed in the exported build)
+
+Two defects compound:
+
+1. `PlacementsLoader.spawn_entry()` gated GLB spawns on
+   `FileAccess.file_exists(glb_path)`. Imported GLBs have no raw file
+   inside an exported PCK, so the gate was false in-export for every
+   GLB even though `load()` works. In the editor the same check is
+   true, which is why editor captures never showed this.
+2. `ProgramStation.build_station()` returned -1 before building the
+   foreground boards or tiles when scenery loading failed or a
+   nest/log prop spawned null. The scene's static content is ground +
+   rex + camera, so an aborted build shows exactly dad's symptom.
+
+Hub scenery uses the same loader per-entry (failures recorded, build
+continues), which is why the hub still presented doors and fence.
+
+Probe evidence. Probe script: `tools/probe_export.gd` (kept under
+`tools/`, unreferenced by the game). The exported exe ignores
+`--script` (tried absolute path and `res://tools/probe_export.gd`; it
+launches the hub instead, whose stderr logged
+`PlacementsLoader: failed to load placement ...` for essentially
+every GLB — indirect confirmation). Documented fallback used instead:
+a temporary probe scene (`tools/probe_export_scene.tscn`, since
+deleted) set as `run/main_scene` for throwaway probe exports only;
+`project.godot` was reverted and the probe scene removed before the
+final export.
+
+- Editor (before fix): `godot --headless --path . -s tools/probe_export.gd`
+  — all seven paths `FileAccess.file_exists=true`,
+  `ResourceLoader.exists=true`, `load()` succeeds.
+- Exported build (before fix): probe export via
+  `Start-Process godot -ArgumentList '--headless','--export-release','"Windows Desktop"','builds/probe/dino-probe.exe' -Wait`
+  (exit 0, 2026-12-14 01:22:33), run headless (exit 0):
+  nest/log/rex/dawn-redwood GLBs, station `.tscn`, and
+  Fredoka-Bold.ttf all `FileAccess.file_exists=false
+  ResourceLoader.exists=true load=<ok>`; `program-placements.json`
+  `FileAccess.file_exists=true` (raw PCK file), `load=JSON`.
+- Exported build (after fix): same probe scene exported to
+  `builds/dino-yard-hub.exe` (exit 0, 01:29:44), run headless
+  (exit 0) — identical resource values; GLB `load()` succeeds
+  in-export through the fixed gate. Final hub-main export followed
+  at 01:31:12 (exe 109,149,184 bytes, pck 7,938,868 bytes); a 12 s
+  headless smoke run of the final exe produced zero stderr lines and
+  zero `PlacementsLoader: failed to load placement` lines (before the
+  fix the hub logged them for essentially every GLB).
+
+### Fix
+
+- `scripts/placements_loader.gd`: `spawn_entry()` now gates on
+  `ResourceLoader.exists(glb_path)`; the `load()` null check remains
+  the real gate. Failure recording and the `placement_failed` signal
+  are unchanged for genuinely missing/unloadable assets.
+- `scripts/program_station.gd`: `build_station()` no longer aborts.
+  A placements-file failure clamps the scenery count to 0 and the
+  build continues; a failed nest/log prop is skipped (the loader
+  already printerrs and records the failure; `_apply_props_for_lesson`
+  and the celebration already null-guard both props, including on
+  lesson switch). Foreground boards, tiles, planning camera,
+  `_built=true`, and editing now happen regardless. `_ensure_rex()`
+  also null-guards the rex GLB load. Intentional semantics change:
+  `build_station()` returns the spawned scenery count (0 when the
+  placements file fails) instead of -1 on dressing failure.
+- Tests: `test_unbuilt_and_degraded_station_behavior` (renamed from
+  `test_unbuilt_station_ignores_focus_run_and_lesson_requests`)
+  asserts a bogus `placements_path` still builds tiles + foreground
+  into editing, that an unbuilt station still ignores
+  focus/run/lesson requests, and that lesson switching survives null
+  props. `test_spawn_entry_with_real_glb_spawns_through_resource_path`
+  covers spawning a real manifested GLB through the fixed path.
+  Existing bogus-GLB failure/signal tests pass unchanged.
+
+### Entry-path captures (agent visual evidence, not the AC verdict)
+
+New `tools/capture_entry.tscn` (windowed foreground run, exit 0; the
+runner lives under the root viewport so it survives the door's real
+scene change): loads the hub, teleports the rex to the PROGRAM door
+`(-8.0, 0.0, -8.0)`, calls `interact_with_nearest_door` (returned
+true; station became the current scene), then screenshots planning
+and a GO run.
+
+- `entry-station-planning.png` — viewed by the agent: PASS. Full
+  station visible (1/2/3 + RETURN signs, WALK×3 + GO boards, path
+  tiles, scenery, nest, rex), i.e. not dad's green-ground symptom.
+- `entry-station-run.png` — viewed by the agent: PASS. Follow camera
+  mid-run, active WALK card highlighted, rex advanced along the path.
+
+### Verification chain (this round)
+
+Run synchronously 2026-12-14: `gd-tools lint` exit 0;
+`gd-tools format --check` exit 0 (28 files);
+`gd-tools test --coverage --min 80` exit 0 (120/120 passed, 86.4%
+lines / 85.9% branches); `godot --headless --path . --import` OK;
+`godot --headless --path . -s tools/manifest_verify.gd` PASS (23
+assets). Export honesty: the non-headless single-step export was NOT
+run; export evidence is the headless `Start-Process -Wait` variant
+with quoted preset `"Windows Desktop"` above (exit 0, `Test-Path`
+true for exe+pck, fresh sizes/timestamps). AC-8 verdict fields above
+remain PENDING.

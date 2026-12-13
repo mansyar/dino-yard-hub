@@ -55,7 +55,10 @@ func spawn_entry(entry: Dictionary) -> Node3D:
 	## failure, emit placement_failed, and return null without spawning.
 	var asset_id := str(entry.get("asset_id", ""))
 	var glb_path := str(entry.get("glb", ""))
-	if glb_path.is_empty() or not FileAccess.file_exists(glb_path):
+	# ResourceLoader, not FileAccess: imported GLBs have no raw file inside
+	# an exported PCK, so FileAccess.file_exists is false there while
+	# load() still works. The load() null check below stays the real gate.
+	if glb_path.is_empty() or not ResourceLoader.exists(glb_path):
 		return _record_placement_failure(asset_id, glb_path)
 	var packed_scene := load(glb_path) as PackedScene
 	if packed_scene == null:
