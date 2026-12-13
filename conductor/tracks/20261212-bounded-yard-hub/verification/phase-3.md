@@ -29,7 +29,7 @@ verdict against each item below. Note anything that needs fixing by evidence
 | 4 | Child finds a door, sign words legible at desk distance | **needs-work** — playtest observation (2026-12-13, via control tower): "The hub is so bare." Flat single-colour ground, bare fence rectangle, five identical grey doors, no path/flora/depth; the giant ground-plane edge is visible on all sides. Evidence: `phase-3-before.png` (before-capture from the same fixed camera, 2026-12-13). Sign words themselves are legible; the yard dressing is the failing part. Fix round 1 (decoration) landed and was re-playtested 2026-12-13 (dad+son, via control tower): verdict **"not good enough"** — this check stays needs-work. Defects seen in `phase-3-round1-before.png`: ground patches read as flat pale-green oval decals (regular/evenly spaced) with an empty mid-ground; the path is a hard-edged rectangular T with one pale apron plank spanning all five doors and stepping stones sitting beside the path like grey puddles; door motifs are tiny/washed-out (PROGRAM icon unreadable, TRUCKS wheel a small dark dot, DRIVE like a vent) and panels pale against frames; the volcano is a plain brown cone cropped by the top edge with a cotton-ball cloud on the crater, top clouds flat white blobs clipped by the frame, hills smooth featureless single-green blobs; trees sparse lollipops/discs on thin trunks, bushes uniform half-buried spheres along the fence, the egg nest reads as a white fried-egg blob, shadows harsh dark pools. Fix round 2 (final automated polish) required; AC-8 stays pending-human-gate and no check is marked passed by the agent. **Final re-playtest verdict (dad via control tower, 2026-12-13, on the Polyfork-vegetation build, head `6010c5e`): "looks good"** — given with the noted residuals in view (shared tall trees exiting the top of frame, the volcano's warm crater disc, the plainer yard interior). Judged to cover this check's dressing/legibility (all five signs legible in `phase-3-assets-after.png`, doors recognisable, nothing needing a squint); marked pass on that evidence. No other check is inferred from this statement. | pass |
 | 5 | Steady highlight reads (no strobe) | Dad verdict "eeverything feel good" (via control tower, 2026-12-13), given immediately after this check was listed; judged to cover the steady highlight reading clearly. | pass |
 | 6 | Button press wiggles the door; door stays locked | Dad verdict "eeverything feel good" (via control tower, 2026-12-13), given immediately after this check was listed; judged to cover the button-press wiggle with the door staying locked. | pass |
-| 7 | Child's own paraphrase of how to move/act recorded verbatim | Not contained in dad's 2026-12-13 verdict "eeverything feel good" (dad's statement, not the child's paraphrase); no verbatim child paraphrase is recorded in this thread. Still required verbatim. | pending |
+| 7 | Child's own paraphrase of how to move/act recorded verbatim | Child's paraphrase recorded verbatim (source: dad via control tower, 2026-12-13; goal #12): "Move the stick" | pass |
 
 ## Resolution rules once the verdict is recorded
 
@@ -372,8 +372,10 @@ verdict against each item below. Note anything that needs fixing by evidence
 - **#7 NOT covered:** the statement is dad's, not the child's paraphrase.
   No verbatim child paraphrase of how to move/act is recorded in this
   thread, so #7 remains pending-human-gate. AC-8 therefore stays
-  pending-human-gate and Phase 3 does not close until #7 is recorded
-  verbatim and marked pass.
+  pending-human-gate and Phase 3 did not close until #7 was recorded
+  verbatim and marked pass. **#7 recorded 2026-12-13 (source: dad via
+  control tower): "Move the stick"** — check #7 marked pass; with
+  #1–#6 pass, AC-8 is complete and Phase 3 closes.
 
 ## Evidence paths
 
