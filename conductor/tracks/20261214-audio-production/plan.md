@@ -55,7 +55,7 @@
 - **Covers:** AC-6
 - **Touches:** `conductor/tracks/20261214-audio-production/verification/**`, `audio/**` (regenerations/fallbacks only)
 - **Verification:** Human gate — verdict sheet in `verification/phase-3.md` completed by dad listening (no agent-command verification)
-- **Status:** pending
+- **Status:** blocked
 
 - [ ] **P3.T1: Dad ear-pick session** — covers: AC-6
   - [ ] **P3.T1.1: Voice quality, music mood, loudness comfort verdicts recorded; rejects regenerated or fallen back within the fix allowance**
