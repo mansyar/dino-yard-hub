@@ -58,6 +58,6 @@
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && New-Item -ItemType Directory -Force builds | Out-Null && godot --export-release "Windows Desktop" builds/dino-yard-hub.exe && Test-Path builds/dino-yard-hub.exe`
 - **Status:** pending
 
-- [ ] **P3.T1: Dad+son playtest verdict** — covers: AC-8
-  - [ ] **P3.T1.1: Record verdicts + child's verbatim paraphrase** in `verification/phase-3.md`
+- [x] **P3.T1: Dad+son playtest verdict** — covers: AC-8
+  - [x] **P3.T1.1: Record verdicts + child's verbatim paraphrase** in `verification/phase-3.md`
   - If the verdict is needs-work, legibility/feel fixes land inside Phase 3 (max 2 rounds), then the gate re-stops for re-playtest; AC-8 stays pending-human-gate until a pass verdict is recorded.
