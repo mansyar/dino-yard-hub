@@ -71,7 +71,7 @@
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd`
 - **Status:** pending
 
-- [ ] **R1.T1: Resolve F1** — prime held-action state at build so a button/stick held through the door press is not a phantom first-frame edge in the station
-- [ ] **R1.T2: Resolve F2** — lesson unlocks persist for the app session across station re-entry (static/session storage adopted by each new station; test reset hook)
-- [ ] **R1.T3: Resolve F3** — `ProgramStation.set_card` refreshes board visuals on success; recapture run-state PNGs posed through it
-- [ ] **R1.T4: Resolve F4** — degraded-build test runs a full lesson to celebration/unlock with null props (and log jump with null log prop)
+- [x] **R1.T1: Resolve F1** — prime held-action state at build so a button/stick held through the door press is not a phantom first-frame edge in the station
+- [x] **R1.T2: Resolve F2** — lesson unlocks persist for the app session across station re-entry (static/session storage adopted by each new station; test reset hook)
+- [x] **R1.T3: Resolve F3** — `ProgramStation.set_card` refreshes board visuals on success; recapture run-state PNGs posed through it
+- [x] **R1.T4: Resolve F4** — degraded-build test runs a full lesson to celebration/unlock with null props (and log jump with null log prop)
