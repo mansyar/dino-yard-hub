@@ -35,14 +35,18 @@
 - **Covers:** FR-3, FR-6; AC-3, AC-5, AC-7
 - **Touches:** `audio/music/**`, `audio/generation-log.md`, `scripts/audio_buses.gd`, `scripts/hub.gd`, `scripts/program_station.gd`, `project.godot`, `tests/test_audio*.gd`
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: ACE-Step music spike** — covers: FR-3
-  - [ ] **P2.T1.1: Generate one gentle hub loop (station variant if feasible); loudnorm and log; procedural-pad fallback if unavailable/rejected**
-- [ ] **P2.T2: Bus layout and gentle defaults** — covers: FR-6
-  - [ ] **P2.T2.1: Master/Music/SFX/Voice buses with fixed gentle defaults; headless bus-configuration tests**
-- [ ] **P2.T3: Event wiring and export proof** — covers: FR-6
-  - [ ] **P2.T3.1: Wire door wiggle, card cycle, GO, bonk, egg celebration (+ baby hop only if RM-6 is on the base); exported-build smoke evidence that audio ships and plays**
+- [x] **P2.T1: ACE-Step music spike** — covers: FR-3
+  - [x] **P2.T1.1: Generate one gentle hub loop (station variant if feasible); loudnorm and log; procedural-pad fallback if unavailable/rejected**
+- [x] **P2.T2: Bus layout and gentle defaults** — covers: FR-6
+  - [x] **P2.T2.1: Master/Music/SFX/Voice buses with fixed gentle defaults; headless bus-configuration tests**
+- [x] **P2.T3: Event wiring and export proof** — covers: FR-6
+  - [x] **P2.T3.1: Wire door wiggle, card cycle, GO, bonk, egg celebration (+ baby hop only if RM-6 is on the base); exported-build smoke evidence that audio ships and plays**
+
+**Result:** verified
+**Checkpoint:** e2616a5
+**Evidence:** conductor/tracks/20261214-audio-production/verification/phase-2.md
 
 ## Phase 3: Dad ear-pick hard gate
 

@@ -91,3 +91,10 @@ Phase verification command exactly as written in plan.md —
 - Off-tree (headless test) behavior: `play_on` assigns the stream and only calls `play()` when the player is inside the tree, so tests assert assignments without needing a running scene tree; in the exported build the same calls play normally once the scene is in the tree.
 - Regenerable `*.png.import` files under `conductor/archive/*/verification/` and the `conductor/tracks/20261212-retire-asset-risk/` probe-assets file were left untracked, per the phase brief.
 - Loudness/hearability by ear (pad gentleness, voice/SFX balance against the music bed) remains the Phase 3 dad gate; this phase verified generation, measured levels, wiring assignments, and build contents only.
+
+## Primary Verification
+
+Primary agent independently re-ran the exact Phase 2 verification chain (with `builds/` created first) foreground on 2026-12-14: lint clean, format clean, 138/138 tests passed, coverage 86.2% lines / 85.5% branches, headless import exit 0, Windows export exit 0 (`builds/dino-yard-hub.exe` 109,177,856 B, `builds/dino-yard-hub.pck` 10,072,000 B — identical sizes to the delegate run). Independent PCK byte-search confirmed `audio/voice/go.ogg`, `audio/music/hub_pad.ogg`, `audio/music/station_pad.ogg`, `audio/sfx/bonk.ogg`, and `audio/voice/egg_found.ogg` all present in the exported PCK. Independent ffmpeg loudnorm re-measurement of shipped `audio/music/hub_pad.ogg` reproduced -23.99 LUFS / -16.32 dBTP. Tree guard reported no state/secret violations; only outside-Touches files are the three Godot `.gd.uid` companions of touched scripts. Phase commits squashed per `phase_squash: true` into checkpoint `e2616a5`. The disclosed three-attempt Ogg loop-API fix was reviewed in `scripts/audio_buses.gd` (`make_looping` uses `loop`/`loop_offset`, whole-file) and is covered by the green test suite; ACE-Step unavailability and the procedural-pad fallback are recorded in `audio/generation-log.md` per FR-3. Regenerable `*.png.import` byproducts were removed untracked at checkpoint.
+
+**Result:** verified
+**Checkpoint:** e2616a5
