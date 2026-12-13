@@ -35,17 +35,21 @@
 - **Covers:** FR-2, FR-3, FR-4, FR-5, FR-7; AC-2, AC-3, AC-4, AC-5
 - **Touches:** `scripts/baby_dino.gd`, `scripts/program_station.gd`, `scripts/hub.gd`, `scenes/hub.tscn`, `assets/polyfork/prehistoric-valley/hub-placements.json`, `tests/test_baby*.gd`, `tests/test_program_station*.gd`, `tests/test_hub*.gd`
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P2.T1: BabyDino behaviour** — covers: FR-7
-  - [ ] **P2.T1.1: BabyDino spawn from manifest at baby scale; follow target, settle spot, idle/wander, hop/wiggle; clip motion with bob/hop fallback**
-- [ ] **P2.T2: Station hatch hook and cap path** — covers: FR-2, FR-5
-  - [ ] **P2.T2.1: Lesson completion hatches the lesson species (or celebrates only at cap 12); baby follows in station**
-- [ ] **P2.T3: Hub nest corner and loading** — covers: FR-3, FR-4
-  - [ ] **P2.T3.1: Nest corner inside the fence (spots + manifested props); saved babies spawn at spots on hub load**
-  - [ ] **P2.T3.2: Walk-up + button hop/wiggle interaction reusing the door highlight pattern**
-- [ ] **P2.T4: Persistence and cap evidence** — covers: FR-3, FR-5
-  - [ ] **P2.T4.1: Restart-persistence and seeded-cap tests; exported-build smoke with seeded save and capture evidence (AC-3, AC-5)**
+- [x] **P2.T1: BabyDino behaviour** — covers: FR-7
+  - [x] **P2.T1.1: BabyDino spawn from manifest at baby scale; follow target, settle spot, idle/wander, hop/wiggle; clip motion with bob/hop fallback**
+- [x] **P2.T2: Station hatch hook and cap path** — covers: FR-2, FR-5
+  - [x] **P2.T2.1: Lesson completion hatches the lesson species (or celebrates only at cap 12); baby follows in station**
+- [x] **P2.T3: Hub nest corner and loading** — covers: FR-3, FR-4
+  - [x] **P2.T3.1: Nest corner inside the fence (spots + manifested props); saved babies spawn at spots on hub load**
+  - [x] **P2.T3.2: Walk-up + button hop/wiggle interaction reusing the door highlight pattern**
+- [x] **P2.T4: Persistence and cap evidence** — covers: FR-3, FR-5
+  - [x] **P2.T4.1: Restart-persistence and seeded-cap tests; exported-build smoke with seeded save and capture evidence (AC-3, AC-5)**
+- **Result:** verified
+- **Checkpoint:** `1b72a72`
+- **Evidence:** conductor/tracks/20261214-nest-persistence/verification/phase-2.md
+- **Deviations accepted:** hatch/step statics in `BabyDino` (station line/method budgets); temp-profile isolation in pre-existing hub tests; `tests/test_nest_persistence.gd` outside Touches globs; capture artifacts excluded from the phase squash and committed with this state commit (guard state-file rule).
 
 ## Phase 3: Dad+son playtest hard gate
 
@@ -54,10 +58,11 @@
 - **Covers:** AC-8
 - **Touches:** `conductor/tracks/20261214-nest-persistence/verification/**`
 - **Verification:** Human gate — verdict sheet in `verification/phase-3.md` completed by dad+son play (no agent-command verification)
-- **Status:** pending
+- **Status:** blocked
 
 - [ ] **P3.T1: Dad+son playtest session** — covers: AC-8
   - [ ] **P3.T1.1: Exported build: hatch discovery, follow clarity, nest babies after restart, verbatim child paraphrase; record verdict with evidence (any failing check as needs-work)**
+- **Result:** blocked — pending-human-gate (dad+son playtest, AC-8). Verdict sheet: conductor/tracks/20261214-nest-persistence/verification/phase-3.md
 
 <!--
 The primary appends after acceptance:
