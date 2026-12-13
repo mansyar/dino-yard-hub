@@ -63,7 +63,7 @@
 - [ ] **P3.T1: Dad+son playtest session** — covers: AC-8
   - [ ] **P3.T1.1: Exported build: hatch discovery, follow clarity, nest babies after restart, verbatim child paraphrase; record verdict with evidence (any failing check as needs-work)**
 - **Result:** blocked — pending-human-gate (dad+son playtest, AC-8). Verdict sheet: conductor/tracks/20261214-nest-persistence/verification/phase-3.md
-- **First session (2026-12-14):** needs-work — dad verbatim: "the nest is good. i see the baby. but the baby is sliding, not walking". Nest placement/visibility pass; follow motion fails AC-8 check #2. Checks #1/#3/#4 and verbatim child words remain pending. Fix round R1 below; AC-8 stays pending-human-gate until dad+son re-playtest.
+- **First session (2026-12-14):** needs-work — dad verbatim: "the nest is good. i see the baby. but the baby is sliding, not walking". Nest placement/visibility pass; follow motion fails AC-8 check #2. Checks #1/#3/#4 and verbatim child words remain pending. Fix round R1 below; AC-8 stays pending-human-gate until dad+son re-playtest. R1 fix verified headlessly (checkpoint `4fb3739`, incl. dad's "baby size could be a bit larger too" addendum — runtime scales 0.216/1.35/0.208, ≈1.35 m); re-playtest pending.
 
 ## Phase R1: Human-gate fix round 1 — baby walk gait (no sliding)
 
@@ -72,13 +72,17 @@
 - **Covers:** FR-7; AC-8 check #2 fix evidence only (verdict still requires dad+son re-playtest)
 - **Touches:** `scripts/baby_dino.gd`, `tests/test_baby_dino.gd`
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe`
-- **Status:** in_progress
+- **Status:** verified (fix evidence only — AC-8 verdict still pending dad+son re-playtest)
 
-- [ ] **R1.T1: Match walk cadence to ground speed** — covers: FR-7
-  - [ ] **R1.T1.1: Diagnose the slide (clip speed vs follow speed at baby scale), then calibrate Walk clip playback and/or a distance-locked gait overlay so stepping reads at both follow and settle speeds**
-  - [ ] **R1.T1.2: Raise runtime baby scale a bit larger (~1.35 m largest dimension, still baby-sized vs the rex); manifested GLB sizes/credits unchanged, manifest_verify still passes, runtime-vs-manifest documented in evidence**
-- [ ] **R1.T2: Gait tests and exported-build evidence** — covers: FR-7
-  - [ ] **R1.T2.1: Headless tests for walk state/cadence while moving, idle at rest, clip-less fallback, and the new baby scale; re-export builds/dino-yard-hub.exe**
+- [x] **R1.T1: Match walk cadence to ground speed** — covers: FR-7
+  - [x] **R1.T1.1: Diagnose the slide (clip speed vs follow speed at baby scale), then calibrate Walk clip playback and/or a distance-locked gait overlay so stepping reads at both follow and settle speeds**
+  - [x] **R1.T1.2: Raise runtime baby scale a bit larger (~1.35 m largest dimension, still baby-sized vs the rex); manifested GLB sizes/credits unchanged, manifest_verify still passes, runtime-vs-manifest documented in evidence**
+- [x] **R1.T2: Gait tests and exported-build evidence** — covers: FR-7
+  - [x] **R1.T2.1: Headless tests for walk state/cadence while moving, idle at rest, clip-less fallback, and the new baby scale; re-export builds/dino-yard-hub.exe**
+- **Result:** verified (headless FR-7 fix evidence; AC-8 check #2 verdict pending re-playtest)
+- **Checkpoint:** `4fb3739`
+- **Evidence:** conductor/tracks/20261214-nest-persistence/verification/phase-R1.md
+- **Deviations accepted:** consolidated `gait_snapshot()` accessor (lint public-method budget); hop test parks baby idle (overlay correctness).
 
 <!--
 The primary appends after acceptance:

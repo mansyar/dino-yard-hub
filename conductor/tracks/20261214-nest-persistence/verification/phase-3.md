@@ -53,8 +53,15 @@ Babies are to be made a bit larger in fix round R1 — clearly more
 visible/readable to a small child at hub/station camera distance, while
 staying baby-sized relative to the rex (not oversized). Manifested GLB
 sizes/credits stay truthful and unchanged; only the runtime baby scale
-changes. Measured baby size after the R1 fix: _ pending (recorded here
-by the primary from R1 evidence) _
+changes. Measured baby size after the R1 fix (primary-recorded from
+phase-R1 evidence, 2026-12-14): runtime scales triceratops-base 0.216,
+compsognathus-base 1.35, stegosaurus-base 0.208 — largest dimension
+≈1.35 m per species (was ≈1.0 m), still baby-sized vs the ~7.7 m rex;
+manifested GLB sizes/credits unchanged (manifest_verify PASS, 26 assets).
+Walk gait fix (R1 checkpoint `4fb3739`): Walk `speed_scale` calibrated to
+actual ground speed plus a distance-locked bob/pitch/roll overlay, so
+stepping cadence matches translation at follow and settle speeds. AC-8
+check #2 re-check pending dad+son re-playtest of the re-exported build.
 
 ## Child's own words (verbatim — do not paraphrase or clean up)
 
