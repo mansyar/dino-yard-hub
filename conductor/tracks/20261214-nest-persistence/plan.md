@@ -63,6 +63,21 @@
 - [ ] **P3.T1: Dad+son playtest session** — covers: AC-8
   - [ ] **P3.T1.1: Exported build: hatch discovery, follow clarity, nest babies after restart, verbatim child paraphrase; record verdict with evidence (any failing check as needs-work)**
 - **Result:** blocked — pending-human-gate (dad+son playtest, AC-8). Verdict sheet: conductor/tracks/20261214-nest-persistence/verification/phase-3.md
+- **First session (2026-12-14):** needs-work — dad verbatim: "the nest is good. i see the baby. but the baby is sliding, not walking". Nest placement/visibility pass; follow motion fails AC-8 check #2. Checks #1/#3/#4 and verbatim child words remain pending. Fix round R1 below; AC-8 stays pending-human-gate until dad+son re-playtest.
+
+## Phase R1: Human-gate fix round 1 — baby walk gait (no sliding)
+
+- **Goal:** A following (or wandering) baby visibly walks in cadence with its ground speed instead of sliding; hatch, follow targeting/stop distance, nest placement, persistence, and cap behaviour unchanged.
+- **Depends on:** Phase 2
+- **Covers:** FR-7; AC-8 check #2 fix evidence only (verdict still requires dad+son re-playtest)
+- **Touches:** `scripts/baby_dino.gd`, `tests/test_baby_dino.gd`
+- **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe`
+- **Status:** in_progress
+
+- [ ] **R1.T1: Match walk cadence to ground speed** — covers: FR-7
+  - [ ] **R1.T1.1: Diagnose the slide (clip speed vs follow speed at baby scale), then calibrate Walk clip playback and/or a distance-locked gait overlay so stepping reads at both follow and settle speeds**
+- [ ] **R1.T2: Gait tests and exported-build evidence** — covers: FR-7
+  - [ ] **R1.T2.1: Headless tests for walk state/cadence while moving, idle at rest, and clip-less fallback; re-export builds/dino-yard-hub.exe**
 
 <!--
 The primary appends after acceptance:

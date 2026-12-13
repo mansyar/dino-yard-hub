@@ -2,12 +2,13 @@
 
 - Track: `20261214-nest-persistence`
 - Phase: 3 (P3.T1) — **HARD HUMAN GATE**
-- Status: **pending-human-gate** — no verdict recorded yet. No agent may
-  fill in or infer this verdict; it must come from real play by dad and son
-  (or an explicit waiver from dad, recorded below).
+- Status: **pending-human-gate** — first session verdict below is
+  **needs-work** (fix round R1 in progress); AC-8 remains pending until a
+  re-playtest passes. No agent may fill in or infer a pass verdict; it must
+  come from real play by dad and son (or an explicit waiver from dad).
 - Date prepared: 2026-12-14
 - Branch: `t3/implement-nest-persistence-track`
-- Head at handoff: `1b72a72` (Phase 2 checkpoint), exported build at
+- Head at first session: `f25c24f` (Phase 2 accepted), exported build at
   `builds/dino-yard-hub.exe`
 
 ## How to run the session
@@ -26,9 +27,23 @@
 | # | Check | Result (pass / needs-work) | Notes |
 |---|-------|----------------------------|-------|
 | 1 | Hatch discovery: finishing a lesson visibly hatches a baby the child notices without being told | _ pending _ | |
-| 2 | Follow clarity: in the station, it is obvious the baby is following the rex | _ pending _ | |
+| 2 | Follow clarity: in the station, it is obvious the baby is following the rex | **needs-work** | Baby follows but reads as sliding/gliding, not walking (first session, dad verdict below). Fix round R1; re-check at re-playtest. |
 | 3 | Nest babies after restart: quit, relaunch — the hatched baby is waiting settled in the nest corner | _ pending _ | |
 | 4 | Walk-up delight: walking up to a nest baby and pressing interact makes it hop/wiggle (bonus, record if tried) | _ pending _ | |
+
+## First session verdict (dad, via control tower, 2026-12-14)
+
+Recorded verbatim:
+
+> "the nest is good. i see the baby. but the baby is sliding, not walking"
+
+Judgement: **needs-work**. Positives: nest corner is good; hatched baby is
+visible. Defect: baby motion while following reads as sliding/gliding, not
+walking — AC-8 check #2 fails on this evidence. Checks #1 (hatch discovery
+unaided), #3 (baby waiting in nest after quit+relaunch), and #4 (walk-up
+hop/wiggle), and the child's verbatim words below, remain **pending** — not
+inferred from this statement. Fix round R1 (baby walk gait) follows; a
+re-playtest must re-check motion plus the remaining checks.
 
 ## Child's own words (verbatim — do not paraphrase or clean up)
 
@@ -40,12 +55,12 @@ baby dinos" and write down exactly what he says:
 ## Verdict (dad completes)
 
 - [ ] **pass** — AC-8 satisfied by the play session above
-- [ ] **needs-work** — one or more checks failed (note which, and what
-      happened, in the table above)
+- [x] **needs-work** — first session 2026-12-14: baby sliding instead of
+      walking while following (fix round R1; see above)
 - [ ] **waived by dad** — dad explicitly waives the playtest gate for this
       track (reason: _ pending _)
 
-Session date: _ pending _
+Session date: 2026-12-14 (first session, needs-work)
 Played by: dad + son
 
 ## What happens next
