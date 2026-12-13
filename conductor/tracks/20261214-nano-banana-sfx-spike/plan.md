@@ -37,10 +37,12 @@
 - **Touches:** `conductor/tracks/20261214-nano-banana-sfx-spike/verification/phase-2.md`
 - **Verification:** verdict sheet complete (4 verdicts + notes); workflow verify
   chain re-run green
-- **Status:** pending
+- **Status:** blocked
+- **Result:** pending-human-gate (hard human gate AC-5; awaiting dad ear verdicts for all 4 WAVs)
+- **Evidence:** conductor/tracks/20261214-nano-banana-sfx-spike/verification/phase-2.md
 
 - [ ] **P2.T1: Dad ear verdict per sound (hard human gate)** — covers: FR-5
-  - [ ] Stop and report blocked/action-needed to the tower with the verdict
+  - [x] Stop and report blocked/action-needed to the tower with the verdict
     sheet pending-human-gate; never invent a verdict
   - [ ] On dad's verdicts: record keep/drop + notes, note wiring candidates
     for RM-9/follow-up
