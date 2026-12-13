@@ -70,8 +70,8 @@ you are ready." (`tools/audio_generate_voice.py --only press_go`),
 same Kokoro-82M / `af_heart` @ 0.9 / CPU, re-loudnormed with
 `tools/audio_loudnorm.py` to the same targets (final -18.13 LUFS,
 TP -3.83 dBTP, 1.505 s; pipeline phonemes
-`pɹˈɛs ɡˌO wˌʌn ju ɑɹ ɹˈɛdi.`). **Pending dad re-pick**; no other
-line changed.
+`pɹˈɛs ɡˌO wˌʌn ju ɑɹ ɹˈɛdi.`). Dad re-pick 2026-12-14: **accept**
+— "the regenerated sound is good". No other line changed.
 
 ## SFX set (FR-2)
 

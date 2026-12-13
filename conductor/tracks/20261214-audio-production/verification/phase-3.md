@@ -38,7 +38,7 @@ fallback**. Overall loudness-comfort verdict at the end.
 | Asset | Text | Verdict |
 | --- | --- | --- |
 | `pick_a_card.ogg` | "Pick a card." | ☐ accept ☐ regenerate ☐ fallback |
-| `press_go.ogg` | "Press go when you are ready." (regenerated 2026-12-14; input lowercased so Kokoro says the word GO, `ɡˌO`) | ☑ reject — regenerate (dad, 2026-12-14, via control tower): "the press go sound, spell the GO (G-O). it should say the word GO" — regenerated; **pending dad re-pick** |
+| `press_go.ogg` | "Press go when you are ready." (regenerated 2026-12-14; input lowercased so Kokoro says the word GO, `ɡˌO`) | ☑ reject — regenerate (dad, 2026-12-14, via control tower): "the press go sound, spell the GO (G-O). it should say the word GO" — regenerated; ☑ **accept** on re-pick (dad, 2026-12-14): "the regenerated sound is good" |
 | `go.ogg` | "Go!" | ☐ accept ☐ regenerate ☐ fallback |
 | `bonk.ogg` | "Bonk! A silly bump. Let's try a different card." | ☐ accept ☐ regenerate ☐ fallback |
 | `egg_found.ogg` | "You found the egg! Hooray!" | ☐ accept ☐ regenerate ☐ fallback |
@@ -87,11 +87,13 @@ Music mood overall (gentle/calm enough? loop seam audible?): ☐ good ☐ too mu
 - ☐ **PASS with listed rejects** — regenerate/fallback the marked rows within the fix allowance, then re-pick only those.
 - ☐ **FAIL** — notes: ______
 
-Notes: 2026-12-14 — dad verdict recorded for `press_go.ogg` only
-(regenerate; regenerated same day, pending re-pick — see voice
-table and `audio/generation-log.md`). All other rows,
-loudness-comfort questions, and the overall gate remain
-outstanding. Gate remains blocked.
+Notes: 2026-12-14 — dad verdicts recorded for `press_go.ogg` only:
+regenerate ("the press go sound, spell the GO (G-O). it should say
+the word GO"), regenerated same day, then accept on re-pick ("the
+regenerated sound is good") — see voice table and
+`audio/generation-log.md`. All other rows (13 voice lines, 6 SFX,
+2 music pads), loudness-comfort questions, and the overall gate
+remain outstanding. Gate remains blocked.
 
 ## After dad records verdicts
 
