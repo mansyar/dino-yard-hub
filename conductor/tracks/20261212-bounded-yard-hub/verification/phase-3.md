@@ -5,7 +5,7 @@
 - Date: 2026-12-12
 - Branch: t3/bounded-yard-hub
 - Base commit: 1b27a77 (Phase 2 conductor state commit; Phase 2 checkpoint 58e9966)
-- Result: **pending-human-gate** — NOT verified. No verdict is recorded here and none may be inferred.
+- Result: **verified** — AC-8 complete (checks #1–#7 pass, recorded 2026-12-13); Phase 3 closed.
 
 ## Why this gate exists
 

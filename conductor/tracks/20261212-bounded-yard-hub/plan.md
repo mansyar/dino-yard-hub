@@ -63,7 +63,10 @@
 - **Covers:** FR-8, AC-8
 - **Touches:** `conductor/tracks/20261212-bounded-yard-hub/**` (+ a blocking-feel fix inside Phase 1–2 touches only if the verdict requires it, recorded as a deviation)
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && New-Item -ItemType Directory -Force builds | Out-Null && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe && godot --headless --path . -s tools/manifest_verify.gd; if (-not (Test-Path builds/dino-yard-hub.exe)) { exit 1 }` — plus human gate: dad+son playtest verdict recorded in evidence (workflow manual exception). The implementation thread must stop at this gate and report blocked/action-needed until the verdict exists.
-- **Status:** pending
+- **Status:** verified
+- **Result:** verified — AC-8 complete: check #4 pass (dad "looks good", 2026-12-13), checks #1 #2 #3 #5 #6 pass (dad "eeverything feel good"), check #7 pass (child verbatim: "Move the stick"). Fix rounds 1–2 and the asset-sourcing fix are recorded in the evidence.
+- **Checkpoint:** 6bd004c
+- **Evidence:** conductor/tracks/20261212-bounded-yard-hub/verification/phase-3.md
 
-- [ ] **P3.T1: Record the playtest verdict** — covers: FR-8
-  - [ ] **P3.T1.1: Dad+son playtest on the exported build (real gamepad, desk distance): stick/button feel verdict recorded with screenshot/clip evidence in `verification/phase-3.md` (AC-8)**
+- [x] **P3.T1: Record the playtest verdict** — covers: FR-8
+  - [x] **P3.T1.1: Dad+son playtest on the exported build (real gamepad, desk distance): stick/button feel verdict recorded with screenshot/clip evidence in `verification/phase-3.md` (AC-8)**
