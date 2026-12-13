@@ -13,19 +13,19 @@
     {
       "id": 1,
       "name": "Pay down debt",
-      "status": "pending",
+      "status": "complete",
       "tasks": [
-        {"id": "T1", "name": "Add pinned CI workflow (lint/format/coverage/import/manifest on PRs+main)", "status": "pending"},
-        {"id": "T2", "name": "Replace placeholder icon.svg with final original dino icon", "status": "pending"},
-        {"id": "T3", "name": "Soften volcano crater disc; before/after evidence; full chain green", "status": "pending"}
+        {"id": "T1", "name": "Add pinned CI workflow (lint/format/coverage/import/manifest on PRs+main)", "status": "complete"},
+        {"id": "T2", "name": "Replace placeholder icon.svg with final original dino icon", "status": "complete"},
+        {"id": "T3", "name": "Soften volcano crater disc; before/after evidence; full chain green", "status": "complete"}
       ]
     }
   ],
   "progress": {
     "total_phases": 1,
-    "completed_phases": 0,
+    "completed_phases": 1,
     "total_tasks": 3,
-    "completed_tasks": 0,
-    "percentage": 0
+    "completed_tasks": 3,
+    "percentage": 100
   }
 }

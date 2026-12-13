@@ -1,1 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" rx="24" fill="#478cbf"/><circle cx="64" cy="54" r="26" fill="#ffffff"/><rect x="34" y="84" width="60" height="12" rx="6" fill="#ffffff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Dino Yard Hub">
+  <title>Dino Yard Hub</title>
+  <!-- Original chunky dino mark: side-profile dinosaur in flat bold shapes
+       (game palette greens/browns), authored for this project. -->
+  <rect width="128" height="128" rx="24" fill="#63b3dd"/>
+  <circle cx="22" cy="22" r="11" fill="#ffd94d"/>
+  <path d="M0 104 Q32 94 64 102 T128 100 V128 H0 Z" fill="#4c9440"/>
+  <path d="M0 117 Q64 109 128 117 V128 H0 Z" fill="#3d7f38"/>
+  <!-- tail -->
+  <polygon points="58,66 18,54 14,68 26,86 58,84" fill="#3f9e57"/>
+  <!-- back spikes -->
+  <polygon points="30,58 38,42 47,56" fill="#c97b3f"/>
+  <polygon points="47,52 56,34 65,50" fill="#c97b3f"/>
+  <polygon points="61,50 70,36 78,50" fill="#c97b3f"/>
+  <!-- legs and feet -->
+  <rect x="48" y="88" width="15" height="22" rx="7" fill="#3f9e57"/>
+  <rect x="72" y="88" width="15" height="22" rx="7" fill="#3f9e57"/>
+  <!-- body, neck, head, snout (one overlapping silhouette) -->
+  <ellipse cx="60" cy="74" rx="36" ry="26" fill="#3f9e57"/>
+  <circle cx="94" cy="44" r="23" fill="#3f9e57"/>
+  <ellipse cx="110" cy="52" rx="15" ry="11" fill="#3f9e57"/>
+  <!-- belly -->
+  <ellipse cx="64" cy="80" rx="23" ry="16" fill="#f7e7a0"/>
+  <!-- feet -->
+  <ellipse cx="55" cy="110" rx="11" ry="6" fill="#2f7d43"/>
+  <ellipse cx="80" cy="110" rx="11" ry="6" fill="#2f7d43"/>
+  <!-- tiny arm -->
+  <ellipse cx="84" cy="74" rx="10" ry="5" fill="#2f7d43" transform="rotate(-35 84 74)"/>
+  <!-- eye -->
+  <circle cx="100" cy="40" r="7" fill="#ffffff"/>
+  <circle cx="102" cy="42" r="3.5" fill="#263238"/>
+  <circle cx="103" cy="40.5" r="1.2" fill="#ffffff"/>
+  <!-- nostril and mouth -->
+  <circle cx="114" cy="48" r="2" fill="#275c34"/>
+  <path d="M104 58 Q111 62 118 56" fill="none" stroke="#275c34" stroke-width="3" stroke-linecap="round"/>
+  <!-- cheek -->
+  <ellipse cx="92" cy="54" rx="6" ry="4" fill="#f2a18a" opacity="0.85"/>
+</svg>

@@ -341,7 +341,8 @@ func _build_volcano(group: Node3D) -> void:
 	rim.position = Vector3(0.0, 5.62, 0.0)
 	rim.material_override = _mat(Color(0.44, 0.32, 0.28))
 	volcano.add_child(rim)
-	var lava_mat := _mat(Color(0.92, 0.52, 0.22))
+	var lava_mat := _mat(Color(0.70, 0.43, 0.33))
+	lava_mat.roughness = 1.0
 	_disc(volcano, "Crater", Vector3(1.15, 1, 1.15), Vector3(0, 5.6, 0), lava_mat)
 	var smoke := [
 		[Vector3(0.5, 6.7, 0), Vector3(1.3, 0.75, 1.1)],
