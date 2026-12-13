@@ -1,0 +1,63 @@
+# Nest persistence: baby hatching, user:// JSON save, parent reset — Implementation Plan
+
+> **Branch:** `feat/20261214-nest-persistence`
+> **Base:** `main` @ `306a8bd49bd3b2d05f0499980cd87a9b53d385a3`
+>
+> Phase states are `pending`, `in_progress`, `verified`, `failed`, or `blocked`.
+> Only the primary agent writes this file. Phase subagents report results and the
+> primary records them.
+
+## Phase 1: Save service, durable unlocks, baby species manifests
+
+- **Goal:** Profile save/load/reset is headless-proven (fresh, corrupt, round-trip); lesson unlocks survive a simulated restart; three baby species are manifested with measured values.
+- **Depends on:** none
+- **Covers:** FR-1, FR-6, FR-8, FR-9; AC-1, AC-6, AC-7, AC-9, AC-10
+- **Touches:** `scripts/save_service.gd`, `scripts/program_cards.gd`, `assets/polyfork/**/manifest*.json`, `tests/test_save_service*.gd`, `tests/test_program_cards*.gd`
+- **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd`
+- **Status:** pending
+
+- [ ] **P1.T1: SaveService load/save/reset with corruption handling** — covers: FR-1, FR-8
+  - [ ] **P1.T1.1: Versioned profile load/save with temp-path override and fresh-on-corrupt fallback**
+  - [ ] **P1.T1.2: Headless tests: round-trip, corrupt file, reset, unwritable path (AC-1, AC-7, AC-9)**
+- [ ] **P1.T2: Baby species probe and manifest entries** — covers: FR-6
+  - [ ] **P1.T2.1: Probe the Polyfork catalog for three baby-suitable species; fetch and manifest with measured size/tris/licence (recorded fallback if unavailable)**
+- [ ] **P1.T3: Durable lesson unlocks via SaveService** — covers: FR-9
+  - [ ] **P1.T3.1: ProgramCards adopts saved unlocks on load and saves on change; restart-simulation test (AC-10)**
+
+## Phase 2: Hatch, follow, settle, and the hub nest corner
+
+- **Goal:** End-to-end loop proven in the exported build: complete a lesson → baby hatches and follows → exit station → baby settles in the nest → restart → baby still there; cap-12 celebration-only path covered.
+- **Depends on:** Phase 1
+- **Covers:** FR-2, FR-3, FR-4, FR-5, FR-7; AC-2, AC-3, AC-4, AC-5
+- **Touches:** `scripts/baby_dino.gd`, `scripts/program_station.gd`, `scripts/hub.gd`, `scenes/hub.tscn`, `assets/polyfork/prehistoric-valley/hub-placements.json`, `tests/test_baby*.gd`, `tests/test_program_station*.gd`, `tests/test_hub*.gd`
+- **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe`
+- **Status:** pending
+
+- [ ] **P2.T1: BabyDino behaviour** — covers: FR-7
+  - [ ] **P2.T1.1: BabyDino spawn from manifest at baby scale; follow target, settle spot, idle/wander, hop/wiggle; clip motion with bob/hop fallback**
+- [ ] **P2.T2: Station hatch hook and cap path** — covers: FR-2, FR-5
+  - [ ] **P2.T2.1: Lesson completion hatches the lesson species (or celebrates only at cap 12); baby follows in station**
+- [ ] **P2.T3: Hub nest corner and loading** — covers: FR-3, FR-4
+  - [ ] **P2.T3.1: Nest corner inside the fence (spots + manifested props); saved babies spawn at spots on hub load**
+  - [ ] **P2.T3.2: Walk-up + button hop/wiggle interaction reusing the door highlight pattern**
+- [ ] **P2.T4: Persistence and cap evidence** — covers: FR-3, FR-5
+  - [ ] **P2.T4.1: Restart-persistence and seeded-cap tests; exported-build smoke with seeded save and capture evidence (AC-3, AC-5)**
+
+## Phase 3: Dad+son playtest hard gate
+
+- **Goal:** AC-8 verdict recorded from real play on the exported build; the track stops at this human gate until the verdict (or fix round) is recorded.
+- **Depends on:** Phase 2
+- **Covers:** AC-8
+- **Touches:** `conductor/tracks/20261214-nest-persistence/verification/**`
+- **Verification:** Human gate — verdict sheet in `verification/phase-3.md` completed by dad+son play (no agent-command verification)
+- **Status:** pending
+
+- [ ] **P3.T1: Dad+son playtest session** — covers: AC-8
+  - [ ] **P3.T1.1: Exported build: hatch discovery, follow clarity, nest babies after restart, verbatim child paraphrase; record verdict with evidence (any failing check as needs-work)**
+
+<!--
+The primary appends after acceptance:
+**Result:** verified
+**Checkpoint:** <short-sha>
+**Evidence:** conductor/tracks/<track-id>/verification/phase-1.md
+-->

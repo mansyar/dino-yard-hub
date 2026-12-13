@@ -5,3 +5,4 @@
 - [x] **Track: Bounded yard hub: stick + one-button T. rex, station doors/word signs, locked future doors** — [20261212-bounded-yard-hub](./archive/20261212-bounded-yard-hub/index.md) — feature — high
 - [x] **Track: Debt paydown: CI checks on PRs, final app icon, volcano crater soften** — [20261214-debt-paydown](./archive/20261214-debt-paydown/index.md) — chore — medium
 - [x] **Track: Program-a-Dino core loop: step cards/slots, GO run (glow + follow camera), turns/jump, silly-bump debug, handmade lessons** — [20261214-program-a-dino](./archive/20261214-program-a-dino/index.md) — feature — high
+- [ ] **Track: Nest persistence: baby hatching, user:// JSON save, parent reset** — [20261214-nest-persistence](./tracks/20261214-nest-persistence/index.md) — feature — medium
