@@ -13,16 +13,26 @@ const TARGET_GO := "go"
 const TARGET_LESSON := "lesson"
 const TARGET_RETURN := "return"
 
+## Process-lifetime unlock state (spec: unlocks persist within the
+## session across hub -> station re-entry; cross-session save is out of
+## scope), so every cards/station instance adopts the same signs.
+static var _session_unlocked: Array[bool] = [false, true, false, false]
+
 var lesson_number := 1
 var slot_count := 3
 var cards: Array = []
 var focus_index := 0
-var _unlocked: Array[bool] = [false, true, false, false]
+
+
+static func reset_session_unlocks_for_tests() -> void:
+	## Test-only fresh unlock state: lesson 1 unlocked, the rest locked.
+	_session_unlocked.assign([false, true, false, false])
 
 
 func setup_lesson(number: int, lesson: Dictionary) -> void:
 	## Reset for a lesson: its sign number and slot count, every card
-	## back to the WALK default, and focus on the first card slot.
+	## back to the WALK default, and focus on the first card slot. The
+	## session unlock state is deliberately not reset here.
 	lesson_number = int(lesson.get("number", number))
 	slot_count = int(lesson.get("slot_count", 3))
 	cards = []
@@ -116,7 +126,7 @@ func is_unlocked(number: int) -> bool:
 	## starts unlocked; reaching an egg unlocks the next sign.
 	if number < 1 or number > ProgramLessons.lesson_count():
 		return false
-	return _unlocked[number]
+	return _session_unlocked[number]
 
 
 func unlock_lesson(number: int) -> bool:
@@ -124,7 +134,7 @@ func unlock_lesson(number: int) -> bool:
 	## sign number outside the handmade lessons.
 	if number < 1 or number > ProgramLessons.lesson_count():
 		return false
-	_unlocked[number] = true
+	_session_unlocked[number] = true
 	return true
 
 

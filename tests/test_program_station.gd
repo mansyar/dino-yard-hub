@@ -26,6 +26,9 @@ func _instantiate_station() -> ProgramStation:
 
 
 func _build_station() -> ProgramStation:
+	## Station tests assume a fresh in-session unlock state (the real
+	## game keeps unlocks for the process lifetime; see ProgramCards).
+	ProgramCards.reset_session_unlocks_for_tests()
 	var station := _instantiate_station()
 	if station == null:
 		return null
@@ -169,10 +172,47 @@ func test_unbuilt_and_degraded_station_behavior() -> void:
 	if built != null:
 		built._egg_prop = null
 		built._log_prop = null
+		# (Phase R1 F4) the degraded build must survive a full run:
+		# lesson 1 solution to the celebration, then editing resumes.
+		_press_go(built)
+		built.advance_run(ProgramStation.STEP_DURATION * 3.0)
+		assert_eq(built.run_state(), "celebrate", "null props must not block the egg")
+		built.advance_run(ProgramStation.CELEBRATE_DURATION + 1.0)
+		assert_true(built.is_editing(), "degraded celebration must resume editing")
+		assert_eq(built.rex_tile(), Vector2i.ZERO, "rex must reset after the degraded egg")
+		assert_true(built.cards_state.is_unlocked(2), "degraded egg must unlock lesson 2")
 		assert_true(built.cards_state.unlock_lesson(2), "lesson 2 must unlock for the switch check")
 		assert_true(built.select_lesson(2), "lesson switching must survive missing props")
 		assert_eq(built.active_lesson_number(), 2, "the lesson must switch despite missing props")
 		assert_true(built.is_editing(), "the station must stay in editing despite missing props")
+		_set_cards(
+			built,
+			[
+				ProgramExecutor.Card.WALK,
+				ProgramExecutor.Card.WALK,
+				ProgramExecutor.Card.TURN_RIGHT,
+				ProgramExecutor.Card.WALK
+			]
+		)
+		_press_go(built)
+		_finish_current_run(built)
+		assert_true(built.cards_state.is_unlocked(3), "lesson 2 egg must unlock lesson 3")
+		assert_true(built.select_lesson(3), "lesson 3 must open with null props")
+		_set_cards(
+			built,
+			[
+				ProgramExecutor.Card.WALK,
+				ProgramExecutor.Card.JUMP,
+				ProgramExecutor.Card.WALK,
+				ProgramExecutor.Card.TURN_RIGHT,
+				ProgramExecutor.Card.WALK
+			]
+		)
+		_press_go(built)
+		built.advance_run(ProgramStation.STEP_DURATION * 2.0)
+		assert_eq(built.rex_tile(), Vector2i(0, -3), "jump must clear the log tile sans prop")
+		_finish_current_run(built)
+		assert_eq(built.rex_tile(), Vector2i.ZERO, "rex must reset after lesson 3 egg")
 		built.free()
 
 
@@ -296,6 +336,25 @@ func test_card_button_cycles_every_card_and_wraps_the_label() -> void:
 			station._card_motifs[0].get_child_count() > 0,
 			"the cycled card must rebuild its picture motif"
 		)
+	# (Phase R1 F3) station set_card must refresh the board visuals.
+	var motif_children := station._card_motifs[0].get_child_count()
+	assert_true(station.set_card(0, ProgramExecutor.Card.JUMP), "set_card must place JUMP")
+	assert_eq(station._card_labels[0].text, "JUMP", "set_card must refresh the word")
+	assert_eq(
+		station._card_materials[0].albedo_color,
+		ProgramStation.card_color(ProgramExecutor.Card.JUMP),
+		"set_card must refresh the colour"
+	)
+	assert_true(
+		station._card_motifs[0].get_child_count() != motif_children, "set_card must rebuild motif"
+	)
+	assert_true(
+		station.set_card(1, ProgramExecutor.Card.TURN_LEFT), "set_card must place TURN LEFT"
+	)
+	assert_eq(station._card_labels[1].text, "TURN\nLEFT", "set_card must stack turn words")
+	assert_false(
+		station.set_card(99, ProgramExecutor.Card.JUMP), "set_card must refuse a missing slot"
+	)
 	station.free()
 
 
@@ -375,6 +434,31 @@ func test_movement_actions_drive_focus_and_interact_cycles() -> void:
 		1,
 		"move_down must move focus forward"
 	)
+	# (Phase R1 F1) actions held through build must not edge on entry.
+	var held := _instantiate_station()
+	if held != null:
+		Input.action_press("move_right")
+		Input.action_press("interact")
+		held.build_station()
+		held._process(0.016)
+		Input.action_release("move_right")
+		Input.action_release("interact")
+		assert_eq(
+			int(held.cards_state.focused_target().get("index", -1)),
+			0,
+			"held stick must not jump focus"
+		)
+		assert_eq(
+			held.cards_state.card_at(0), ProgramExecutor.Card.WALK, "held button must not cycle"
+		)
+		held._process(0.016)  # poll the released state before re-pressing
+		Input.action_press("move_right")
+		held._process(0.016)
+		Input.action_release("move_right")
+		assert_eq(
+			int(held.cards_state.focused_target().get("index", -1)), 1, "re-press must move focus"
+		)
+		held.free()
 	station.free()
 
 
@@ -478,6 +562,17 @@ func test_egg_run_unlocks_next_lesson_sign_and_resets_the_rex() -> void:
 	assert_eq(station.cards_state.slot_count, 4, "lesson 2 has four card slots")
 	assert_eq(station.get_node("Cards").get_child_count(), 5, "lesson 2 builds four cards plus GO")
 	assert_eq(station.rex_tile(), Vector2i.ZERO, "a lesson switch resets the rex to its start")
+	# (Phase R1 F2) unlocks live in the session, not this station.
+	var reentered := _instantiate_station()
+	if reentered != null:
+		reentered.build_station()
+		assert_true(reentered.cards_state.is_unlocked(2), "unlock must survive re-entry")
+		assert_eq(
+			reentered._lesson_sign_materials[1].albedo_color,
+			ProgramStation.SIGN_UNLOCKED_COLOR,
+			"sign must stay bright after re-entry"
+		)
+		reentered.free()
 	station.free()
 
 
@@ -787,6 +882,7 @@ func test_return_sign_records_the_exit_without_a_tree() -> void:
 
 
 func test_pure_card_helpers_bounds_and_unlock_gate() -> void:
+	ProgramCards.reset_session_unlocks_for_tests()
 	var cards := ProgramCards.new()
 	cards.setup_lesson(2, ProgramLessons.get_lesson(2))
 	assert_eq(cards.slot_count, 4, "lesson 2 setup must take the lesson slot count")

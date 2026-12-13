@@ -232,9 +232,7 @@ func _poll_edge(action: String) -> bool:
 
 
 func build_station() -> int:
-	## Build (once) the scenery from the placements file and spawn nest/log
-	## props via the same loader pipeline. Returns scenery spawned (0 on
-	## file failure). Dressing failures degrade; they never abort the build.
+	## Build once from placements; dressing failures degrade, never abort.
 	if _built:
 		return _scenery_count
 	_ensure_nodes()
@@ -248,9 +246,7 @@ func build_station() -> int:
 	var scenery_loader := PlacementsLoader.new()
 	scenery_loader.name = "ProgramPlacements"
 	_scenery_node.add_child(scenery_loader)
-	_scenery_count = scenery_loader.load_placements(placements_path)
-	if _scenery_count < 0:
-		_scenery_count = 0
+	_scenery_count = maxi(scenery_loader.load_placements(placements_path), 0)
 	var props_loader := PlacementsLoader.new()
 	props_loader.name = "PropLoader"
 	_props_node.add_child(props_loader)
@@ -268,7 +264,9 @@ func build_station() -> int:
 	_apply_props_for_lesson()
 	_reset_rex_to_start()
 	_set_planning_camera()
-	_built = true
+	_built = true  # prime held input: a held door press must not edge
+	for action in [ACTION_LEFT, ACTION_RIGHT, ACTION_UP, ACTION_DOWN, ACTION_INTERACT]:
+		_held_actions[action] = Input.is_action_pressed(action)
 	_refresh_highlights()
 	return _scenery_count
 
@@ -314,7 +312,10 @@ func is_sign_wiggling() -> bool:
 
 
 func set_card(index: int, card: int) -> bool:
-	return cards_state.set_card(index, card)
+	var placed := cards_state.set_card(index, card)
+	if placed:
+		_refresh_card_visual(index)
+	return placed
 
 
 func select_lesson(number: int) -> bool:
