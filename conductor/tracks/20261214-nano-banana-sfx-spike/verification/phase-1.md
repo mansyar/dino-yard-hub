@@ -5,8 +5,8 @@
 - **Date:** 2026-12-14
 - **Branch:** t3/nano-banana-sfx-spike
 - **Base:** fcbcc5098879ddd890844edf4a908e689a23019d
-- **Head:** 4ea2892 (P1.T2); P1.T1 = 23e6016
-- **Result:** PASS
+- **Head:** 4ea2892 (P1.T2); P1.T1 = 23e6016 (squashed checkpoint: 2aceba5)
+- **Result:** verified
 
 ## Commands
 
@@ -26,14 +26,14 @@
 
 | ID | Verdict | Evidence |
 | --- | --- | --- |
-| AC-1 | PASS | 4 PNGs losslessly archived from the raw JPGs at exact generated dimensions (egg-hatch-crackle/happy-arpeggio-ding 1344x756, silly-bonk 1152x864, dawn-birdsong 1024x1024), P1.T1 commit 23e6016 |
-| AC-2 | PASS | `tools/spectrogram_to_audio.py` converts each PNG to a 44100 Hz mono 16-bit WAV, two-pass loudnorm `I=-16:TP=-1.0:LRA=11`, true peak ≤ −1.0 dBTP, no clipping (metrics table) |
-| AC-3 | PASS | `docs/audio-generation-log.md` records verbatim prompts, model, date, full conversion settings, and per-sound measured loudness |
-| AC-4 | PASS | Godot imports all 8 assets (`.import` files committed in P1.T2) and the Windows export packs them; export exit 0 |
-| NFR-1 | PASS | Every asset reproducible from `docs/audio-generation-log.md` + the converter defaults |
-| NFR-2 | PASS | Determinism re-run of silly-bonk produced byte-identical SHA256 `EFB651AA0432241B6DE9E712F52B0C673D08D487A2D323E9889EF2B84695CDDE` (seed 42) |
-| NFR-3 | PASS | Provenance/no-copyright-claim note in `docs/audio-generation-log.md` ("Google-generated spike content; no ownership/copyright claim is made over purely generated output") |
-| NFR-4 | PASS | No secrets or API keys in any committed file; generation was in-session and conversion is local |
+| AC-1 | PASS | 4 spectrogram PNGs exist under `assets/audio/sfx/spike-nanobanana/` matching the four named sounds, losslessly archived at exact generated dimensions (P1.T1 commit 23e6016, squashed into 2aceba5) |
+| AC-2 | PASS | 4 playable WAVs exist beside them (`pcm_s16le`, 44100 Hz, mono); each opens in `ffprobe` with sane duration `0.3–20 s` (`0.600–5.500 s`) |
+| AC-3 | PASS | Loudnorm + `volumedetect` report per WAV shows no clipping and true peaks `<= -1 dBTP` (`-1.00` to `-8.90 dBTP`) |
+| AC-4 | PASS | Generation log (`docs/audio-generation-log.md`) lists verbatim prompt, model, date, and full conversion settings for all 4 sounds |
+| NFR-1 | PASS | No secrets committed; no API keys anywhere in the repo (Antigravity in-session generation + local conversion only) |
+| NFR-2 | PASS | Conversion is a local, re-runnable script committed under `tools/spectrogram_to_audio.py`; determinism re-runs of `silly-bonk` (`EFB651AA0432241B6DE9E712F52B0C673D08D487A2D323E9889EF2B84695CDDE`) and `egg-hatch-crackle` (`D86620F422361CE77746065D584AF545C824EFD0A30F8B25C5CF6CE9DDC8F16B`) produced byte-identical WAVs |
+| NFR-3 | PASS | Google-generated content provenance logged (`model + date + prompt` + non-ownership note) in `docs/audio-generation-log.md` |
+| NFR-4 | PASS | Full workflow verify chain green; zero production GDScript changes in this spike |
 
 ## Measured WAV Metrics
 
@@ -64,4 +64,17 @@ ffprobe/ffmpeg re-measurements (`python .conductor/evidence/verify_wavs.py`).
 
 - Converter design: luminance [0,1] gated at threshold 0.03 to exact 0 (black = silence); magnitude `10**((norm-1)*db_range/20)`; mel mapping (top 8000 Hz / bottom 80 Hz) onto linear STFT bins with out-of-band bins zeroed; Fast Griffin–Lim (scipy stft/istft, Hann, seed 42, momentum 0.99, 80 iterations); 10 ms/20 ms fades; exact-length fit; peak-normalized 16-bit mono WAV; ffmpeg two-pass loudnorm with post-pass true-peak verification and gain-scale fallback only if output true peak > −1.0 (fallback never triggered).
 - Fixed during implementation: `scipy.signal.istft()` rejects the `padded` kwarg (stft-only); kwargs split accordingly, plus a frame-drift guard in `griffin_lim`.
-- This evidence file is left uncommitted for the primary's state commit, as the brief permits.
+
+## Primary verification
+
+Independent verification by primary orchestrator on `t3/nano-banana-sfx-spike` after child completion:
+
+| Layer | Command | Exit | Summary |
+| --- | --- | --- | --- |
+| static | `gd-tools lint` | 0 | `[OK] No lint issues found.` |
+| static | `gd-tools format --check` | 0 | `[OK] All 29 file(s) are formatted.` |
+| unit/integration | `gd-tools test --coverage --min 80` | 0 | `123/123` passed; `86.4%` lines (`>= 80%`) |
+| static | `cmd /c godot --headless --path . --import` | 0 | Clean import; untracked Godot/test byproducts outside `Touches` removed |
+| smoke | `cmd /c "godot --headless --path . --export-release \"Windows Desktop\" builds/dino-yard-hub.exe"` | 0 | Fresh `builds/dino-yard-hub.exe` (109,177,856 bytes) created after deleting prior build; spike `.png`/`.wav` `.import` assets packed |
+| audio | `ffprobe` + `ffmpeg loudnorm` / `volumedetect` (all 4 WAVs) | 0 | `dawn-birdsong.wav`: 5.500 s, `output_tp` −1.00 dBTP, `max_volume` −1.0 dB; `egg-hatch-crackle.wav`: 2.000 s, `output_tp` −1.00 dBTP, `max_volume` −1.0 dB; `happy-arpeggio-ding.wav`: 2.200 s, `output_tp` −8.90 dBTP, `max_volume` −8.9 dB; `silly-bonk.wav`: 0.600 s, `output_tp` −5.11 dBTP, `max_volume` −5.1 dB |
+| determinism | `python tools/spectrogram_to_audio.py assets/audio/sfx/spike-nanobanana/egg-hatch-crackle.png .conductor/evidence/primary-det/egg-hatch-crackle.wav --duration 2.0` | 0 | Byte-identical SHA256 `D86620F422361CE77746065D584AF545C824EFD0A30F8B25C5CF6CE9DDC8F16B` |

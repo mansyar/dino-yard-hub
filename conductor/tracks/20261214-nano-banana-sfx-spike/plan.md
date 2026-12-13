@@ -1,6 +1,6 @@
 # Spike: Nano Banana spectrogram SFX via Antigravity — Implementation Plan
 
-> **Branch:** `chore/20261214-nano-banana-sfx-spike`
+> **Branch:** `t3/nano-banana-sfx-spike`
 > **Base:** `main` @ `6e3c4b8daa2ea7046103861c0d924254ede119b7`
 >
 > Phase states are `pending`, `in_progress`, `verified`, `failed`, or `blocked`.

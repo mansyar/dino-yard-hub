@@ -335,6 +335,7 @@ def convert(args: argparse.Namespace) -> dict:
         measured_in = _loudnorm_measure(intermediate)
         metrics["input_i"] = measured_in["input_i"]
         metrics["input_tp"] = measured_in["input_tp"]
+        args.output_wav.parent.mkdir(parents=True, exist_ok=True)
         _loudnorm_apply(intermediate, args.output_wav, measured_in, args.sr)
 
     measured_out, gain_db = _enforce_true_peak(args.output_wav, args.sr)
@@ -370,6 +371,8 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         parser.error("--duration must be > 0")
     if args.f_min < 0 or args.f_max <= args.f_min or args.f_max >= args.sr / 2:
         parser.error("--f-min/--f-max must satisfy 0 <= f-min < f-max < sr/2")
+    if args.freq_scale == "log" and args.f_min <= 0:
+        parser.error("--f-min must be > 0 when --freq-scale is 'log'")
     if not 0.0 <= args.threshold < 1.0:
         parser.error("--threshold must be in [0, 1)")
     if args.db_range <= 0 or args.griffin_lim_iters < 1:

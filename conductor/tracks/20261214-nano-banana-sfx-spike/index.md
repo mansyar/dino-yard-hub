@@ -6,7 +6,7 @@
 
 **Type:** `chore`
 **Priority:** `medium`
-**Branch:** `chore/20261214-nano-banana-sfx-spike`
+**Branch:** `t3/nano-banana-sfx-spike`
 **Depends on:** `none`
 
 ## Artifacts
