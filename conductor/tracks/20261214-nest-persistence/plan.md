@@ -1,6 +1,6 @@
 # Nest persistence: baby hatching, user:// JSON save, parent reset — Implementation Plan
 
-> **Branch:** `feat/20261214-nest-persistence`
+> **Branch:** `t3/implement-nest-persistence-track`
 > **Base:** `main` @ `306a8bd49bd3b2d05f0499980cd87a9b53d385a3`
 >
 > Phase states are `pending`, `in_progress`, `verified`, `failed`, or `blocked`.
