@@ -48,11 +48,15 @@ jobs:
       - name: Format check
         run: gd-tools format --check
 
-      - name: Tests with coverage gate (min 80)
-        run: gd-tools test --coverage --min 80
-
+      # Import runs before tests: a fresh checkout has no .godot/ import or
+      # class cache, and suite scripts preload other scripts/assets
+      # (e.g. tests/test_asset_probe.gd preloads tools/manifest_verify.gd),
+      # which fails to load without it.
       - name: Headless import
         run: godot --headless --path . --import
+
+      - name: Tests with coverage gate (min 80)
+        run: gd-tools test --coverage --min 80
 
       - name: Manifest gate
         run: godot --headless --path . -s tools/manifest_verify.gd
