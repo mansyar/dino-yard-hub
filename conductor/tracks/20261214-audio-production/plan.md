@@ -70,3 +70,17 @@ The primary appends after acceptance:
 **Checkpoint:** <short-sha>
 **Evidence:** conductor/tracks/<track-id>/verification/phase-1.md
 -->
+
+## Phase R1: Review Fixes
+
+- **Goal:** Resolve review findings F1, F2, F3, F4 from `review.md` round 1 (verdict PASS WITH FINDINGS; strict mode requires all fixed before PR).
+- **Depends on:** Phase 3
+- **Covers:** F1 (FR-6), F2 (FR-4), F3 (FR-6), F4 (FR-5)
+- **Touches:** `scripts/program_station.gd`, `scripts/audio_buses.gd`, `tests/test_audio_wiring.gd`, `tests/test_audio_buses.gd`, `tools/audio_loudnorm.py`, `tools/audio_make_music.py`, `tools/audio_make_sfx.py`, `audio/generation-log.md`, `conductor/tracks/20261214-audio-production/verification/**`
+- **Verification:** `verify_phase` chain exit 0 (lint, format, coverage ≥80, import, Windows export + exe assertion) plus crafted-WAV loudnorm cap runs for F2, recorded in `verification/phase-R1.md`
+- **Status:** pending
+
+- [ ] **R1.T1: Resolve F1 — sequence step-0 bonk after GO announcement, with synthetic first-step-bonk test** — covers: F1
+- [ ] **R1.T2: Resolve F2 — loudnorm tool hard-enforces true-peak cap (true-peak loop + non-zero exit), verified on crafted WAVs** — covers: F2
+- [ ] **R1.T3: Resolve F3 — `ensure_player` applies bus on reuse, with test** — covers: F3
+- [ ] **R1.T4: Resolve F4 — commit `tools/audio_make_music.py`; document jsfxr install/`JSFXR_DIR` in tool docstring + generation log** — covers: F4
