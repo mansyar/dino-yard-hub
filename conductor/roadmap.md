@@ -16,7 +16,7 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-4 | Program-a-Dino core loop: step cards/slots, GO run (glow + follow camera), turns/jump, silly-bump debug, handmade lessons | feature | high | 20261212-bounded-yard-hub | — | user |
+| RM-4 | Program-a-Dino core loop: step cards/slots, GO run (glow + follow camera), turns/jump, silly-bump debug, handmade lessons | feature | high | 20261212-bounded-yard-hub | 20261214-program-a-dino | user |
 
 ## Next
 
