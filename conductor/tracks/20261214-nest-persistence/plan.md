@@ -67,7 +67,7 @@
 
 ## Phase R1: Human-gate fix round 1 — baby walk gait (no sliding)
 
-- **Goal:** A following (or wandering) baby visibly walks in cadence with its ground speed instead of sliding; hatch, follow targeting/stop distance, nest placement, persistence, and cap behaviour unchanged.
+- **Goal:** A following (or wandering) baby visibly walks in cadence with its ground speed instead of sliding, and babies are a bit larger/more readable at camera distance while staying baby-sized relative to the rex; hatch, follow targeting/stop distance, nest placement, persistence, and cap behaviour unchanged. Dad addendum verbatim: "baby size could be a bit larger too".
 - **Depends on:** Phase 2
 - **Covers:** FR-7; AC-8 check #2 fix evidence only (verdict still requires dad+son re-playtest)
 - **Touches:** `scripts/baby_dino.gd`, `tests/test_baby_dino.gd`
@@ -76,8 +76,9 @@
 
 - [ ] **R1.T1: Match walk cadence to ground speed** — covers: FR-7
   - [ ] **R1.T1.1: Diagnose the slide (clip speed vs follow speed at baby scale), then calibrate Walk clip playback and/or a distance-locked gait overlay so stepping reads at both follow and settle speeds**
+  - [ ] **R1.T1.2: Raise runtime baby scale a bit larger (~1.35 m largest dimension, still baby-sized vs the rex); manifested GLB sizes/credits unchanged, manifest_verify still passes, runtime-vs-manifest documented in evidence**
 - [ ] **R1.T2: Gait tests and exported-build evidence** — covers: FR-7
-  - [ ] **R1.T2.1: Headless tests for walk state/cadence while moving, idle at rest, and clip-less fallback; re-export builds/dino-yard-hub.exe**
+  - [ ] **R1.T2.1: Headless tests for walk state/cadence while moving, idle at rest, clip-less fallback, and the new baby scale; re-export builds/dino-yard-hub.exe**
 
 <!--
 The primary appends after acceptance:

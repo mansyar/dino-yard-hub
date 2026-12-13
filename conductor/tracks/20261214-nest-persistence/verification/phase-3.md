@@ -45,6 +45,17 @@ hop/wiggle), and the child's verbatim words below, remain **pending** — not
 inferred from this statement. Fix round R1 (baby walk gait) follows; a
 re-playtest must re-check motion plus the remaining checks.
 
+Addendum (dad, same relay, verbatim):
+
+> "baby size could be a bit larger too"
+
+Babies are to be made a bit larger in fix round R1 — clearly more
+visible/readable to a small child at hub/station camera distance, while
+staying baby-sized relative to the rex (not oversized). Manifested GLB
+sizes/credits stay truthful and unchanged; only the runtime baby scale
+changes. Measured baby size after the R1 fix: _ pending (recorded here
+by the primary from R1 evidence) _
+
 ## Child's own words (verbatim — do not paraphrase or clean up)
 
 Ask your son, after playing, something like "tell me what happened with the
