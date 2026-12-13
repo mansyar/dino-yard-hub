@@ -1,11 +1,11 @@
 class_name HubDoor
 extends Node3D
 
-## One locked station door for the hub: a doorway prop with a chunky
-## one-word Fredoka sign along the far yard edge. Every door stays locked
-## in this track — the nearest door in range shows a steady highlight and
-## the one button gives it a soft wiggle; no door opens here (the PROGRAM
-## door becomes enterable in RM-4).
+## One station door for the hub: a doorway prop with a chunky one-word
+## Fredoka sign along the far yard edge. The PROGRAM door is enterable
+## and leads to the Program-a-Dino station; the other four doors stay
+## locked — the nearest door in range shows a steady highlight and the
+## one button gives a locked door a soft wiggle.
 ##
 ## The selection, sign-word, banned-word, highlight, and wiggle rules are
 ## pure static helpers so they can be tested headlessly without a running
@@ -13,6 +13,8 @@ extends Node3D
 ## deterministically instead of depending on frame callbacks.
 
 const SIGN_WORDS := ["PROGRAM", "TRUCKS", "SPACE", "FARM", "DRIVE"]
+const OPEN_WORD := "PROGRAM"
+const STATION_SCENE_PATH := "res://scenes/program_a_dino.tscn"
 const BANNED_WORDS := ["wrong", "fail", "game over", "hurry", "try harder"]
 const FONT_PATH := "res://assets/fonts/Fredoka-Bold.ttf"
 const FIRST_DOOR_X := -8.0
@@ -163,8 +165,9 @@ func wiggle_remaining_time() -> float:
 
 
 func is_open() -> bool:
-	## Locked in this track: no door opens here, PROGRAM included (RM-4).
-	return false
+	## Only the PROGRAM door opens, leading to the station scene; every
+	## other door stays locked and wiggles when pressed.
+	return sign_word == OPEN_WORD
 
 
 func is_locked() -> bool:

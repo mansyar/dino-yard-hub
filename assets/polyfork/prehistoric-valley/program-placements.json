@@ -1,0 +1,16 @@
+{
+	"kit": "prehistoric-valley-8638dc",
+	"program_station": true,
+	"reason": "Program-a-Dino station framing scenery only (Phase 2): hand-authored in the hub-placements format referencing already-manifested Prehistoric Valley GLBs at scale 1.0, loaded through PlacementsLoader into the station Scenery node. Entries flank the tile path and stand clear of the card row (z 7.5), lesson signs (z 4.2), and tile path (x 0..3, z 0..-12). The egg nest and hollow log are not listed here: the station spawns them through the same pipeline and repositions them per lesson.",
+	"coordinate_system": "three.js y-up metres, origin on ground; identity mapping to Godot y-up metres",
+	"placements": [
+		{"asset_id": "dawn-redwood-001c29", "glb": "res://assets/polyfork/prehistoric-valley/dawn-redwood-001c29.glb", "position": [-16.0, 0.0, -16.0], "rotation_y_deg": 20.0, "scale": 1.0},
+		{"asset_id": "tree-fern-78320e", "glb": "res://assets/polyfork/prehistoric-valley/tree-fern-78320e.glb", "position": [16.0, 0.0, -17.0], "rotation_y_deg": -30.0, "scale": 1.0},
+		{"asset_id": "flowering-magnolia-dd76cb", "glb": "res://assets/polyfork/prehistoric-valley/flowering-magnolia-dd76cb.glb", "position": [-13.0, 0.0, -6.0], "rotation_y_deg": 70.0, "scale": 1.0},
+		{"asset_id": "flowering-magnolia-dd76cb", "glb": "res://assets/polyfork/prehistoric-valley/flowering-magnolia-dd76cb.glb", "position": [13.0, 0.0, -8.0], "rotation_y_deg": 190.0, "scale": 1.0},
+		{"asset_id": "fern-clump-90ff4b", "glb": "res://assets/polyfork/prehistoric-valley/fern-clump-90ff4b.glb", "position": [-11.0, 0.0, 10.0], "rotation_y_deg": 40.0, "scale": 1.0},
+		{"asset_id": "fern-clump-90ff4b", "glb": "res://assets/polyfork/prehistoric-valley/fern-clump-90ff4b.glb", "position": [12.0, 0.0, 11.0], "rotation_y_deg": 200.0, "scale": 1.0},
+		{"asset_id": "river-stone-cluster-0b55bc", "glb": "res://assets/polyfork/prehistoric-valley/river-stone-cluster-0b55bc.glb", "position": [-12.0, 0.0, 2.0], "rotation_y_deg": 15.0, "scale": 1.0},
+		{"asset_id": "volcanic-boulder-cluster-7e29ea", "glb": "res://assets/polyfork/prehistoric-valley/volcanic-boulder-cluster-7e29ea.glb", "position": [12.5, 0.0, 3.0], "rotation_y_deg": 80.0, "scale": 1.0}
+	]
+}

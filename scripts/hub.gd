@@ -15,9 +15,10 @@ extends Node3D
 ## sits outside it so the T. rex can never visually cross the rails.
 ##
 ## Door interaction lives here: each physics step the nearest door in
-## range gets a steady highlight, the one button wiggles it, and every
-## door stays locked in this track. The selection and stepping rules are
-## plain methods over the built doors so tests can drive them headlessly.
+## range gets a steady highlight, the one button wiggles a locked door
+## or opens the PROGRAM door to the station. The selection and stepping
+## rules are plain methods over the built doors so tests can drive them
+## headlessly.
 
 const PLACEMENTS_PATH := "res://assets/polyfork/prehistoric-valley/placements.json"
 const HUB_PLACEMENTS_PATH := "res://assets/polyfork/prehistoric-valley/hub-placements.json"
@@ -194,11 +195,16 @@ func refresh_door_highlights(player_position: Vector3) -> HubDoor:
 
 
 func interact_with_nearest_door(player_position: Vector3) -> bool:
-	## One-button press at the nearest door: a soft wiggle, and the door
-	## stays locked. Returns true when a door was in range to wiggle.
+	## One-button press at the nearest door: the PROGRAM door opens to
+	## the station scene; a locked door gives a soft wiggle and stays shut.
+	## Returns true when a door was in range to respond.
 	var selected := refresh_door_highlights(player_position)
 	if selected == null:
 		return false
+	if selected.is_open():
+		if is_inside_tree():
+			get_tree().change_scene_to_file(HubDoor.STATION_SCENE_PATH)
+		return true
 	selected.trigger_wiggle()
 	return true
 
