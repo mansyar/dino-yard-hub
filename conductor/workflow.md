@@ -82,8 +82,14 @@ measured normally. `gd-tools.toml` ships generated coverage defaults
 (`min_percent=0`); since track `20261212-retire-asset-risk` (2026-12-12)
 `gd-tools.toml` itself carries `enabled=true, min_percent=80`, and the CLI
 flag remains as belt-and-braces. `fetch: true` fetches before track
-branching. `watch_ci` is on with a 15-minute cap; no CI workflow exists yet,
-so PRs currently have no checks to watch. Export precondition (learned in
+branching. `watch_ci` is on with a 15-minute cap. Since track
+`20261214-debt-paydown` (2026-12-14) a pinned CI workflow exists at
+`.github/workflows/verify.yml`: on `pull_request` and pushes to `main` it runs
+lint, format check, coverage-gated tests, headless import, and the manifest
+gate with Godot `4.7.2.stable.mono` + gd-tools `0.10.0` (no secrets). The
+Windows export step is intentionally excluded there (mono templates install +
+cross-export judged too fragile/slow for a PR gate) and stays verified
+locally. Export precondition (learned in
 track `20261212-retire-asset-risk`): `builds/` is gitignored and Godot does
 not create parent directories for `--export-release`. The configured
 build/verify commands therefore create `builds/` before exporting and assert

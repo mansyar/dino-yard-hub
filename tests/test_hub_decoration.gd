@@ -261,6 +261,24 @@ func test_outside_scenery_and_sky_dressing_stay_beyond_the_fence() -> void:
 			Hub.within_half_extents(volcano.position, Hub.FENCE_HALF_EXTENTS),
 			"the volcano must sit beyond the fence"
 		)
+		var crater := volcano.get_node_or_null("Crater") as MeshInstance3D
+		assert_not_null(crater, "the volcano crater must build")
+		if crater != null:
+			var crater_mat := (crater.mesh as CylinderMesh).material as StandardMaterial3D
+			assert_not_null(crater_mat, "the crater must carry its softened material")
+			if crater_mat != null:
+				assert_true(
+					crater_mat.albedo_color.is_equal_approx(Color(0.70, 0.43, 0.33)),
+					"the crater keeps its muted terracotta"
+				)
+				assert_eq(crater_mat.roughness, 1.0, "the crater material is fully rough")
+		var decoration := hub.get_node_or_null("Decoration") as HubDecoration
+		assert_not_null(decoration, "the hub decoration must build")
+		if decoration != null:
+			assert_true(
+				absf(decoration._mat(Color(0.70, 0.43, 0.33)).roughness - 0.9) < 0.001,
+				"the shared material cache keeps the default roughness"
+			)
 	assert_eq(
 		HubDecoration.cloud_positions().size(), 5, "five cloud puffs must drift on the horizon"
 	)
