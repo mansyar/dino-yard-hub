@@ -167,3 +167,18 @@ run; export evidence is the headless `Start-Process -Wait` variant
 with quoted preset `"Windows Desktop"` above (exit 0, `Test-Path`
 true for exe+pck, fresh sizes/timestamps). AC-8 verdict fields above
 remain PENDING.
+
+### Primary verification (orchestrator, independent re-run)
+
+Re-ran at f4136f2: `gd-tools lint` exit 0; `gd-tools format --check`
+exit 0 (28 files); `gd-tools test --coverage --min 80` exit 0 (120/120,
+86.4% lines / 85.9% branches); headless import OK;
+`tools/manifest_verify.gd` PASS (23 assets). Re-exported headless
+(exit 0; exe 109,149,184 bytes, pck 7,938,852 bytes, fresh timestamps)
+and smoke-ran the exported exe headless for 12 s: stderr 0 bytes — no
+`PlacementsLoader: failed to load placement` lines (the pre-fix build
+logged one per GLB). Viewed both entry captures: station planning view
+and mid-run follow view with highlighted card are present (wide entry
+framing also shows hub backdrop; the station itself is fully built).
+AC-8 remains PENDING-HUMAN-GATE pending dad+son re-playtest on the new
+build.
