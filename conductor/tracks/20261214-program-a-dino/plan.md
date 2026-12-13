@@ -16,13 +16,13 @@
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && New-Item -ItemType Directory -Force builds | Out-Null && godot --export-release "Windows Desktop" builds/dino-yard-hub.exe && Test-Path builds/dino-yard-hub.exe`
 - **Status:** pending
 
-- [ ] **P1.T1: Lesson data model** — covers: FR-2
-  - [ ] **P1.T1.1: Define lesson grid** (start tile + heading, egg tile, log tile in lesson 3, slot counts 3/4/5)
-  - [ ] **P1.T1.2: Encode the three handmade lessons** with solvability fixtures
-- [ ] **P1.T2: Route executor** — covers: FR-5, FR-6
-  - [ ] **P1.T2.1: Step semantics** for WALK / TURN LEFT / TURN RIGHT / JUMP with bump detection
-  - [ ] **P1.T2.2: Stop-on-egg and bonk stop-reporting** outcomes
-- [ ] **P1.T3: Executor and lesson tests** — covers: AC-4, AC-5
+- [x] **P1.T1: Lesson data model** — covers: FR-2
+  - [x] **P1.T1.1: Define lesson grid** (start tile + heading, egg tile, log tile in lesson 3, slot counts 3/4/5)
+  - [x] **P1.T1.2: Encode the three handmade lessons** with solvability fixtures
+- [x] **P1.T2: Route executor** — covers: FR-5, FR-6
+  - [x] **P1.T2.1: Step semantics** for WALK / TURN LEFT / TURN RIGHT / JUMP with bump detection
+  - [x] **P1.T2.2: Stop-on-egg and bonk stop-reporting** outcomes
+- [x] **P1.T3: Executor and lesson tests** — covers: AC-4, AC-5
   - All lessons solvable headless; wrong routes (e.g. all-WALK in lesson 2) bonk at the expected step
 
 ## Phase 2: Station scene, card interaction, GO run presentation

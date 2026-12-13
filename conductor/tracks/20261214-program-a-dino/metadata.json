@@ -6,7 +6,7 @@
   "priority": "high",
   "depends_on": ["20261212-bounded-yard-hub"],
   "created_at": "2026-12-14T00:29:08+11:00",
-  "updated_at": "2026-12-14T00:30:41+11:00",
+  "updated_at": "2026-12-14T00:38:00+11:00",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261214-program-a-dino",
@@ -14,9 +14,9 @@
   "base_sha": "de94541a183cbea3135dc9509ce1dc9252315f28",
   "progress": {
     "phases_total": 3,
-    "phases_verified": 0,
+    "phases_verified": 1,
     "tasks_total": 22,
-    "tasks_done": 0
+    "tasks_done": 3
   },
   "last_checkpoint": null,
   "review_verdict": null,
