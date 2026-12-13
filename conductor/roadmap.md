@@ -1,6 +1,6 @@
 # Conductor Roadmap
 
-<!-- next-rm-id: 16 -->
+<!-- next-rm-id: 17 -->
 
 > Planned and future work. The roadmap stores **intent** — ordering, priority,
 > and dependencies — not live state. `conductor-status` joins every entry whose
@@ -26,6 +26,7 @@
 | RM-5 | Adaptive endless egg hunts: near/far egg choice, clean-run ramp rules (playtest-tuned) | feature | medium | RM-4 | — | user |
 | RM-7 | Sunset ritual: parent-set 5/10/15 timer, dim-to-sleep goodbye | feature | medium | RM-6 | — | user |
 | RM-8 | Parent panel: keyboard-only settings (remap, axes, volume/voice, glow, scenery, difficulty caps, credits) | feature | medium | RM-6 | — | user |
+| RM-16 | Dad-recorded voice lines: replace/augment Kokoro core lines with dad recordings | chore | medium | RM-9 | — | conductor-new-track:20261214-audio-production |
 
 ## Later
 
