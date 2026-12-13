@@ -1,0 +1,31 @@
+{
+  "id": "20261214-program-a-dino",
+  "title": "Program-a-Dino core loop: step cards/slots, GO run (glow + follow camera), turns/jump, silly-bump debug, handmade lessons",
+  "type": "feature",
+  "status": "new",
+  "priority": "high",
+  "depends_on": ["20261212-bounded-yard-hub"],
+  "created_at": "2026-12-14T00:29:08+11:00",
+  "updated_at": "2026-12-14T00:29:08+11:00",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "feat/20261214-program-a-dino",
+  "base_branch": "main",
+  "base_sha": "de94541a183cbea3135dc9509ce1dc9252315f28",
+  "progress": {
+    "phases_total": 3,
+    "phases_verified": 0,
+    "tasks_total": 22,
+    "tasks_done": 0
+  },
+  "last_checkpoint": null,
+  "review_verdict": null,
+  "review_rounds": 0,
+  "doc_sync": "pending",
+  "pr_url": null,
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": null,
+  "archive_path": null
+}
