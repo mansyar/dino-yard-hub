@@ -126,6 +126,33 @@ func test_spawn_entry_with_bogus_glb_records_failure_and_emits_signal() -> void:
 	unloadable_loader.free()
 
 
+func test_spawn_entry_with_real_glb_spawns_through_resource_path() -> void:
+	# Regression guard for the exported-build defect: spawn_entry must gate
+	# on ResourceLoader/load(), not raw FileAccess existence, because
+	# imported GLBs have no raw file inside an exported PCK.
+	var loader := PlacementsLoader.new()
+	var instance := (
+		loader
+		. spawn_entry(
+			{
+				"asset_id": "dinosaur-nest-2be2b8",
+				"glb": "res://assets/polyfork/prehistoric-valley/dinosaur-nest-2be2b8.glb",
+				"position": [1.0, 2.0, 3.0],
+				"rotation_y_deg": 0.0,
+				"scale": 1.0,
+			}
+		)
+	)
+	assert_not_null(instance, "a real manifested GLB must spawn through the resource path")
+	assert_eq(loader.get_child_count(), 1, "a spawned GLB must become a loader child")
+	assert_eq(loader.failures.size(), 0, "a real GLB must spawn without recording a failure")
+	if instance != null:
+		assert_eq(
+			instance.position, Vector3(1.0, 2.0, 3.0), "the instance must take entry position"
+		)
+	loader.free()
+
+
 func test_load_placements_missing_file_returns_minus_one() -> void:
 	var loader := PlacementsLoader.new()
 	assert_eq(

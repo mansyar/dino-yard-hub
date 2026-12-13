@@ -1,0 +1,61 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/program_station.gd" id="1_station"]
+[ext_resource type="PackedScene" path="res://assets/polyfork/tyrannosaurus-rex/tyrannosaurus-rex.glb" id="2_trex"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+size = Vector2(180, 180)
+
+[sub_resource type="StandardMaterial3D" id="Mat_ground"]
+albedo_color = Color(0.30, 0.48, 0.27, 1)
+
+[sub_resource type="Environment" id="Environment_sky"]
+background_mode = 1
+background_color = Color(0.55, 0.72, 0.95, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.95, 0.96, 0.9, 1)
+ambient_light_energy = 0.7
+fog_enabled = true
+fog_light_color = Color(0.62, 0.76, 0.96, 1)
+fog_density = 0.002
+adjustment_enabled = true
+adjustment_saturation = 1.15
+
+[node name="ProgramStation" type="Node3D"]
+script = ExtResource("1_station")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.95993, -0.610865, 0)
+light_color = Color(1, 0.94, 0.82, 1)
+light_energy = 1.15
+shadow_enabled = true
+shadow_opacity = 0.55
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_sky")
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.01, 0)
+mesh = SubResource("PlaneMesh_ground")
+surface_material_override/0 = SubResource("Mat_ground")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(2, 21, 19)
+rotation = Vector3(-0.774, 0, 0)
+current = true
+fov = 55.0
+far = 300.0
+
+[node name="Scenery" type="Node3D" parent="."]
+
+[node name="Tiles" type="Node3D" parent="."]
+
+[node name="Cards" type="Node3D" parent="."]
+
+[node name="Signs" type="Node3D" parent="."]
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="StationTrex" type="Node3D" parent="."]
+
+[node name="TyrannosaurusRex" parent="StationTrex" instance=ExtResource("2_trex")]

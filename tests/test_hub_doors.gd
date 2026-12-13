@@ -2,8 +2,9 @@ extends GdToolsTest
 
 ## FR-5 / FR-6 / FR-7 (AC-5..AC-7): five station doors with one-word
 ## Fredoka signs along the far yard edge, nearest-door steady highlight
-## and one-button wiggle with every door locked, and no timer, score,
-## fail-state, or quit logic anywhere in the hub scripts or scene.
+## and one-button wiggle on locked doors, the PROGRAM door alone
+## opening to the station, and no timer, score, fail-state, or quit
+## logic anywhere in the hub scripts or scene.
 
 const HUB_SCENE_PATH := "res://scenes/hub.tscn"
 const EXPECTED_WORDS := ["PROGRAM", "TRUCKS", "SPACE", "FARM", "DRIVE"]
@@ -37,8 +38,12 @@ func test_hub_builds_five_doors_with_sign_texts() -> void:
 			continue
 		assert_eq(door.sign_word, EXPECTED_WORDS[index], "door %d sign word" % index)
 		assert_eq(door.position, expected_positions[index], "door %d position" % index)
-		assert_true(door.is_locked(), "door %d must start locked" % index)
-		assert_false(door.is_open(), "door %d must never start open" % index)
+		if EXPECTED_WORDS[index] == "PROGRAM":
+			assert_false(door.is_locked(), "the PROGRAM door must start unlocked")
+			assert_true(door.is_open(), "the PROGRAM door must be the open door")
+		else:
+			assert_true(door.is_locked(), "door %d must start locked" % index)
+			assert_false(door.is_open(), "door %d must stay locked" % index)
 		assert_false(door.is_highlighted(), "door %d must start dimmed" % index)
 		assert_false(door.is_wiggling(), "door %d must start at rest" % index)
 		var sign := door.get_sign_label()
@@ -372,7 +377,7 @@ func test_interact_triggers_wiggle_and_door_stays_locked() -> void:
 	hub.free()
 
 
-func test_every_door_wiggles_but_never_opens_including_program() -> void:
+func test_every_door_responds_but_only_program_opens() -> void:
 	var hub := _instantiate_hub()
 	if hub == null:
 		return
@@ -381,13 +386,18 @@ func test_every_door_wiggles_but_never_opens_including_program() -> void:
 		var door_position := HubDoor.door_position_for_index(index)
 		var near := Vector3(door_position.x, 0.0, -6.0)
 		assert_true(
-			hub.interact_with_nearest_door(near), "door %d must wiggle when pressed near it" % index
+			hub.interact_with_nearest_door(near),
+			"door %d must respond when pressed near it" % index
 		)
 		var door := hub.doors[index]
-		assert_true(door.is_wiggling(), "door %d must be wiggling after a press" % index)
-		assert_false(door.is_open(), "door %d must never open in this track" % index)
-		assert_true(door.is_locked(), "door %d must stay locked in this track" % index)
-		assert_true(door.get_panel().visible, "door %d panel must stay shut" % index)
+		if door.sign_word == "PROGRAM":
+			assert_true(door.is_open(), "the PROGRAM door must be open")
+			assert_false(door.is_wiggling(), "the PROGRAM door must open, not wiggle")
+		else:
+			assert_true(door.is_wiggling(), "door %d must be wiggling after a press" % index)
+			assert_false(door.is_open(), "door %d must stay locked shut" % index)
+			assert_true(door.is_locked(), "door %d must stay locked" % index)
+			assert_true(door.get_panel().visible, "door %d panel must stay shut" % index)
 	hub.free()
 
 
