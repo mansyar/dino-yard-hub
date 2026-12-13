@@ -14,15 +14,19 @@
 - **Covers:** FR-1, FR-6, FR-8, FR-9; AC-1, AC-6, AC-7, AC-9, AC-10
 - **Touches:** `scripts/save_service.gd`, `scripts/program_cards.gd`, `assets/polyfork/**/manifest*.json`, `tests/test_save_service*.gd`, `tests/test_program_cards*.gd`
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd`
-- **Status:** pending
+- **Status:** verified
 
-- [ ] **P1.T1: SaveService load/save/reset with corruption handling** — covers: FR-1, FR-8
-  - [ ] **P1.T1.1: Versioned profile load/save with temp-path override and fresh-on-corrupt fallback**
-  - [ ] **P1.T1.2: Headless tests: round-trip, corrupt file, reset, unwritable path (AC-1, AC-7, AC-9)**
-- [ ] **P1.T2: Baby species probe and manifest entries** — covers: FR-6
-  - [ ] **P1.T2.1: Probe the Polyfork catalog for three baby-suitable species; fetch and manifest with measured size/tris/licence (recorded fallback if unavailable)**
-- [ ] **P1.T3: Durable lesson unlocks via SaveService** — covers: FR-9
-  - [ ] **P1.T3.1: ProgramCards adopts saved unlocks on load and saves on change; restart-simulation test (AC-10)**
+- [x] **P1.T1: SaveService load/save/reset with corruption handling** — covers: FR-1, FR-8
+  - [x] **P1.T1.1: Versioned profile load/save with temp-path override and fresh-on-corrupt fallback**
+  - [x] **P1.T1.2: Headless tests: round-trip, corrupt file, reset, unwritable path (AC-1, AC-7, AC-9)**
+- [x] **P1.T2: Baby species probe and manifest entries** — covers: FR-6
+  - [x] **P1.T2.1: Probe the Polyfork catalog for three baby-suitable species; fetch and manifest with measured size/tris/licence (recorded fallback if unavailable)**
+- [x] **P1.T3: Durable lesson unlocks via SaveService** — covers: FR-9
+  - [x] **P1.T3.1: ProgramCards adopts saved unlocks on load and saves on change; restart-simulation test (AC-10)**
+- **Result:** verified
+- **Checkpoint:** `1e7f756`
+- **Evidence:** conductor/tracks/20261214-nest-persistence/verification/phase-1.md
+- **Deviations accepted:** `tools/manifest_verify.gd` MANIFEST_PATHS and `tests/test_asset_probe.gd` counts (brief-allowed); GLB/`.import`/`.uid` companions of in-Touches files.
 
 ## Phase 2: Hatch, follow, settle, and the hub nest corner
 
