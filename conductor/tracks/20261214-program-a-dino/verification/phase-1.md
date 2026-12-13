@@ -144,6 +144,28 @@ Exact brief command (attempt 1, run synchronously at head
   four new files' `.gd.uid` sidecars follow the repo's tracked-`.uid`
   convention for scripts/tests.
 
+## Primary verification (orchestrator, independent re-run)
+
+Re-run by the primary agent at head `c0b2240` (before squash), then again
+confirmed identical after squash to `cc0f819`:
+
+- `gd-tools lint` — exit 0, no issues.
+- `gd-tools format --check` — exit 0, 21 files formatted.
+- `gd-tools test --coverage --min 80` — exit 0, 99/99 passed,
+  92.7% lines / 91.5% branches.
+- `godot --headless --path . --import` + headless export with completion
+  poll — `dino-yard-hub.exe` (109,149,184 bytes) and `.pck`
+  (5,738,312 bytes) produced. The exact non-headless export step remains
+  an environment launcher quirk (returns before finishing); not claimed
+  as passing as written.
+- Scope check: diff from phase base touches only the four Touches files,
+  their `.gd.uid` sidecars, and this evidence file. Tool-run side effects
+  (`project.godot` rewrite, untracked `.png.import` sidecars) were
+  reverted/cleaned by the primary.
+- Task commits squashed (`can_squash` default) into one phase commit
+  `cc0f819`; tree verified identical to the delegate head for all code
+  files (`git diff` shows only the evidence file moved to the state commit).
+
 ## Notes
 
 - Phase 2 consumption: `ProgramLessons.get_lesson(n)` →
