@@ -2,13 +2,13 @@
   "id": "20261214-program-a-dino",
   "title": "Program-a-Dino core loop: step cards/slots, GO run (glow + follow camera), turns/jump, silly-bump debug, handmade lessons",
   "type": "feature",
-  "status": "in_progress",
+  "status": "complete",
   "priority": "high",
   "depends_on": [
     "20261212-bounded-yard-hub"
   ],
   "created_at": "2026-12-14T00:29:08+11:00",
-  "updated_at": "2026-12-14T01:13:38+11:00",
+  "updated_at": "2026-12-14T02:20:00+11:00",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "feat/20261214-program-a-dino",
@@ -21,14 +21,14 @@
     "tasks_done": 26,
     "updated_at": "2026-12-14"
   },
-  "last_checkpoint": null,
+  "last_checkpoint": "1a8ded8ef0a30c642db2c00f7af3890d8262e222",
   "review_verdict": "PASS",
   "review_rounds": 2,
-  "doc_sync": "pending",
-  "pr_url": null,
+  "doc_sync": "done",
+  "pr_url": "https://github.com/mansyar/dino-yard-hub/pull/5",
   "reverted_at": null,
   "revert_commit": null,
   "revert_pr_url": null,
-  "archived_at": null,
-  "archive_path": null
+  "archived_at": "2026-12-14T02:20:00+11:00",
+  "archive_path": "conductor/archive/20261214-program-a-dino"
 }
