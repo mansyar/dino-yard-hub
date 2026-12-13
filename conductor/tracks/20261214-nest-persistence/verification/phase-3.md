@@ -27,7 +27,7 @@
 | # | Check | Result (pass / needs-work) | Notes |
 |---|-------|----------------------------|-------|
 | 1 | Hatch discovery: finishing a lesson visibly hatches a baby the child notices without being told | _ pending _ | |
-| 2 | Follow clarity: in the station, it is obvious the baby is following the rex | **needs-work** | Baby follows but reads as sliding/gliding, not walking (first session, dad verdict below). Fix round R1; re-check at re-playtest. |
+| 2 | Follow clarity: in the station, it is obvious the baby is following the rex | **needs-work** | Baby follows but reads as sliding/gliding, not walking (first session). R1 cadence/scale fix insufficient — second session: still not walking with animation. Fix round R2 (Blender-authored walk cycle); re-check at re-playtest. |
 | 3 | Nest babies after restart: quit, relaunch — the hatched baby is waiting settled in the nest corner | _ pending _ | |
 | 4 | Walk-up delight: walking up to a nest baby and pressing interact makes it hop/wiggle (bonus, record if tried) | _ pending _ | |
 
@@ -62,6 +62,23 @@ Walk gait fix (R1 checkpoint `4fb3739`): Walk `speed_scale` calibrated to
 actual ground speed plus a distance-locked bob/pitch/roll overlay, so
 stepping cadence matches translation at follow and settle speeds. AC-8
 check #2 re-check pending dad+son re-playtest of the re-exported build.
+
+## Second session verdict (dad, via control tower, 2026-12-14)
+
+Recorded verbatim:
+
+> "the baby is not walking with animation. use blender MCP to rig and make baby animation"
+
+Judgement: **needs-work (R1 fix insufficient)** — the baby still does not
+walk with animation; AC-8 check #2 remains needs-work. User-directed fix
+round R2: use the Blender MCP (`blender-official` tools via execute, bpy)
+to inspect the manifested baby species' rigs/clips, rig as needed, and
+author a real walk-cycle animation; export so Godot plays it as an
+AnimationPlayer clip speed-matched to follow movement. Hatch/follow/
+settle/persistence/cap/nest behaviour and the R1 size change stay; manifests
+stay truthful (re-measure if geometry changes; licence/credit unchanged;
+manifest_verify must pass). Checks #1/#3/#4, the size verdict, and the
+child's verbatim words remain **pending** — not inferred from this statement.
 
 ## Child's own words (verbatim — do not paraphrase or clean up)
 

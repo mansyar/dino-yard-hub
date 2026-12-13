@@ -83,6 +83,22 @@
 - **Checkpoint:** `4fb3739`
 - **Evidence:** conductor/tracks/20261214-nest-persistence/verification/phase-R1.md
 - **Deviations accepted:** consolidated `gait_snapshot()` accessor (lint public-method budget); hop test parks baby idle (overlay correctness).
+- **Second session (2026-12-14):** needs-work — dad verbatim: "the baby is not walking with animation. use blender MCP to rig and make baby animation". R1 cadence/scale fix insufficient; AC-8 check #2 remains needs-work. User-directed fix round R2 below. Checks #1/#3/#4, size verdict, and verbatim child words remain pending.
+
+## Phase R2: Human-gate fix round 2 — Blender-authored baby walk cycle
+
+- **Goal:** Babies visibly walk with a real authored walk-cycle animation (Blender MCP/bpy): inspect each manifested species' rig/clips first, rig/author as needed, export GLBs so Godot plays the walk as an AnimationPlayer clip speed-matched to follow/settle movement. Hatch/follow/settle/persistence/cap/nest behaviour and R1 size change unchanged.
+- **Depends on:** Phase 2, R1
+- **Covers:** FR-7; AC-8 check #2 fix evidence only (verdict still requires dad+son re-playtest)
+- **Touches:** `assets/polyfork/baby-dinosaurs/*.glb`, `assets/polyfork/baby-dinosaurs/manifest.json`, `scripts/baby_dino.gd`, `tests/test_baby_dino.gd`
+- **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe`
+- **Status:** in_progress
+
+- [ ] **R2.T1: Blender walk-cycle authoring and Godot playback sync** — covers: FR-7
+  - [ ] **R2.T1.1: In Blender (MCP/bpy), inspect each baby GLB's armature/bones/actions; author a real walk cycle (rigging if the existing rig/clip is unusable), export GLBs with the animation, re-measure in Godot and update manifest size/tris/rig_notes if geometry changed (licence/credit unchanged)**
+  - [ ] **R2.T1.2: Ensure Godot plays the authored Walk clip speed-matched to actual follow/settle ground speed (reuse R1 calibration if compatible); keep R1 size, hatch, follow targeting, nest, persistence, cap unchanged**
+- [ ] **R2.T2: Walk evidence and full verification** — covers: FR-7
+  - [ ] **R2.T2.1: Tests proving the authored clip animates the baby while moving (bone/pose change over time, cadence matched); capture walking evidence (frames/clip) from the exported build into verification/; full chain + manifest gate + re-export**
 
 <!--
 The primary appends after acceptance:
