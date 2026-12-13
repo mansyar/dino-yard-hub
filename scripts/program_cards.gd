@@ -14,9 +14,13 @@ const TARGET_LESSON := "lesson"
 const TARGET_RETURN := "return"
 
 ## Process-lifetime unlock state (spec: unlocks persist within the
-## session across hub -> station re-entry; cross-session save is out of
-## scope), so every cards/station instance adopts the same signs.
+## session across hub -> station re-entry), so every cards/station
+## instance adopts the same signs. When a SaveService is attached (see
+## attach_save_service), unlocks additionally persist across restarts.
 static var _session_unlocked: Array[bool] = [false, true, false, false]
+
+## Optional durable profile. Null keeps the in-session-only behavior.
+var save_service: SaveService
 
 var lesson_number := 1
 var slot_count := 3
@@ -26,7 +30,23 @@ var focus_index := 0
 
 static func reset_session_unlocks_for_tests() -> void:
 	## Test-only fresh unlock state: lesson 1 unlocked, the rest locked.
+	## Session statics only; an attached SaveService re-adopts its saved
+	## unlocks on the next attach_save_service() call.
 	_session_unlocked.assign([false, true, false, false])
+
+
+func attach_save_service(service: SaveService) -> void:
+	## Attach the durable profile: adopt its saved unlocks into the session
+	## state, and persist any session unlocks the profile does not have yet.
+	## From now on every unlock_lesson() also saves through the service.
+	save_service = service
+	if save_service == null:
+		return
+	for number in range(1, ProgramLessons.lesson_count() + 1):
+		if save_service.is_lesson_unlocked(number):
+			_session_unlocked[number] = true
+		elif _session_unlocked[number]:
+			save_service.unlock_lesson(number)
 
 
 func setup_lesson(number: int, lesson: Dictionary) -> void:
@@ -130,11 +150,14 @@ func is_unlocked(number: int) -> bool:
 
 
 func unlock_lesson(number: int) -> bool:
-	## Unlock one lesson sign (in-session only). Returns false for a
-	## sign number outside the handmade lessons.
+	## Unlock one lesson sign for the session, and durably through the
+	## attached SaveService when there is one. Returns false for a sign
+	## number outside the handmade lessons.
 	if number < 1 or number > ProgramLessons.lesson_count():
 		return false
 	_session_unlocked[number] = true
+	if save_service != null:
+		save_service.unlock_lesson(number)
 	return true
 
 

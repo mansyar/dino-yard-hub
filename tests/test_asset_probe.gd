@@ -10,10 +10,12 @@ const ManifestVerify := preload("res://tools/manifest_verify.gd")
 const KIT_DIRS: Dictionary = {
 	"tyrannosaurus-rex": "res://assets/polyfork/tyrannosaurus-rex",
 	"prehistoric-valley": "res://assets/polyfork/prehistoric-valley",
+	"baby-dinosaurs": "res://assets/polyfork/baby-dinosaurs",
 }
 const EXPECTED_COUNTS: Dictionary = {
 	"tyrannosaurus-rex": 1,
 	"prehistoric-valley": 22,
+	"baby-dinosaurs": 3,
 }
 const ASSET_ID_OVERRIDES: Dictionary = {
 	"tyrannosaurus-rex": "tyrannosaurus-rex-adf79f",
@@ -237,6 +239,8 @@ func test_manifests_verify_clean() -> void:
 		var expected_assets := 1
 		if manifest_path.contains("prehistoric-valley"):
 			expected_assets = 22
+		elif manifest_path.contains("baby-dinosaurs"):
+			expected_assets = 3
 		assert_eq(
 			int(result["checked"]), expected_assets, "%s verified asset count" % manifest_path
 		)
