@@ -34,13 +34,28 @@ const FENCE_HALF_EXTENTS := Vector2(14.0, 10.0)
 const FENCE_POST_SPACING := 2.0
 const FENCE_POST_HEIGHT := 1.4
 const FENCE_RAIL_HEIGHTS := [0.55, 1.15]
+const NEST_NODE := "Nest"
+const NEST_MARKERS_NODE := "NestMarkers"
+const NEST_PROPS_NODE := "NestProps"
+const NEST_BABIES_NODE := "NestBabies"
+const NEST_SPOT_COUNT := 12
+const NEST_GRID_COLS := 4
+const NEST_GRID_ORIGIN := Vector3(5.9, 0.0, 2.9)
+const NEST_GRID_SPACING := 1.7
+const BABY_INTERACT_RANGE := 3.0
 
 var loader: PlacementsLoader
 var hub_loader: PlacementsLoader
 var placements_path := PLACEMENTS_PATH
 var hub_placements_path := HUB_PLACEMENTS_PATH
 var doors: Array[HubDoor] = []
+var save_profile_path := SaveService.DEFAULT_PROFILE_PATH
+var save_service: SaveService
+var nest_babies: Array[BabyDino] = []
 var _built := false
+var _nest_spots: Array[Vector3] = []
+var _nest_props: Array = []
+var _nest_built := false
 var _spawned := 0
 
 
@@ -56,7 +71,8 @@ func _physics_process(delta: float) -> void:
 		return
 	step_interaction(delta, trex.position)
 	if Input.is_action_just_pressed(ACTION_INTERACT):
-		interact_with_nearest_door(trex.position)
+		if not interact_with_nearest_baby(trex.position):
+			interact_with_nearest_door(trex.position)
 
 
 func build_hub() -> int:
@@ -97,6 +113,8 @@ func build_hub() -> int:
 	build_fence()
 	build_doors()
 	build_decoration()
+	build_nest_corner()
+	load_saved_babies()
 	var trex := get_node_or_null(TREX_NODE)
 	if trex != null:
 		PlacementsLoader.apply_vertex_color_materials(trex)
@@ -210,12 +228,115 @@ func interact_with_nearest_door(player_position: Vector3) -> bool:
 
 
 func step_interaction(delta: float, player_position: Vector3) -> HubDoor:
-	## One interaction step: refresh the proximity highlight and advance
-	## every door wiggle by delta. Returns the highlighted door, if any.
+	## One interaction step: refresh the proximity highlights, advance
+	## every door wiggle and settled nest baby by delta. Returns the
+	## highlighted door, if any.
 	var selected := refresh_door_highlights(player_position)
+	refresh_baby_highlights(player_position)
 	for door in doors:
 		door.step_wiggle(delta)
+	for baby in nest_babies:
+		baby.step_behavior(delta)
 	return selected
+
+
+func build_nest_corner() -> int:
+	## Build the nest corner inside the fence: a marker disc per nest
+	## spot plus the manifested nest props from the hub placements
+	## file. Spot order comes from the file's nest_spots entries (each
+	## index is a SaveService nest_spot), falling back to the computed
+	## grid. Idempotent. Returns the spot count.
+	if _nest_built:
+		return _nest_spots.size()
+	var nest := _ensure_child(NEST_NODE)
+	_load_nest_layout()
+	var markers := Node3D.new()
+	markers.name = NEST_MARKERS_NODE
+	nest.add_child(markers)
+	var disc_mesh := CylinderMesh.new()
+	disc_mesh.top_radius = 0.55
+	disc_mesh.bottom_radius = 0.55
+	disc_mesh.height = 0.07
+	disc_mesh.radial_segments = 20
+	var disc_material := StandardMaterial3D.new()
+	disc_material.albedo_color = Color(0.85, 0.72, 0.45)
+	disc_material.roughness = 1.0
+	disc_mesh.material = disc_material
+	for spot in _nest_spots:
+		var disc := MeshInstance3D.new()
+		disc.mesh = disc_mesh
+		disc.position = spot + Vector3(0.0, 0.035, 0.0)
+		markers.add_child(disc)
+	var props_loader := PlacementsLoader.new()
+	props_loader.name = NEST_PROPS_NODE
+	nest.add_child(props_loader)
+	for entry_value in _nest_props:
+		if entry_value is Dictionary:
+			props_loader.spawn_entry(entry_value as Dictionary)
+	var holder := Node3D.new()
+	holder.name = NEST_BABIES_NODE
+	nest.add_child(holder)
+	_nest_built = true
+	return _nest_spots.size()
+
+
+func load_saved_babies() -> int:
+	## Spawn one settled baby per record in the save profile, each at
+	## its saved nest spot. Re-running rebuilds the nest babies from
+	## the profile, so a fresh profile yields an empty nest. Returns
+	## the number of babies spawned.
+	save_service = SaveService.new(save_profile_path)
+	var holder := _nest_babies_holder()
+	for child in holder.get_children():
+		holder.remove_child(child)
+		child.free()
+	nest_babies.clear()
+	if _nest_spots.is_empty():
+		_nest_spots = _default_nest_spots()
+	for record in save_service.babies():
+		var spot := int(record.get("nest_spot", -1))
+		if spot < 0 or spot >= _nest_spots.size():
+			continue
+		var baby := BabyDino.new(str(record.get("species", "")))
+		baby.name = "NestBabySpot%d" % spot
+		holder.add_child(baby)
+		baby.position = _nest_spots[spot]
+		baby.nest_spot = spot
+		baby.set_settle_anchor(_nest_spots[spot])
+		nest_babies.append(baby)
+	return nest_babies.size()
+
+
+func selected_baby_for(player_position: Vector3) -> BabyDino:
+	## The nearest settled baby within walk-up range, or null when no
+	## baby is in range (or none have been loaded).
+	var positions: Array[Vector3] = []
+	for baby in nest_babies:
+		positions.append(baby.position)
+	var index := HubDoor.nearest_door_index(player_position, positions, BABY_INTERACT_RANGE)
+	if index < 0:
+		return null
+	return nest_babies[index]
+
+
+func refresh_baby_highlights(player_position: Vector3) -> BabyDino:
+	## Point the steady highlight ring at the nearest baby in range:
+	## exactly that baby is highlighted and every other stays dim.
+	## Returns the selected baby, or null when nothing is in range.
+	var selected := selected_baby_for(player_position)
+	for baby in nest_babies:
+		baby.set_highlighted(baby == selected)
+	return selected
+
+
+func interact_with_nearest_baby(player_position: Vector3) -> bool:
+	## One-button press at the nearest baby: the baby hops. Returns
+	## true when a baby was in range to respond.
+	var selected := refresh_baby_highlights(player_position)
+	if selected == null:
+		return false
+	selected.hop()
+	return true
 
 
 func _collect_doors() -> void:
@@ -250,6 +371,68 @@ static func within_half_extents(position: Vector3, half_extents: Vector2) -> boo
 	## True when position lies inside the rectangle centred on the origin
 	## (boundary inclusive).
 	return absf(position.x) <= half_extents.x and absf(position.z) <= half_extents.y
+
+
+static func nest_spot_position(index: int) -> Vector3:
+	## Computed nest-corner spot for a SaveService nest_spot index: a
+	## 4-by-3 grid inside the fence, mirroring the nest_spots entries
+	## in hub-placements.json (the file is what build_nest_corner reads).
+	var clamped := clampi(index, 0, NEST_SPOT_COUNT - 1)
+	var row := clamped / NEST_GRID_COLS
+	var col := clamped % NEST_GRID_COLS
+	return (
+		NEST_GRID_ORIGIN
+		+ Vector3(float(col) * NEST_GRID_SPACING, 0.0, float(row) * NEST_GRID_SPACING)
+	)
+
+
+func _default_nest_spots() -> Array[Vector3]:
+	var spots: Array[Vector3] = []
+	for index in NEST_SPOT_COUNT:
+		spots.append(nest_spot_position(index))
+	return spots
+
+
+func _load_nest_layout() -> void:
+	## Read nest_spots and nest_props from the hub placements file.
+	## Any malformed or missing data falls back to the computed grid
+	## with no props, so the corner still builds.
+	_nest_spots = _default_nest_spots()
+	_nest_props = []
+	var file := FileAccess.open(hub_placements_path, FileAccess.READ)
+	if file == null:
+		return
+	var json := JSON.new()
+	if json.parse(file.get_as_text()) != OK:
+		return
+	file.close()
+	if not (json.data is Dictionary):
+		return
+	var data := json.data as Dictionary
+	var entries = data.get("nest_spots", [])
+	if entries is Array and (entries as Array).size() == NEST_SPOT_COUNT:
+		var loaded: Array[Vector3] = []
+		for entry_value in entries:
+			if not (entry_value is Dictionary):
+				return
+			var position = (entry_value as Dictionary).get("position", [])
+			if not (position is Array) or (position as Array).size() != 3:
+				return
+			loaded.append(Vector3(float(position[0]), float(position[1]), float(position[2])))
+		_nest_spots = loaded
+	var props = data.get("nest_props", [])
+	if props is Array:
+		_nest_props = props as Array
+
+
+func _nest_babies_holder() -> Node3D:
+	var nest := _ensure_child(NEST_NODE)
+	var holder := nest.get_node_or_null(NEST_BABIES_NODE) as Node3D
+	if holder == null:
+		holder = Node3D.new()
+		holder.name = NEST_BABIES_NODE
+		nest.add_child(holder)
+	return holder
 
 
 func _ensure_child(node_name: String) -> Node3D:

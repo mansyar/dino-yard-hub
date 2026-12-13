@@ -39,5 +39,24 @@
 		{"asset_id": "dinosaur-nest-2be2b8", "glb": "res://assets/polyfork/prehistoric-valley/dinosaur-nest-2be2b8.glb", "position": [9.0, 0.0, 12.8], "rotation_y_deg": 0.0, "scale": 1.0},
 		{"asset_id": "dinosaur-nest-2be2b8", "glb": "res://assets/polyfork/prehistoric-valley/dinosaur-nest-2be2b8.glb", "position": [-1.5, 0.0, -12.8], "rotation_y_deg": 45.0, "scale": 1.0},
 		{"asset_id": "dinosaur-nest-2be2b8", "glb": "res://assets/polyfork/prehistoric-valley/dinosaur-nest-2be2b8.glb", "position": [18.4, 0.0, -1.5], "rotation_y_deg": 180.0, "scale": 1.0}
-	]
+	],
+	"nest_spots": [
+		{"index": 0, "position": [5.9, 0.0, 2.9]},
+		{"index": 1, "position": [7.6, 0.0, 2.9]},
+		{"index": 2, "position": [9.3, 0.0, 2.9]},
+		{"index": 3, "position": [11.0, 0.0, 2.9]},
+		{"index": 4, "position": [5.9, 0.0, 4.6]},
+		{"index": 5, "position": [7.6, 0.0, 4.6]},
+		{"index": 6, "position": [9.3, 0.0, 4.6]},
+		{"index": 7, "position": [11.0, 0.0, 4.6]},
+		{"index": 8, "position": [5.9, 0.0, 6.3]},
+		{"index": 9, "position": [7.6, 0.0, 6.3]},
+		{"index": 10, "position": [9.3, 0.0, 6.3]},
+		{"index": 11, "position": [11.0, 0.0, 6.3]}
+	],
+	"nest_props": [
+		{"asset_id": "dinosaur-nest-2be2b8", "glb": "res://assets/polyfork/prehistoric-valley/dinosaur-nest-2be2b8.glb", "position": [4.9, 0.0, 1.7], "rotation_y_deg": 25.0, "scale": 1.0},
+		{"asset_id": "dinosaur-nest-2be2b8", "glb": "res://assets/polyfork/prehistoric-valley/dinosaur-nest-2be2b8.glb", "position": [12.3, 0.0, 7.6], "rotation_y_deg": -40.0, "scale": 1.0}
+	],
+	"nest_corner": "Saved-baby nest corner inside the fence (Phase 2): nest_spots is the 4x3 grid of settle spots whose indexes are the SaveService nest_spot values, and nest_props are the manifested nest GLBs framing the corner. Hub.build_nest_corner() reads both keys; PlacementsLoader.load_placements ignores everything outside the placements array, so the in-yard scenery count and the outside border stay unchanged."
 }

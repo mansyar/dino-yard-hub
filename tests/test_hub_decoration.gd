@@ -464,4 +464,14 @@ func _instantiate_hub() -> Hub:
 		return null
 	var hub := packed_scene.instantiate() as Hub
 	assert_not_null(hub, "hub scene must instantiate as Hub")
+	hub.save_profile_path = _temp_profile_path()
 	return hub
+
+
+func _temp_profile_path() -> String:
+	## Fresh empty profile per hub build so tests never read or write
+	## the real player save.
+	var path := "user://test_hub_%d_%d.json" % [Time.get_ticks_msec(), randi() % 1000000]
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	return path

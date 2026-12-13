@@ -18,24 +18,20 @@ const LOG_ASSET_ID := "hollow-log-329fd7"
 const LOG_GLB_PATH := "res://assets/polyfork/prehistoric-valley/hollow-log-329fd7.glb"
 const EGG_NEST_OFFSET := Vector3(0.9, 0.0, 0.9)
 const FONT_PATH := "res://assets/fonts/Fredoka-Bold.ttf"
-
 const ACTION_LEFT := "move_left"
 const ACTION_RIGHT := "move_right"
 const ACTION_UP := "move_up"
 const ACTION_DOWN := "move_down"
 const ACTION_INTERACT := "interact"
-
 const STATE_EDITING := "editing"
 const STATE_RUNNING := "running"
 const STATE_CELEBRATE := "celebrate"
-
 const STEP_DURATION := 0.9
 const CELEBRATE_DURATION := 1.4
 const JUMP_HEIGHT := 1.7
 const FOCUS_ENERGY := 0.65
 const GLOW_ENERGY := 1.5
 const LABEL_FONT_SIZE := 128
-
 const CARD_ROW_CENTER_X := 1.5
 const CARD_SPACING := 2.6
 const CARD_ROW_Z := 7.5
@@ -43,13 +39,11 @@ const LESSON_SIGN_FIRST_X := -4.8
 const LESSON_SIGN_SPACING := 2.2
 const LESSON_SIGNS_Z := 4.2
 const RETURN_SIGN_X := 2.2
-
 const PLANNING_CAMERA_POSITION := Vector3(2.0, 16.0, 22.0)
 const PLANNING_LOOK_TARGET := Vector3(2.0, 0.0, -2.5)
 const FOLLOW_OFFSET := Vector3(0.0, 15.5, 19.0)
 const FOLLOW_MIN_Z := 18.0
 const FOLLOW_LOOK_BLEND := 0.35  ## aim blend from rex chest toward the card-row anchor
-
 const TILE_COLOR_PATH := Color(0.93, 0.80, 0.52)
 const TILE_COLOR_START := Color(0.35, 0.72, 0.38)
 const TILE_COLOR_EGG := Color(0.98, 0.72, 0.30)
@@ -62,6 +56,7 @@ const SIGN_CURRENT_COLOR := Color(0.95, 0.68, 0.22)
 const SIGN_UNLOCKED_COLOR := Color(0.30, 0.58, 0.32)
 
 var placements_path := PLACEMENTS_PATH
+var save_profile_path := SaveService.DEFAULT_PROFILE_PATH
 var exit_requested := false
 var cards_state := ProgramCards.new()
 
@@ -201,6 +196,7 @@ func _process(delta: float) -> void:
 		advance_run(delta)
 		return
 	step_sign_wiggle(delta)
+	BabyDino.step_station_babies(self, delta)
 	if bool(edges["back"]):
 		move_focus(-1)
 	if bool(edges["forward"]):
@@ -241,6 +237,7 @@ func build_station() -> int:
 	_setup_rex_animation()
 	if _rex_holder != null:
 		PlacementsLoader.apply_vertex_color_materials(_rex_holder)
+	cards_state.attach_save_service(SaveService.new(save_profile_path))
 	_lesson = ProgramLessons.get_lesson(1)
 	cards_state.setup_lesson(1, _lesson)
 	var scenery_loader := PlacementsLoader.new()
@@ -425,6 +422,7 @@ func advance_run(delta: float) -> void:
 			_step_elapsed = STEP_DURATION
 			_apply_step_pose(1.0, 1.0)
 			_complete_step()
+	BabyDino.step_station_babies(self, delta)
 
 
 func _trigger_sign_wiggle(number: int) -> void:
@@ -639,6 +637,7 @@ func _start_celebration() -> void:
 	_state = STATE_CELEBRATE
 	_celebrate_remaining = CELEBRATE_DURATION
 	cards_state.unlock_next()
+	BabyDino.hatch_following(self)
 	_refresh_lesson_sign_looks()
 	_set_rex_moving(false)
 	_apply_egg_wiggle()

@@ -163,6 +163,7 @@ func test_fence_post_positions_cover_perimeter_once() -> void:
 
 func test_build_hub_on_bare_node_creates_children() -> void:
 	var hub := Hub.new()
+	hub.save_profile_path = _temp_profile_path()
 	hub._ready()
 	assert_eq(
 		hub.loader.get_child_count(),
@@ -211,4 +212,14 @@ func _instantiate_hub() -> Hub:
 		return null
 	var hub := packed_scene.instantiate() as Hub
 	assert_not_null(hub, "hub scene must instantiate as Hub")
+	hub.save_profile_path = _temp_profile_path()
 	return hub
+
+
+func _temp_profile_path() -> String:
+	## Fresh empty profile per hub build so tests never read or write
+	## the real player save.
+	var path := "user://test_hub_%d_%d.json" % [Time.get_ticks_msec(), randi() % 1000000]
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	return path
