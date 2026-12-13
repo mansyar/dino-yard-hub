@@ -17,7 +17,6 @@
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
 | RM-9 | Hybrid audio production: dad lines + Kokoro narration, jsfxr/generated SFX spike, ACE-Step music, ffmpeg loudnorm + generation log | chore | high | RM-4 | 20261214-audio-production | user |
-| RM-17 | Spike: Nano Banana spectrogram SFX via Antigravity — generate spectrogram images, convert to WAV, compare at ear gate | chore | medium | — | 20261214-nano-banana-sfx-spike | user |
 | RM-6 | Nest persistence: baby hatching, `user://` JSON save, parent reset | feature | medium | RM-4 | — | user |
 
 ## Next

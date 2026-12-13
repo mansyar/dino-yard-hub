@@ -2,11 +2,11 @@
   "id": "20261214-nano-banana-sfx-spike",
   "title": "Spike: Nano Banana spectrogram SFX via Antigravity",
   "type": "chore",
-  "status": "in_progress",
+  "status": "complete",
   "priority": "medium",
   "depends_on": [],
   "created_at": "2026-12-14T07:56:20+11:00",
-  "updated_at": "2026-12-14T10:07:00+11:00",
+  "updated_at": "2026-12-14T10:10:00+11:00",
   "spec": "spec.md",
   "plan": "plan.md",
   "branch": "t3/nano-banana-sfx-spike",
@@ -22,10 +22,10 @@
   "review_verdict": "PASS",
   "review_rounds": 1,
   "doc_sync": "none",
-  "pr_url": null,
+  "pr_url": "https://github.com/mansyar/dino-yard-hub/pull/6",
   "reverted_at": null,
   "revert_commit": null,
   "revert_pr_url": null,
-  "archived_at": null,
-  "archive_path": null
+  "archived_at": "2026-12-14T10:10:00+11:00",
+  "archive_path": "conductor/archive/20261214-nano-banana-sfx-spike"
 }
