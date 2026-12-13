@@ -28,10 +28,10 @@ Result: **PASS (exit 0)**
 
 | AC | Criterion | Evidence | Result |
 |---|---|---|---|
-| AC-1 | Stick deadzone 0.2; rex moves, does not turn in place | `verification/phase-1.md` (input/movement suites) | pass |
-| AC-2 | Bounded yard; rex stays inside fence | `verification/phase-1.md` (clamp vs fence half-extents) | pass |
-| AC-3 | Fixed wide camera frames the whole yard | `verification/phase-1.md`; screenshots in `verification/phase-3*.png` | pass |
-| AC-4 | Proof yard unchanged | `git diff --name-only 7e8dacb..HEAD` contains no proof-yard files (39 files changed, none proof); per-phase diffs empty | pass |
+| AC-1 | InputMap exposes move (stick axes + WASD/arrows) and interact (gamepad button + Space/Enter) actions at 0.2 deadzone; headless test reads the actions back | `verification/phase-1.md` (input suite) | pass |
+| AC-2 | Main scene is the hub; hub-build test spawns the T. rex with vertex-colour materials plus scenery, and proof-yard tests still pass | `verification/phase-1.md` (scene suite); whole-track diff contains no proof-yard files | pass |
+| AC-3 | Bounds clamp: attempted movement out on all four sides, both diagonals and corners leaves the T. rex inside the yard rectangle | `verification/phase-1.md` (movement suite) | pass |
+| AC-4 | Stick vector maps to camera-relative heading, turning converges, AnimationPlayer is Walk while moving and Idle while stopped | `verification/phase-1.md` (movement suite) | pass |
 | AC-5 | Five locked doors with legible one-word signs | `verification/phase-2.md` (door/sign tests) | pass |
 | AC-6 | Nearest door steady highlight; wiggle; doors never open (incl. PROGRAM) | `verification/phase-2.md` | pass |
 | AC-7 | No timer/score/fail/quit path; no banned words | `verification/phase-2.md` (grep + banned-words tests) | pass |
