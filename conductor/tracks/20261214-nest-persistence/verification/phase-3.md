@@ -124,6 +124,22 @@ cadence to a calm, readable rate (constants/playback only; R2 clips
 unchanged). Checks #1/#3/#4, the size verdict, and the child's verbatim
 words remain **pending** — not inferred from this statement.
 
+## Fix round 3 evidence (calm cadence, machine, 2026-12-14)
+
+Response to the third-session verdict above. Checkpoint `0bb1d19`
+(`STRIDE_FRACTION_OF_BODY_LENGTH` 1.0 → 2.0 in `scripts/baby_dino.gd` only):
+FOLLOW cadence 2.219/2.227/2.222 → 1.109/1.113/1.111 cycles/s per species
+(new test asserts the 1.0–1.3 band), gait-overlay bob peaks ~4.44/s →
+~2.22/s, SETTLE cadence 0.59 → ~0.30 cycles/s. R2 animation, sizes, ground
+speeds, hatch/nest/persistence/cap unchanged. Honest tradeoff: one Walk
+cycle now covers ~2 body lengths at FOLLOW, so foot-slip per cycle
+increases — readability prioritised; the re-playtest judges whether the
+slower step reads as walking. Full chain green (166/166, coverage 87.5%,
+manifest PASS 26 assets), exe re-exported. Detail:
+`verification/phase-R3.md`. **Awaiting dad+son re-playtest — AC-8 check #2
+remains needs-work (cadence) pending the new session; checks #1/#3/#4,
+size verdict and child's words still pending, nothing inferred.**
+
 ## Child's own words (verbatim — do not paraphrase or clean up)
 
 Ask your son, after playing, something like "tell me what happened with the

@@ -110,12 +110,15 @@
 - **Covers:** FR-7; AC-8 check #2 fix evidence only (verdict still requires dad+son re-playtest)
 - **Touches:** `scripts/baby_dino.gd`, `tests/test_baby_dino.gd`
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe`
-- **Status:** in_progress
+- **Status:** verified (machine evidence; AC-8 verdict pending dad+son re-playtest)
 
-- [ ] **R3.T1: Calm the walk cadence** — covers: FR-7
-  - [ ] **R3.T1.1: Measure current FOLLOW/SETTLE cadence (speed_scale ÷ clip length) and overlay bob rate from `gait_snapshot`; adjust calibration/stride constants so FOLLOW cadence lands ~1.0–1.3 cycles/s with the overlay slowing in step, SETTLE cadence recorded honestly; update docs comments to match**
-- [ ] **R3.T2: Cadence assertions and full verification** — covers: FR-7
-  - [ ] **R3.T2.1: Update/extend tests (FOLLOW cadence band asserted, pose-change test kept green); full chain + manifest gate + re-export; evidence with before/after cadence table**
+- [x] **R3.T1: Calm the walk cadence** — covers: FR-7
+  - [x] **R3.T1.1: Measure current FOLLOW/SETTLE cadence (speed_scale ÷ clip length) and overlay bob rate from `gait_snapshot`; adjust calibration/stride constants so FOLLOW cadence lands ~1.0–1.3 cycles/s with the overlay slowing in step, SETTLE cadence recorded honestly; update docs comments to match**
+- [x] **R3.T2: Cadence assertions and full verification** — covers: FR-7
+  - [x] **R3.T2.1: Update/extend tests (FOLLOW cadence band asserted, pose-change test kept green); full chain + manifest gate + re-export; evidence with before/after cadence table**
+- **Result:** verified (machine) — single constant `STRIDE_FRACTION_OF_BODY_LENGTH` 1.0 → 2.0 in `scripts/baby_dino.gd` (stride ~1.35 m → ~2.7 m), slowing both the R1 clip calibration and the distance-locked gait overlay together: FOLLOW cadence 2.219/2.227/2.222 → 1.109/1.113/1.111 cycles/s (inside the 1.0–1.3 band, now asserted by test), overlay bob peaks ~4.44/s → ~2.22/s, SETTLE 0.59 → ~0.30 cycles/s (recorded honestly). R2 clips, ground speeds, sizes, hatch/nest/persistence/cap unchanged. Tradeoff: ~2 body lengths per Walk cycle at FOLLOW (more foot-slip) traded for a calm readable step — dad+son re-playtest judges. Full chain green + exe re-exported (primary rerun).
+**Checkpoint:** 0bb1d19
+**Evidence:** conductor/tracks/20261214-nest-persistence/verification/phase-R3.md
 
 <!--
 The primary appends after acceptance:
