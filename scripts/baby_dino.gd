@@ -11,7 +11,9 @@ extends Node3D
 ## Rigged species play their Idle/Walk clips (found case-insensitively
 ## and looped like the rex path), with the Walk clip's playback speed
 ## calibrated to the baby's actual ground speed (see
-## calibrated_walk_speed_scale). On top of the clips, a gait overlay
+## calibrated_walk_speed_scale). The stride is two body lengths (see
+## STRIDE_FRACTION_OF_BODY_LENGTH), so at FOLLOW speed the cycle rate
+## is a calm ~1.1/s rather than a scurry. On top of the clips, a gait overlay
 ## (bob/pitch/roll on the visual holder) advances by distance actually
 ## travelled divided by stride length -- never by raw time -- so the
 ## stepping cadence cannot drift from the translation at any speed,
@@ -47,15 +49,19 @@ const TARGET_MAX_DIMENSION_M := 1.35
 
 ## Manifested (adult GLB) largest dimension per species, from the
 ## baby-dinosaurs manifest. Stride length is derived from these at
-## baby scale: one full Walk cycle advances the baby by about its own
-## body length (STRIDE_FRACTION_OF_BODY_LENGTH = 1.0), i.e. ~1.35 m
-## for every species at the target scale.
+## baby scale: one full Walk cycle advances the baby by about two
+## body lengths (STRIDE_FRACTION_OF_BODY_LENGTH = 2.0), i.e. ~2.7 m
+## for every species at the target scale. The doubled stride (R3,
+## dad session 3) calms the FOLLOW cadence to ~1.11 cycles/s at
+## 3.0 m/s instead of ~2.22, trading some foot-slip for a readable
+## step; this one constant drives both the clip calibration and the
+## gait overlay phase, so they slow together.
 const MANIFESTED_MAX_DIMENSIONS_M: Dictionary = {
 	"triceratops-base": 6.26,
 	"compsognathus-base": 0.998,
 	"stegosaurus-base": 6.491,
 }
-const STRIDE_FRACTION_OF_BODY_LENGTH := 1.0
+const STRIDE_FRACTION_OF_BODY_LENGTH := 2.0
 const MIN_WALK_SPEED_SCALE := 0.05
 const MAX_WALK_SPEED_SCALE := 8.0
 
@@ -144,8 +150,9 @@ static func hop_wiggle_angle_for_remaining(remaining: float) -> float:
 static func stride_length_for_species(species: String) -> float:
 	## Ground distance (m) one full Walk cycle should advance the
 	## baby: STRIDE_FRACTION_OF_BODY_LENGTH x its manifested largest
-	## dimension at runtime baby scale (~1.35 m for every species at
-	## the target scale). Unknown species fall back to the target.
+	## dimension at runtime baby scale (~2.7 m for every species at
+	## the target scale). Unknown species fall back to the target
+	## dimension times the same fraction.
 	var manifested := float(MANIFESTED_MAX_DIMENSIONS_M.get(species, 0.0))
 	if manifested <= 0.0:
 		return TARGET_MAX_DIMENSION_M * STRIDE_FRACTION_OF_BODY_LENGTH
@@ -244,7 +251,8 @@ func is_moving() -> bool:
 func gait_snapshot() -> Dictionary:
 	## Gait state for tests/diagnostics, in one snapshot (the class
 	## public-method budget is tight): stride_length_m is the ground
-	## distance one full Walk cycle advances this baby;
+	## distance one full Walk cycle advances this baby (~2 body
+	## lengths at baby scale);
 	## gait_distance_m is the total ground distance actually
 	## travelled since setup (the overlay phase derives from it,
 	## never from raw time); gait_phase is TAU per stride of travel;
