@@ -144,12 +144,15 @@
 - **Covers:** FR-7; AC-8 check #2 fix evidence only (verdict still requires dad+son re-playtest)
 - **Touches:** `scripts/baby_dino.gd`, `tests/test_baby_dino.gd`, `tools/walk_demo.gd` (new, diagnostic only — not game code), `conductor/tracks/20261214-nest-persistence/verification/**` (demo/A-B/slow-mo captures + phase-R5.md)
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe && pwsh -NoProfile -Command "Test-Path builds\dino-yard-hub.exe"`
-- **Status:** in_progress (machine evidence; AC-8 verdict pending dad+son re-playtest)
+- **Status:** verified (machine evidence; AC-8 verdict pending dad+son re-playtest)
 
-- [ ] **R5.T1: Diagnose the perceptible-vs-measured gap** — covers: FR-7
-  - [ ] **R5.T1.1: Prove R3-vs-R4 shipped values from both pcks (behavioral probe); measure the real station-run duty cycle and arrival-band clamp/ground-speed collapse; capture a deterministic 10 s continuous-walk demo at shipped settings, an R3-vs-R4 A/B, and a 0.25x slow-mo with frame counter under verification/; write diagnosis + chosen lever in phase-R5.md before code changes**
-- [ ] **R5.T2: Apply smallest correct lever + verify** — covers: FR-7
-  - [ ] **R5.T2.1: Implement the diagnosed lever (hysteresis or calibration fix — no blind slowdown); add tests for the new diagnostic path, weaken none; full chain + manifest gate + re-export with exe path/mtime; evidence updated**
+- [x] **R5.T1: Diagnose the perceptible-vs-measured gap** — covers: FR-7
+  - [x] **R5.T1.1: Prove R3-vs-R4 shipped values from both pcks (behavioral probe); measure the real station-run duty cycle and arrival-band clamp/ground-speed collapse; capture a deterministic 10 s continuous-walk demo at shipped settings, an R3-vs-R4 A/B, and a 0.25x slow-mo with frame counter under verification/; write diagnosis + chosen lever in phase-R5.md before code changes**
+- [x] **R5.T2: Apply smallest correct lever + verify** — covers: FR-7
+  - [x] **R5.T2.1: Implement the diagnosed lever (hysteresis or calibration fix — no blind slowdown); add tests for the new diagnostic path, weaken none; full chain + manifest gate + re-export with exe path/mtime; evidence updated**
+- **Result:** verified (machine) — diagnosis written first, before any game-code change: the R3/R4 shipped pcks really do carry the halved cadence (1.109 → 0.555 cycles/s at follow_speed 3.0 → 1.5, stride 2.0 unchanged), so no calibration fix was needed. The missing multiplier was the **duty cycle**: on real station move steps the baby walked only 63–70% of frames (arrival-band strobe: 4 Walk/Idle flips in 5 frames at 1.402–1.418 m; replay GO left the hatched baby behind so the rex passed through at 0.45 m and the baby idled 48/161 frames), reading as "no difference" no matter the speed. Lever: `FOLLOW_RESTART_DISTANCE = 1.55 m` hysteresis (stop 1.42 m / restart 1.55 m) plus `BabyDino.stage_babies_for_run` staging hatched babies ~2.16 m beside the rex at GO. Post-fix duty 100% on both measured move segments, zero Walk/Idle transitions and zero clamp frames, far-target cadence unchanged at 0.555 cycles/s; 170/170 tests (coverage 82.9% lines/85.4% branches), full chain + manifest gate green, exe re-exported and fingerprinted. Judgeable artifacts committed under verification/: 10 s continuous walk, R3-vs-R4 A/B, 0.25x slow-motion with frame counter, post-fix station run. Residual cost for dad to judge: staging teleports babies to beside the rex at GO, and the station camera still frames them at ~2.5% of frame height.
+**Checkpoint:** f995e71
+**Evidence:** conductor/tracks/20261214-nest-persistence/verification/phase-R5.md
 
 <!--
 The primary appends after acceptance:

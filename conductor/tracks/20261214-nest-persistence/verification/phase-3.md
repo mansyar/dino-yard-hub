@@ -198,6 +198,26 @@ the clip genuinely never halved) and write the diagnosis in evidence before
 changing code. Checks #1/#3/#4, the size verdict, and the child's verbatim
 words remain **pending** — not inferred from this statement.
 
+## Fix round 5 evidence (diagnose-first, machine + judgeable A/B, 2026-12-15)
+
+Response to the fifth-session verdict above. Diagnosis (written before the
+fix, checkpoint `f995e71`): the R3/R4 shipped pcks provably carry the halved
+cadence (1.109 → 0.555 cycles/s; follow_speed 3.0 → 1.5, stride 2.0), so the
+problem was never calibration. On real station move steps the baby walked
+only 63–70% of frames: a 4-frame Walk/Idle strobe at the 1.402–1.418 m stop
+edge, and on replayed GO the hatched baby was left behind so the rex passed
+through it (0.45 m) and the baby idled 48/161 frames. Lever: hysteresis
+(`FOLLOW_RESTART_DISTANCE` 1.55 m restart vs 1.42 m stop) plus staging
+hatched babies ~2.16 m beside the rex at GO. Post-fix duty is 100% on both
+measured move segments with the far-target cadence unchanged (0.555 cycles/s);
+170/170 tests, full chain + manifest gate green, exe re-exported and
+fingerprinted. Judgeable artifacts are committed beside this sheet:
+`walk-current.mp4` (10 s continuous walk), `walk-r3.mp4`,
+`walk-ab-r3-vs-r4.mp4`, `walk-r4-slowmo-025x.mp4` (frame counter visible),
+`station-run-current.mp4`, and contact sheets. Detail: `verification/phase-R5.md`.
+**Awaiting dad+son re-playtest — AC-8 check #2 remains needs-work pending the
+new session; checks #1/#3/#4, size verdict and child's words still pending.**
+
 ## Child's own words (verbatim — do not paraphrase or clean up)
 
 Ask your son, after playing, something like "tell me what happened with the
