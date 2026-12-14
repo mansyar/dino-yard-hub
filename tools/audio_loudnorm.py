@@ -5,7 +5,9 @@ loudnorm (integrated -18 LUFS, true-peak cap -1 dBTP for voice/SFX)
 -> mono -> libvorbis Ogg (.ogg). If the -18 LUFS target would push
 the true peak over the cap, the cap wins: the gain is lowered by
 the measured overshoot and the actuals are reported (spec edge
-case). Every run prints one JSON record with the pre-trim analysis
+case). If the final true peak still exceeds the cap after the
+gain-reduction loop, the tool exits non-zero instead of recording
+success. Every run prints one JSON record with the pre-trim analysis
 and the final measured integrated LUFS / true peak of the shipped
 file so the generation log can quote real numbers.
 
@@ -181,7 +183,7 @@ def main() -> int:
         # BS.1770 gating is undefined below 400 ms and padded readings
         # wander by several dB. Set gain from trimmed RMS instead
         # (LUFS ~= RMS dBFS for these narrowband sounds), capped by
-        # true-peak headroom; verify the shipped sample peak after.
+        # true-peak headroom; verify the shipped true peak after.
         mode = "rms-gain (sub-400ms asset; LUFS gating undefined)"
         stats = astats_stats(str(inp), TRIM)
         gain = min(
@@ -190,8 +192,8 @@ def main() -> int:
         )
         encode_volume(inp, outp, gain)
         for _ in range(3):
-            shipped = astats_stats(str(outp), "")
-            overshoot = shipped["peak_dbfs"] - TARGET_TP
+            shipped_tp = float(analyze(outp)["input_tp"])
+            overshoot = shipped_tp - TARGET_TP
             if overshoot <= 0:
                 break
             step = round(-(overshoot + 0.15), 2)
@@ -218,6 +220,15 @@ def main() -> int:
             encode(inp, outp, measured, sum(gain_adjustments))
             final = analyze(outp)
         final_stats = {}
+
+    final_tp = float(final["input_tp"])
+    if final_tp > TARGET_TP:
+        print(
+            f"error: final true peak {final_tp:.2f} dBTP exceeds cap "
+            f"{TARGET_TP:.2f} dBTP for {outp}; refusing to record success",
+            file=sys.stderr,
+        )
+        return 1
 
     record = {
         "label": args.label or inp.stem,

@@ -81,6 +81,7 @@ static func ensure_player(
 	## duplicate players.
 	var existing := parent.get_node_or_null(NodePath(player_name)) as AudioStreamPlayer
 	if existing != null:
+		existing.bus = String(bus_name)
 		return existing
 	var player := AudioStreamPlayer.new()
 	player.name = player_name

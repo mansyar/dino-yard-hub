@@ -2,9 +2,8 @@ class_name ProgramStation
 extends Node3D
 
 ## Program-a-Dino station: rex on chunky tiles; child builds a route, presses GO, and
-## watches it act out tile by tile. ProgramExecutor owns headings and
-## outcomes; this script owns dressing, boards, focus input, playback,
-## and camera poses. Input ignored during runs; bonk resumes editing; nest unlocks next lesson.
+## watches it act out tile by tile. Executor owns headings/outcomes; this script owns
+## dressing, boards, focus, playback, camera. Runs ignore input; bonk edits; nest unlocks next.
 
 const TILE_SIZE_M := 3.0
 const HUB_SCENE_PATH := "res://scenes/hub.tscn"
@@ -118,8 +117,7 @@ static func heading_world_vector(heading: int) -> Vector3:
 
 
 static func yaw_for_program_heading(heading: int) -> float:
-	## The rex model faces +Z locally, so its yaw for a heading comes
-	## from the shared HubTrex rule.
+	## The rex model faces +Z locally, so its yaw for a heading comes from the shared HubTrex rule.
 	return HubTrex.yaw_for_heading(heading_world_vector(heading))
 
 
@@ -317,8 +315,7 @@ func set_card(index: int, card: int) -> bool:
 
 
 func select_lesson(number: int) -> bool:
-	## Switch lessons mid-edit only: reset cards, tiles, props, rex, and
-	## focus to the first slot. Locked signs cannot be selected.
+	## Switch lessons mid-edit only (reset all, focus first slot); locked signs unselectable.
 	if not _built or not is_editing():
 		return false
 	if not cards_state.is_unlocked(number):
@@ -593,7 +590,8 @@ func _begin_step(index: int) -> void:
 	_to_yaw = yaw_for_program_heading(int(_current_step["to_heading"]))
 	_set_rex_moving(not _step_is_turn(_current_step))
 	_apply_step_pose(0.0, 0.0)
-	AudioBuses.play_bonk_sounds(self, _current_step)
+	if index > 0:
+		AudioBuses.play_bonk_sounds(self, _current_step)
 
 
 func _apply_step_pose(t: float, camera_weight: float) -> void:
@@ -621,6 +619,8 @@ func _complete_step() -> void:
 	_rex_tile = to_tile
 	_rex_heading = int(_current_step["to_heading"])
 	if bool(_current_step.get("is_bonk", false)):
+		if _step_index == 0:
+			AudioBuses.play_bonk_sounds(self, _current_step)
 		_end_run_to_editing(false)
 		return
 	if bool(_current_step.get("is_egg", false)):

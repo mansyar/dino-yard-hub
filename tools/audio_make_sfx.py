@@ -14,6 +14,15 @@ tick ships jsfxr-generated from the captured params embedded below
 jsfxr is unavailable the script falls back to a synth click and says
 so in its JSON record.
 
+jsfxr install (for bit-reproducing the jsfxr tick on a clean clone):
+run ``npm install jsfxr@1.4.1`` into
+``.conductor/evidence/jsfxr-probe/`` (the default discovery path,
+which is gitignored), or point JSFXR_DIR at an existing jsfxr
+package directory (it must contain sfxr.mjs; ``find_jsfxr`` also
+checks ``node_modules/jsfxr`` at the repo root). Node.js is required
+either way. If neither location is available the synth-click
+fallback above is used and noted in the JSON record.
+
 Raw renders land in .conductor/evidence/sfx-raw/; shipped Ogg is
 produced by tools/audio_loudnorm.py.
 """

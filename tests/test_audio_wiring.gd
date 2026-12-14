@@ -140,6 +140,34 @@ func test_station_go_chimes_and_speaks_go() -> void:
 	station.free()
 
 
+func test_station_first_step_bonk_plays_after_go() -> void:
+	var station := _build_station()
+	if station == null:
+		return
+	station._lesson = {
+		"start_tile": Vector2i(0, 0),
+		"start_heading": ProgramExecutor.Heading.NORTH,
+		"path_tiles": [Vector2i(0, 0)],
+		"egg_tile": Vector2i(9, 9),
+		"log_tiles": [],
+	}
+	_press_go(station)
+	var sfx := _player(station, "Sfx")
+	assert_not_null(sfx, "GO must create the SFX player")
+	if sfx != null:
+		assert_true(sfx.stream == AudioBuses.CHIME_SFX, "GO must chime before the bonk")
+	var voice := _player(station, "Voice")
+	assert_not_null(voice, "GO must create the voice player")
+	if voice != null:
+		assert_true(voice.stream == AudioBuses.GO_VOICE, "GO must speak before the bonk")
+	station.advance_run(ProgramStation.STEP_DURATION)
+	if sfx != null:
+		assert_true(sfx.stream == AudioBuses.BONK_SFX, "the step-0 bonk must play after GO")
+	if voice != null:
+		assert_true(voice.stream == AudioBuses.BONK_VOICE, "the step-0 bonk must speak after GO")
+	station.free()
+
+
 func test_station_bonk_plays_bonk_sfx_and_voice() -> void:
 	var station := _build_station()
 	if station == null:

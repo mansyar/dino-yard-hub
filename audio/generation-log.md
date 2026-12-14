@@ -6,6 +6,7 @@ scripts (committed under `tools/`):
 
 - `tools/audio_generate_voice.py` — Kokoro core voice lines
 - `tools/audio_make_sfx.py` — SFX spike set (jsfxr accept + ffmpeg synth)
+- `tools/audio_make_music.py` — procedural music pads (hub/station loops)
 - `tools/audio_loudnorm.py` — trim + two-pass loudnorm to shipped Ogg
 
 Raw WAV renders are kept under `.conductor/evidence/` (gitignored)
@@ -132,8 +133,9 @@ under `.conductor/evidence/` (`ace-nodes-search.json`,
 
 ### Procedural pads
 
-Synth: `.conductor/evidence/music_make_pad.py` (numpy 2.4.2,
-Python 3.13.5). Each pad is a 64 s stereo 44.1 kHz loop: four 16 s
+Synth: `tools/audio_make_music.py` (committed in R1.T4 from the
+evidence-only `music_make_pad.py` probe; algorithm/params identical,
+numpy 2.4.2, Python 3.13.5). Each pad is a 64 s stereo 44.1 kHz loop: four 16 s
 chords with 4 s raised-cosine crossfades, segment envelopes placed
 on circular time so the loop seam crossfades exactly like the
 interior boundaries (complementary raised cosines sum to unity).
@@ -197,3 +199,10 @@ duplicate; Ogg Vorbis streams loop via `loop`/`loop_offset`).
   `input_i=-inf` below the 400 ms gate; `audio_loudnorm.py` falls
   back to RMS gain capped by peak headroom and records the padded
   reading as approximate.
+- jsfxr reproducibility (R1.T4): the shipped tick is jsfxr-generated
+  (see `tools/audio_make_sfx.py`). On a clean clone, install the
+  pinned package with `npm install jsfxr@1.4.1` into
+  `.conductor/evidence/jsfxr-probe/` (gitignored discovery path), or
+  set `JSFXR_DIR` to an existing jsfxr package directory containing
+  `sfxr.mjs` (Node.js required). Without either, `audio_make_sfx.py`
+  falls back to a synth click and says so in its JSON record.

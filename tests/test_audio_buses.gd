@@ -97,6 +97,10 @@ func test_ensure_player_creates_once_on_the_bus() -> void:
 	var second := AudioBuses.ensure_player(parent, &"Fx", AudioBuses.MUSIC_BUS)
 	assert_true(first == second, "ensure_player must reuse the existing player")
 	assert_eq(parent.get_child_count(), 1, "reuse must not stack duplicate players")
+	var third := AudioBuses.ensure_player(parent, &"Fx", AudioBuses.SFX_BUS)
+	assert_true(first == third, "reuse with another bus must keep the same player")
+	assert_eq(third.bus, "SFX", "reuse must apply the newly requested bus")
+	assert_eq(parent.get_child_count(), 1, "bus-changing reuse must not stack duplicates")
 	parent.free()
 
 
