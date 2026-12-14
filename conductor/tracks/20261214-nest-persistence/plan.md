@@ -161,12 +161,13 @@
 - **Covers:** FR-7 (readable baby motion) in hub settle mode; AC-8 hub re-playtest evidence (AC-8 as a whole stays pending-human-gate)
 - **Touches:** `scripts/baby_dino.gd`, `scripts/hub.gd` (only if the measurement shows hub-side spawning/placement contributes), `tests/test_baby_dino.gd`, `tests/test_hub_nest.gd`, `tools/walk_demo.gd` (hub-settle demo mode), `conductor/tracks/20261214-nest-persistence/verification/**`
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe && pwsh -NoProfile -Command "Test-Path builds\dino-yard-hub.exe"`
-- **Status:** in_progress (machine evidence; hub re-playtest pending)
+- **Status:** completed (machine evidence; hub re-playtest pending)
+- **Result:** hub jitter diagnosed as a Walk/Idle limit-cycle strobe — the settle target moved perpetually on its ellipse against the hard 0.08 m arrival test, so a caught-up baby flipped clips every frame (37.9–42.8 transitions/s, 1-frame dwells) while translation stayed smooth (0 clamped / 0 min-scale frames; yaw flips ≤0.17/s; single drive proven). H2/H3/H4/H5 refuted with numbers. Lever (settle only): hold one fixed waypoint on the same ellipse until arrival, idle ≥1.2 s, then pick the next waypoint — transitions 37.9–42.8 → 0.92–1.00/s, median idle dwell 0.0167 → 1.200 s, walk duty 40–43%, wander anchor 0.36–0.46 m. Follow speed 1.5, stride 2.0, follow hysteresis and R5 station staging untouched; R5 tests green. Checkpoint `66efb1a`; evidence `verification/phase-R6.md`; captures `verification/R6-hub-settle-*.mp4` + contact sheets. **AC-8 check #2 (station) stays dad-confirmed PASS; hub settle awaits dad's re-playtest — no verdict inferred.**
 
-- [ ] **R6.T1: Diagnose hub settle jitter** — covers: FR-7
-  - [ ] **R6.T1.1: Per-frame hub measurements per species (transitions, duty, speed/scale distribution, min-scale frames, yaw rate/sign flips, distance/crossings, advance vs SETTLE_SPEED·dt, settle-mode and overlap check); name the mechanism and chosen lever in phase-R6.md before code changes; capture before/after hub clips + contact sheets and a slow-mo/zoomed pass; record that R5's station fix is dad-confirmed**
-- [ ] **R6.T2: Apply smallest correct lever + verify** — covers: FR-7
-  - [ ] **R6.T2.1: Implement the diagnosed settle lever (no follow-speed/stride/station-staging changes, no R5 test regressions); add settle tests, weaken none; full chain + manifest gate + re-export with exe path/mtime; evidence updated**
+- [x] **R6.T1: Diagnose hub settle jitter** — covers: FR-7
+  - [x] **R6.T1.1: Per-frame hub measurements per species (transitions, duty, speed/scale distribution, min-scale frames, yaw rate/sign flips, distance/crossings, advance vs SETTLE_SPEED·dt, settle-mode and overlap check); name the mechanism and chosen lever in phase-R6.md before code changes; capture before/after hub clips + contact sheets and a slow-mo/zoomed pass; record that R5's station fix is dad-confirmed**
+- [x] **R6.T2: Apply smallest correct lever + verify** — covers: FR-7
+  - [x] **R6.T2.1: Implement the diagnosed settle lever (no follow-speed/stride/station-staging changes, no R5 test regressions); add settle tests, weaken none; full chain + manifest gate + re-export with exe path/mtime; evidence updated**
 
 <!--
 The primary appends after acceptance:
