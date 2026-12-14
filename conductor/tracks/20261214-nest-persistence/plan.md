@@ -57,13 +57,14 @@
 - **Depends on:** Phase 2
 - **Covers:** AC-8
 - **Touches:** `conductor/tracks/20261214-nest-persistence/verification/**`
-- **Verification:** Human gate — verdict sheet in `verification/phase-3.md` completed by dad+son play (no agent-command verification)
-- **Status:** blocked
+- **Verification:** Human gate - verdict sheet in `verification/phase-3.md` completed by dad+son play (no agent-command verification)
+- **Status:** verified (AC-8 pass, 2026-12-15)
 
-- [ ] **P3.T1: Dad+son playtest session** — covers: AC-8
-  - [ ] **P3.T1.1: Exported build: hatch discovery, follow clarity, nest babies after restart, verbatim child paraphrase; record verdict with evidence (any failing check as needs-work)**
-- **Result:** blocked — pending-human-gate (dad+son playtest, AC-8). Verdict sheet: conductor/tracks/20261214-nest-persistence/verification/phase-3.md
-- **First session (2026-12-14):** needs-work — dad verbatim: "the nest is good. i see the baby. but the baby is sliding, not walking". Nest placement/visibility pass; follow motion fails AC-8 check #2. Checks #1/#3/#4 and verbatim child words remain pending. Fix round R1 below; AC-8 stays pending-human-gate until dad+son re-playtest. R1 fix verified headlessly (checkpoint `4fb3739`, incl. dad's "baby size could be a bit larger too" addendum — runtime scales 0.216/1.35/0.208, ≈1.35 m); re-playtest pending.
+- [x] **P3.T1: Dad+son playtest session** - covers: AC-8
+  - [x] **P3.T1.1: Exported build: hatch discovery, follow clarity, nest babies after restart, verbatim child paraphrase; record verdict with evidence (any failing check as needs-work)**
+- **Result:** **pass** - AC-8 satisfied by real dad+son play across nine sessions on 2026-12-14/15 (R1-R6 fix rounds). Quoted verdicts, each with its build fingerprint: check #1 "yes"; check #2 station ("insside the program game, the baby is fine", R5 build `aa7b2a0`) + hub settle ("looks good now", R6 build `6dcd81f`); check #3 "yees"; check #4 "Yes, it hops"; baby size "Size is right now"; child's words "The baby is walking". No check inferred by an agent; no waiver needed.
+- **Checkpoint:** `ae931c9` (verdict sheet); final code checkpoint `66efb1a`
+- **Evidence:** `verification/phase-3.md` (verdict sheet), `verification/phase-R1.md`..`phase-R6.md` (fix rounds)
 
 ## Phase R1: Human-gate fix round 1 — baby walk gait (no sliding)
 

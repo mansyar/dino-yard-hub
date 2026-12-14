@@ -2,10 +2,11 @@
 
 - Track: `20261214-nest-persistence`
 - Phase: 3 (P3.T1) — **HARD HUMAN GATE**
-- Status: **pending-human-gate** — first session verdict below is
-  **needs-work** (fix round R1 in progress); AC-8 remains pending until a
-  re-playtest passes. No agent may fill in or infer a pass verdict; it must
-  come from real play by dad and son (or an explicit waiver from dad).
+- Status: **pass** — AC-8 satisfied by real dad+son play across nine
+  sessions on 2026-12-14/15 (R1-R6 fix rounds); every check carries dad's
+  quoted verdict with the build fingerprint it was judged on. No agent ever
+  filled in or inferred a verdict; the history of earlier needs-work
+  verdicts is kept at the bottom.
 - Date prepared: 2026-12-14
 - Branch: `t3/implement-nest-persistence-track`
 - Head at first session: `f25c24f` (Phase 2 accepted), exported build at
@@ -29,7 +30,7 @@
 | 1 | Hatch discovery: finishing a lesson visibly hatches a baby the child notices without being told | **pass** (dad, 2026-12-15) | Verbatim: **"yes"** — child noticed the baby appear without being told, on the R6 build (HEAD `eedfc26`; `builds/dino-yard-hub.exe` mtime 2026-12-15 01:07:39, 109,177,856 B). |
 | 2 | Follow clarity: in the station, it is obvious the baby is following the rex | **pass** (station run + hub settle, 2026-12-15) | **Station run — dad, R5 build (HEAD `aa7b2a0`, exe mtime 2026-12-15 00:45:12, 109,177,856 B): "insside the program game, the baby is fine."** **Hub settle — dad, R6 build (HEAD `6dcd81f`, exe mtime 2026-12-15 01:07:39, 109,177,856 B): "looks good now"** (the settle jitter he reported is resolved). Both parts of check #2 are dad-confirmed on real builds. Earlier history: first session sliding/gliding; R1 insufficient; R2 animation present but too fast; R3 still too fast; R4 no perceptible change; R5 fixed the station-run duty cycle (hysteresis + GO staging); R6 fixed the hub settle limit-cycle strobe. |
 | 3 | Nest babies after restart: quit, relaunch — the hatched baby is waiting settled in the nest corner | **pass** (dad, 2026-12-15) | Verbatim: **"yees"** — after an actual quit + relaunch the hatched baby was still settled in the nest corner (R6 build, HEAD `eedfc26`). |
-| 4 | Walk-up delight: walking up to a nest baby and pressing interact makes it hop/wiggle (bonus, record if tried) | **pass** (dad, 2026-12-15) | Verbatim: **"yes, it is walking"** — asked "does it hop/wiggle?", dad answered yes; his own words describe walking, so the hop/wiggle motion itself is not separately described. Recorded as stated, not reinterpreted; if the hop is not what he saw, he can say so and the hop gets a fix round. |
+| 4 | Walk-up delight: walking up to a nest baby and pressing interact makes it hop/wiggle (bonus, record if tried) | **pass** (dad, via control tower, 2026-12-15) | Re-asked explicitly because the earlier direct answer "yes, it is walking" described walking rather than the hop. Asked "When you walk up to a nest baby and press the button, does it actually hop/wiggle?" - answered verbatim: **"Yes, it hops"**. Judged on the R6 build (HEAD `eedfc26`; `builds/dino-yard-hub.exe` mtime 2026-12-15 01:07:39, 109,177,856 B). |
 
 ## First session verdict (dad, via control tower, 2026-12-14)
 
@@ -302,15 +303,45 @@ gate can close is the size confirmation and the child's verbatim paraphrase
 
 ### Child's own words (verbatim - do not paraphrase or clean up)
 
-Ask your son, after playing, something like "tell me what happened with the
-baby dinos" and write down exactly what he says:
+Asked for his paraphrase of what happened with the baby dinos (dad relayed
+the answer via the control tower, 2026-12-15):
 
-> _ pending _
+> "The baby is walking"
+
+## Last three gate items (dad, via control tower, 2026-12-15)
+
+Asked explicitly at the tower and answered:
+
+1. **Baby size** (the earlier "a bit larger too" addendum): asked "Is the
+   baby size right in the current build?" - answered verbatim:
+   **"Size is right now"**. Size addendum = **pass**.
+2. **AC-8 check #4 (walk-up delight):** re-asked because the earlier direct
+   answer described walking, not the hop the check asks for. Asked "When you
+   walk up to a nest baby and press the button, does it actually
+   hop/wiggle?" - answered verbatim: **"Yes, it hops"**. Check #4 = **pass**
+   on an answer that matches the check.
+3. **Child's own words:** answered with his words verbatim:
+   **"The baby is walking"** (recorded above, uncleaned). No waiver was
+   needed.
+
+Together with the eighth session (#1 "yes", #3 "yees") and check #2's two
+parts (station R5, hub R6), every AC-8 item now has dad's quoted verdict.
 
 ## Verdict (dad completes)
 
-- [ ] **pass** — AC-8 satisfied by the play session above
-- [x] **needs-work** — first session 2026-12-14: baby sliding instead of
+- [x] **pass** - AC-8 satisfied by real play on the exported build.
+      Completed **2026-12-15** after nine playtest sessions across
+      2026-12-14/15 (R1-R6 fix rounds). Every check carries dad's quoted
+      verdict with its build fingerprint: #1 "yes"; #2 station ("insside the
+      program game, the baby is fine", R5 build) + hub settle ("looks good
+      now", R6 build); #3 "yees"; #4 "Yes, it hops"; baby size "Size is
+      right now"; child's words "The baby is walking". No item is inferred.
+- [ ] **waived by dad** - not needed; the gate passed on play, no waiver
+      was requested or given.
+
+### History (each round's verdict, kept for the record)
+
+- **needs-work** - first session 2026-12-14: baby sliding instead of
       walking while following (fix round R1); second session 2026-12-14:
       still not walking with animation (fix round R2: Blender-authored walk
       cycles, checkpoint `b74a9f7`); third session 2026-12-14: animation
@@ -322,19 +353,16 @@ baby dinos" and write down exactly what he says:
       the program game, the baby is fine") but hub babies jitter (fix round
       R6: hub settle strobe diagnosed and fixed); seventh session 2026-12-15:
       R6 build hub settle PASS ("looks good now") - check #2 fully accepted;
-      AC-8 still open on #1/#3/#4, baby size, and the child's words
-- **2026-12-15 eighth session (direct):** #1 "yes" (pass), #3 "yees"
-      (pass), #4 "yes, it is walking" recorded verbatim (walk-up response
-      confirmed; the hop/wiggle itself not separately described). AC-8 open
-      only on the size confirmation and the child's words (or a dad waiver).
-- [ ] **waived by dad** — dad explicitly waives the playtest gate for this
-      track (reason: _ pending _)
+      eighth session 2026-12-15: #1 "yes", #3 "yees", #4 "yes, it is
+      walking"; ninth (final) 2026-12-15: #4 re-asked explicitly - "Yes, it
+      hops", size "Size is right now", child's words "The baby is walking".
 
-Session date: 2026-12-14 (first session, needs-work) - re-playtests
-2026-12-14 (R1-R4 builds) and 2026-12-15 (R5 station PASS, R6 hub PASS,
-R6 final-session checklist #1/#3/#4 answered)
-Played by: dad + son (eighth session 2026-12-15 answered #1/#3/#4; size and
-child's words still to record)
+Session dates: 2026-12-14 (sessions 1-4, needs-work rounds) and 2026-12-15
+(sessions 5-9: R5 station PASS, R6 hub PASS, checklist #1/#3/#4, size, and
+child's words)
+Played by: **dad + son**, across the multiple re-playtest rounds it took;
+verdicts relayed via the control tower (and directly in the implementation
+thread for the eighth session), quoted verbatim above.
 
 ## What happens next
 
