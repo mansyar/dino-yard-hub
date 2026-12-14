@@ -15,6 +15,7 @@
 
 - Dad-recorded core lines (primary) + **Kokoro-82M** (Apache-2.0, CPU) generated narration; optional dad-voice clone via local **Qwen3-TTS** (Apache-2.0) only if recorded coverage falls short.
 - SFX: **jsfxr** (unrestricted) for blips/pops + generated cartoon SFX where needed (Stable Audio Open local with CPU offload on the 8 GB GPU vs a one-month ElevenLabs burst — spike decides by ear).
+- *Spike findings (2026-12-14, track `20261214-nano-banana-sfx-spike`):* Tested Nano Banana spectrogram-to-WAV SFX via Antigravity + local Fast Griffin–Lim converter (`tools/spectrogram_to_audio.py`) + ffmpeg loudnorm across 4 candidate sounds archived under `assets/audio/sfx/spike-nanobanana/` and logged in `docs/audio-generation-log.md`. Dad ear gate dropped all 4 comparatively in favour of RM-9 audio (`20261214-audio-production`); no game wiring.
 - Music: **ACE-Step 1.5** (MIT, local) loop-edited in post. Rejected: Udio (unusable), F5-TTS/XTTS/TangoFlux/MMAudio (non-commercial weights), runtime cloud TTS, ElevenLabs free tier, any child-voice cloning/training.
 - Post (scripted ffmpeg in-repo): trim silence → two-pass loudnorm (**−18 LUFS** voice/SFX, −24 ambience/music bed, TP −1 dBTP) → mono one-shots → libvorbis Ogg; Godot loop offsets set manually. Conservative peaks/no harsh buzz for child safety. Per-file generation log (tool, version, date, licence) kept because hosted models retire.
 
@@ -33,7 +34,7 @@
 
 ## Rejected Alternatives
 
-- C# now; hand-placing kit places; web export in v1; track-latest Godot; SQLite/`.tres` saves; GUT; cloud/runtime audio.
+- C# now; hand-placing kit places; web export in v1; track-latest Godot; SQLite/`.tres` saves; GUT; cloud/runtime audio; Nano Banana spectrogram-to-WAV SFX (dropped vs RM-9 audio on 2026-12-14 ear gate).
 
 ## Upgrades & Maintenance
 

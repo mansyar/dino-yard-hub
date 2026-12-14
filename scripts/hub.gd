@@ -43,6 +43,9 @@ const NEST_GRID_COLS := 4
 const NEST_GRID_ORIGIN := Vector3(5.9, 0.0, 2.9)
 const NEST_GRID_SPACING := 1.7
 const BABY_INTERACT_RANGE := 3.0
+const MUSIC_PLAYER_NODE := "HubMusic"
+const SFX_PLAYER_NODE := "HubSfx"
+const VOICE_PLAYER_NODE := "HubVoice"
 
 var loader: PlacementsLoader
 var hub_loader: PlacementsLoader
@@ -57,9 +60,14 @@ var _nest_spots: Array[Vector3] = []
 var _nest_props: Array = []
 var _nest_built := false
 var _spawned := 0
+var _music_player: AudioStreamPlayer
+var _sfx_player: AudioStreamPlayer
+var _voice_player: AudioStreamPlayer
+var _spoken_door_word := ""
 
 
 func _ready() -> void:
+	AudioBuses.apply_buses()
 	build_hub()
 
 
@@ -118,6 +126,7 @@ func build_hub() -> int:
 	var trex := get_node_or_null(TREX_NODE)
 	if trex != null:
 		PlacementsLoader.apply_vertex_color_materials(trex)
+	_start_music()
 	_built = true
 	return _spawned
 
@@ -209,6 +218,7 @@ func refresh_door_highlights(player_position: Vector3) -> HubDoor:
 	var selected := selected_door_for(player_position)
 	for door in doors:
 		door.set_highlighted(door == selected)
+	_speak_selected_door(selected)
 	return selected
 
 
@@ -224,6 +234,8 @@ func interact_with_nearest_door(player_position: Vector3) -> bool:
 			get_tree().change_scene_to_file(HubDoor.STATION_SCENE_PATH)
 		return true
 	selected.trigger_wiggle()
+	_sfx_player = AudioBuses.ensure_player(self, SFX_PLAYER_NODE, AudioBuses.SFX_BUS)
+	AudioBuses.play_on(_sfx_player, AudioBuses.WIGGLE_SFX)
 	return true
 
 
@@ -337,6 +349,32 @@ func interact_with_nearest_baby(player_position: Vector3) -> bool:
 		return false
 	selected.hop()
 	return true
+
+
+func _start_music() -> void:
+	## Start the gentle hub pad loop on the Music bus. The stream is a
+	## looping copy so the shared preload keeps its default settings.
+	_music_player = AudioBuses.ensure_player(self, MUSIC_PLAYER_NODE, AudioBuses.MUSIC_BUS)
+	_music_player.stream = AudioBuses.make_looping(AudioBuses.HUB_PAD)
+	if is_inside_tree() and not _music_player.playing:
+		_music_player.play()
+
+
+func _speak_selected_door(selected: HubDoor) -> void:
+	## Speak the selected door's name once per selection change. The
+	## last spoken word resets when no door is in range, so walking
+	## away and back speaks the name again.
+	var word := "" if selected == null else selected.sign_word
+	if word == _spoken_door_word:
+		return
+	_spoken_door_word = word
+	if word == "":
+		return
+	var stream := AudioBuses.door_voice_stream(word)
+	if stream == null:
+		return
+	_voice_player = AudioBuses.ensure_player(self, VOICE_PLAYER_NODE, AudioBuses.VOICE_BUS)
+	AudioBuses.play_on(_voice_player, stream)
 
 
 func _collect_doors() -> void:
