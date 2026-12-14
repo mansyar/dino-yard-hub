@@ -2,10 +2,10 @@
 
 - **Track:** `20261214-nest-persistence` (feature)
 - **Branch:** `t3/implement-nest-persistence-track`
-- **Range:** `306a8bd49bd3b2d05f0499980cd87a9b53d385a3..cb1af11` (`-- . ':!conductor'`; phase-wise, large)
+- **Range:** `306a8bd49bd3b2d05f0499980cd87a9b53d385a3..2fdedb1` (`-- . ':!conductor'`; phase-wise, large)
 - **Date:** 2026-12-15
-- **Round:** 1
-- **Verdict:** **PASS WITH FINDINGS** (no Critical/High; three Medium/Low findings, strict mode fixes all before PR)
+- **Round:** 2 (round 1 findings fixed in Phase R7; delta re-review PASS)
+- **Verdict:** **PASS** (0 Critical, 0 High, 0 Medium, 0 Low open)
 
 ## Summary
 
@@ -27,6 +27,39 @@ warts around reset/save-failure semantics; F3 Low float truncation); since
 Reviewer: read-only subagent (`role: review`, same provider/model as the
 primary via `agents.reviewer: inherit`), 2026-12-15.
 
+## Round 2 — delta re-review (Phase R7)
+
+- **Range:** `c94c7aa..50ec260` (`-- . ':!conductor'`)
+- **Verdict:** **PASS** — all three findings resolved at the root cause, no new
+  findings, no weakened/deleted assertions, no scope creep.
+- **Evidence:** `verification/phase-R7.md`; code checkpoint `50ec260`;
+  integrated re-run `verification/integrated.md` (177/177 tests, 82.0% lines /
+  84.2% branches, manifest gate PASS 26 assets, export OK + exe assert).
+- **F1 resolved:** `SaveService._loaded_from_disk` is cleared by `_set_fresh`
+  (missing/corrupt/unwritable fallback) and set on a valid load and on a
+  successful save; `is_durable_profile()` drives `attach_save_service`, which
+  captures the flag before its loop and supersedes statics exactly when durable
+  (union-persist only for fresh/missing/unwritable). NFR-1 still holds: an
+  unwritable-from-start service is non-durable, so
+  `test_unwritable_save_service_keeps_in_session_unlock` is untouched and a
+  failed reset returns `false`. Test:
+  `test_reset_then_rebuild_does_not_resurrect_unlocked_lesson`.
+- **F2 resolved:** `hatch_following` gates only on mapped species and
+  `baby_count() < MAX_BABIES`, ignores the save boolean, spawns and hops; with
+  count < 12 a free spot always exists and `add_baby` appends before saving, so
+  spawn-without-record is unreachable and there is no double-record. Test:
+  `test_celebration_on_unwritable_profile_still_hatches_following_baby`.
+- **F3 resolved:** `_is_json_int` accepts ints and finite integral floats within
+  2^53−1 (`3.0` stays, `1.9`/`2.7`/`1.5` are rejected instead of truncated).
+  Tests: `test_non_integral_floats_are_dropped_on_load`,
+  `test_non_integral_schema_version_loads_fresh`.
+- **Pre-fix proof:** with the three scripts stashed the four new tests failed —
+  exactly 4 failed / 173 passed; post-fix 177/177 green.
+- **Unchanged:** `program_station.gd`, `test_program_station.gd`,
+  `project.godot`, export presets, manifests and every feel/movement constant
+  (0-line diff) — the fixes are data-layer only and change nothing the playtest
+  judged.
+
 ## Verification
 
 | Layer | Command | Result | Evidence |
@@ -46,16 +79,16 @@ so no application/test code changed after the integrated run.
 
 | Req | Status | Evidence (implementation → verification) |
 | --- | --- | --- |
-| FR-1 | covered (F2/F3 warts) | `scripts/save_service.gd` → `tests/test_save_service.gd` (missing/corrupt/truncated/newer/non-object → fresh; round-trip species+spots; save-on-change) |
+| FR-1 | covered (F3 fixed R7) | `scripts/save_service.gd` → `tests/test_save_service.gd` (missing/corrupt/truncated/newer/non-object/non-integral → fresh; round-trip species+spots; save-on-change) |
 | FR-2 | covered | `BabyDino.hatch_following` + LESSON_SPECIES → `tests/test_nest_persistence.gd` (hatch at egg, replay hatches again, follows rex); dad check #1/#2 |
 | FR-3 | covered | `Hub.load_saved_babies` → `tests/test_nest_persistence.gd::test_rebuild_restores_saved_babies_at_their_spots`, `tests/test_hub_nest.gd` |
 | FR-4 | covered | settle wander/dwell + hop → `tests/test_baby_dino.gd`, `tests/test_hub_nest.gd`; dad check #4 "Yes, it hops" |
 | FR-5 | covered | cap-12 → `tests/test_save_service.gd`, `tests/test_nest_persistence.gd::test_full_nest_blocks_station_hatch` (celebration runs, no baby) |
 | FR-6 | covered | `assets/polyfork/baby-dinosaurs/manifest.json` (3 measured species) → `tests/test_asset_probe.gd`, manifest gate |
 | FR-7 | covered | `scripts/baby_dino.gd` (~1.35 m) + Blender Walk clips → `tests/test_baby_dino.gd` (foot travel, cadence band, duty cycle) |
-| FR-8 | **partial — F1** | `SaveService.reset_profile` → `tests/test_save_service.gd` (data layer); in-process reset undone by union re-attach |
-| FR-9 | **partial — F1** | `ProgramCards` adopt/restart → `tests/test_program_cards.gd`; supersede-on-successful-load fails after in-process reset |
-| NFR-1 | covered (F2 wart) | save-service missing/corrupt/unwritable never crashes; hatch-under-save-failure tracked as F2 |
+| FR-8 | covered (F1 fixed R7) | `SaveService.reset_profile` → `tests/test_save_service.gd`, `tests/test_persistence_review_fix.gd` (durable reset supersedes statics on re-attach) |
+| FR-9 | covered (F1 fixed R7) | `ProgramCards` adopt/restart → `tests/test_program_cards.gd`, `tests/test_persistence_review_fix.gd`; supersede-on-successful-load now holds after an in-process reset |
+| NFR-1 | covered (F2 fixed R7) | save-service missing/corrupt/unwritable never crashes; hatch still spawns when the save fails |
 | NFR-2 | covered | temp `user://` profiles in all new tests; pre-existing hub/station test edits are isolation-only, zero assertion changes |
 | NFR-3 | covered | writes only in `add_baby`/`unlock_lesson`/`reset_profile`; `MAX_BABIES` caps loops |
 | NFR-4 | covered | `integrated.md` (173/173, 81.9%/84.1%); CI runs the same gates |
@@ -68,7 +101,7 @@ so no application/test code changed after the integrated run.
 | AC-6 | covered | phase-3 verdict sheet, 9 sessions, dad quotes |
 | AC-7 | covered | child verbatim `"The baby is walking"` |
 | AC-8 | covered | station (R5 build) + hub settle (R6 build) pass, no waiver; R1–R6 each machine-verified before re-test |
-| AC-9 | covered (F1 integration gap) | `test_reset_profile_persists_fresh_state` |
+| AC-9 | covered (F1 fixed R7) | `test_reset_profile_persists_fresh_state` + reset-then-rebuild review-fix test |
 | AC-10 | covered | `tests/test_program_cards.gd` restart simulation; per-entry fresh service |
 
 ## Findings
@@ -158,9 +191,11 @@ to a future playtest decision).
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | PASS WITH FINDINGS | 0 | 0 | 2 | 1 | F1 F2 F3 → Phase R7 |
+| 2 (delta) | PASS | 0 | 0 | 0 | 0 | F1 F2 F3 resolved (`50ec260`), no new findings |
 
 ## Doc sync
 
-`updated` — `tech-stack.md` Persistence note (commit `cb1af11`); `product.md`
+`updated` — `tech-stack.md` Persistence note (commit `cb1af11`) and the
+post-review integrated re-record for Phase R7 (commit `2fdedb1`); `product.md`
 "Delivered" bullet intentionally not added (product-doc changes require
 explicit user approval; offered at handoff).
