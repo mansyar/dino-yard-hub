@@ -170,6 +170,22 @@
 - [x] **R6.T2: Apply smallest correct lever + verify** — covers: FR-7
   - [x] **R6.T2.1: Implement the diagnosed settle lever (no follow-speed/stride/station-staging changes, no R5 test regressions); add settle tests, weaken none; full chain + manifest gate + re-export with exe path/mtime; evidence updated**
 
+## Phase R7: Review Fixes
+
+- **Goal:** Resolve review findings F1 (fork: `attach_save_service` union resurrects unlocks after an in-process `reset_profile`), F2 (hatch treats a failed save as nest-full and spawns nothing), F3 (`_is_json_int` truncates non-integral floats instead of rejecting them).
+- **Depends on:** Phase R6
+- **Covers:** F1, F2, F3
+- **Touches:** `scripts/save_service.gd`, `scripts/program_cards.gd`, `scripts/baby_dino.gd`, `tests/test_save_service.gd`, `tests/test_persistence_review_fix.gd` (new)
+- **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe && pwsh -NoProfile -Command "Test-Path builds\dino-yard-hub.exe"`
+- **Status:** pending
+
+- [ ] **R7.T1: Resolve F1 — durable-load supersedes session statics** — covers: F1
+  - [ ] **R7.T1.1: `SaveService` exposes whether the profile was loaded from a valid on-disk file; `ProgramCards.attach_save_service()` supersedes the statics exactly when durable (saved lessons only) and keeps union-persist for fresh/missing/unwritable profiles; test: unlock 2 via a station, `reset_profile()`, rebuild on the same path, assert locked and not re-persisted**
+- [ ] **R7.T2: Resolve F2 — hatch gates on real blockers, not save success** — covers: F2
+  - [ ] **R7.T2.1: `hatch_following` gates on mapped species + `baby_count() < MAX_BABIES`, ignores the save boolean (service logs it), spawns regardless; test: station celebration on an unwritable profile still records one in-memory baby and spawns one follower**
+- [ ] **R7.T3: Resolve F3 — integral-only JSON ints** — covers: F3
+  - [ ] **R7.T3.1: `_is_json_int` accepts `int` or an integral float only; sanitize test drops `nest_spot` 2.7 / lesson 1.5 while still accepting `3.0`**
+
 <!--
 The primary appends after acceptance:
 **Result:** verified
