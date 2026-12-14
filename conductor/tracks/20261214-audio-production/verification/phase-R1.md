@@ -59,3 +59,13 @@
 - Full-range diff vs base touches only the allowed files: `scripts/program_station.gd`, `scripts/audio_buses.gd`, `tests/test_audio_wiring.gd`, `tests/test_audio_buses.gd`, `tools/audio_loudnorm.py`, `tools/audio_make_music.py`, `tools/audio_make_sfx.py`, `audio/generation-log.md` (8 files, +218/-14 before this evidence file).
 - Untracked `*.png.import` sidecars from the godot import step were left uncommitted, per brief.
 - No commits pushed or merged; branch remains `t3/audio-production-phase3-gate` for the conductor to integrate.
+
+## Primary Verification
+
+Primary independently verified (2026-12-14) and squashed R1 to checkpoint `a885e65`:
+
+- Code inspection: F1 diff (`_begin_step` suppresses bonk at index 0; `_complete_step` fires bonk at index 0 only; later-step timing unchanged, no double-fire); F2 diff (short path loops on `analyze()["input_tp"]`; post-loop hard exit at `tools/audio_loudnorm.py:224-231` returns 1 before any record); F3 one-liner `existing.bus = String(bus_name)`.
+- Guard unit re-run by primary: `GUARD_UNIT_PASS`, `main()` returns 1 with the cap-exceeded message.
+- Exact `verify_phase` chain re-run by primary: lint clean, format clean (35 files), **139 passed**, coverage 86.2% lines / 85.5% branches, import exit 0, Windows export exit 0 (exe present, fresh timestamp).
+- `phase_guard.py --phase R1 --phase-base 5ae8d39`: committed files all within Touches, no state/secret violations, `can_squash: true`; only blocker was untracked import byproducts (cleaned before squash).
+- No shipped audio changed in R1 (diff name-only confirms).
