@@ -92,13 +92,16 @@
 - **Covers:** FR-7; AC-8 check #2 fix evidence only (verdict still requires dad+son re-playtest)
 - **Touches:** `assets/polyfork/baby-dinosaurs/*.glb`, `assets/polyfork/baby-dinosaurs/manifest.json`, `scripts/baby_dino.gd`, `tests/test_baby_dino.gd`
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe`
-- **Status:** in_progress
+- **Status:** verified (machine evidence; AC-8 verdict pending dad+son re-playtest)
 
-- [ ] **R2.T1: Blender walk-cycle authoring and Godot playback sync** — covers: FR-7
-  - [ ] **R2.T1.1: In Blender (MCP/bpy), inspect each baby GLB's armature/bones/actions; author a real walk cycle (rigging if the existing rig/clip is unusable), export GLBs with the animation, re-measure in Godot and update manifest size/tris/rig_notes if geometry changed (licence/credit unchanged)**
-  - [ ] **R2.T1.2: Ensure Godot plays the authored Walk clip speed-matched to actual follow/settle ground speed (reuse R1 calibration if compatible); keep R1 size, hatch, follow targeting, nest, persistence, cap unchanged**
-- [ ] **R2.T2: Walk evidence and full verification** — covers: FR-7
-  - [ ] **R2.T2.1: Tests proving the authored clip animates the baby while moving (bone/pose change over time, cadence matched); capture walking evidence (frames/clip) from the exported build into verification/; full chain + manifest gate + re-export**
+- [x] **R2.T1: Blender walk-cycle authoring and Godot playback sync** — covers: FR-7
+  - [x] **R2.T1.1: In Blender (MCP/bpy), inspect each baby GLB's armature/bones/actions; author a real walk cycle (rigging if the existing rig/clip is unusable), export GLBs with the animation, re-measure in Godot and update manifest size/tris/rig_notes if geometry changed (licence/credit unchanged)**
+  - [x] **R2.T1.2: Ensure Godot plays the authored Walk clip speed-matched to actual follow/settle ground speed (reuse R1 calibration if compatible); keep R1 size, hatch, follow targeting, nest, persistence, cap unchanged**
+- [x] **R2.T2: Walk evidence and full verification** — covers: FR-7
+  - [x] **R2.T2.1: Tests proving the authored clip animates the baby while moving (bone/pose change over time, cadence matched); capture walking evidence (frames/clip) from the exported build into verification/; full chain + manifest gate + re-export**
+- **Result:** verified (machine) — new Blender-authored 24-frame/1.000 s Walk cycles on all 3 species (diagonal gait quadrupeds, alternating biped; Idle/Run intact), GLBs re-exported pose-only (geometry/weights untouched, manifest sizes/tris/credits unchanged, rig_notes updated; manifest gate PASS). Godot playback proven correct headless through the real BabyDino path — root cause was baby-scale clip amplitude + cadence strobe, not binding, so `baby_dino.gd` is unchanged and R1 calibration now runs against the 1.0 s clips (FOLLOW speed_scale ≈2.22). New regression test `test_walk_pose_moves_leg_bones_while_following` fails if Walk ever stops moving legs. Full chain green + exe re-exported. Deviation: exported station-run frame sequence not captured (synthetic keyboard input could not drive the exported build in the agent session) — Blender stills + in-engine pose measurements stand as machine evidence.
+**Checkpoint:** b74a9f7
+**Evidence:** conductor/tracks/20261214-nest-persistence/verification/phase-R2.md
 
 <!--
 The primary appends after acceptance:

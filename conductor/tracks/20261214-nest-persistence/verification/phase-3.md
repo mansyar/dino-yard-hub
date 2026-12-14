@@ -80,6 +80,37 @@ stay truthful (re-measure if geometry changes; licence/credit unchanged;
 manifest_verify must pass). Checks #1/#3/#4, the size verdict, and the
 child's verbatim words remain **pending** — not inferred from this statement.
 
+## Fix round 2 evidence (Blender walk cycles, machine, 2026-12-14)
+
+Response to the second-session verdict above. In Blender (MCP/bpy) each
+baby species' rig was inspected and a new Walk cycle authored pose-only:
+24 frames @ 24 fps = 1.000 s seamless loop, diagonal gait (triceratops,
+stegosaurus) / alternating hind legs with counter-swinging arms
+(compsognathus), generous leg swing + foot lift, hips bob, head
+counter-bob, tail sway. Idle/Run actions intact; mesh, weights, and
+armature untouched; GLBs re-exported to their original paths; manifest
+`rig_notes` updated (measured sizes, triangles, credits and licence
+unchanged; `manifest_verify` PASS, 26 assets). Evidence:
+`verification/phase-R2.md`, stills `R2-blender-walk-triceratops.png` /
+`R2-blender-walk-compsognathus.png`.
+
+Diagnosis: the Godot AnimationPlayer binding was correct (proven headless
+through the real `BabyDino` path) — the old clips at baby scale swung too
+little (foot lift 0.03–0.07 m) while cadence calibration ran them at up to
+5.33×, which read as sliding. New clips at baby scale: foot fore/aft
+travel 0.24–0.43 m, lift 0.087–0.20 m; FOLLOW `speed_scale` ≈ 2.22 (R1
+calibration against the 1.0 s clips). New regression test
+`test_walk_pose_moves_leg_bones_while_following` fails if Walk ever stops
+moving the legs. Full verify chain green (166/166 tests, coverage 87.5%),
+`builds/dino-yard-hub.exe` re-exported. Recorded deviation: an exported
+station-run frame sequence could not be driven by synthetic keyboard input
+in the agent session, so the Blender stills plus the in-engine pose
+measurements/test stand as the machine evidence. Checkpoint `b74a9f7`.
+
+AC-8 check #2 remains **needs-work pending dad+son re-playtest** of the new
+build. Checks #1/#3/#4, the size verdict, and the child's verbatim words
+remain **pending** — not inferred.
+
 ## Child's own words (verbatim — do not paraphrase or clean up)
 
 Ask your son, after playing, something like "tell me what happened with the
@@ -91,7 +122,9 @@ baby dinos" and write down exactly what he says:
 
 - [ ] **pass** — AC-8 satisfied by the play session above
 - [x] **needs-work** — first session 2026-12-14: baby sliding instead of
-      walking while following (fix round R1; see above)
+      walking while following (fix round R1); second session 2026-12-14:
+      still not walking with animation (fix round R2: Blender-authored walk
+      cycles, checkpoint `b74a9f7`; awaiting re-playtest)
 - [ ] **waived by dad** — dad explicitly waives the playtest gate for this
       track (reason: _ pending _)
 
