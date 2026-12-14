@@ -27,7 +27,7 @@
 | # | Check | Result (pass / needs-work) | Notes |
 |---|-------|----------------------------|-------|
 | 1 | Hatch discovery: finishing a lesson visibly hatches a baby the child notices without being told | _ pending _ | |
-| 2 | Follow clarity: in the station, it is obvious the baby is following the rex | **pass** (station run only, 2026-12-15) | **Dad, R5 build (HEAD `aa7b2a0`, exe 2026-12-15 00:45:12): "insside the program game, the baby is fine."** Earlier history: first session sliding/gliding; R1 insufficient; R2 animation present but too fast; R3 still too fast; R4 no perceptible change; R5 fixed the station-run duty cycle (hysteresis + GO staging) and dad confirmed the station behaviour. Check #2 accepted on the station run; the same session reported a **new hub-only defect** (settle jitter) recorded below — fix round R6. |
+| 2 | Follow clarity: in the station, it is obvious the baby is following the rex | **pass** (station run + hub settle, 2026-12-15) | **Station run — dad, R5 build (HEAD `aa7b2a0`, exe mtime 2026-12-15 00:45:12, 109,177,856 B): "insside the program game, the baby is fine."** **Hub settle — dad, R6 build (HEAD `6dcd81f`, exe mtime 2026-12-15 01:07:39, 109,177,856 B): "looks good now"** (the settle jitter he reported is resolved). Both parts of check #2 are dad-confirmed on real builds. Earlier history: first session sliding/gliding; R1 insufficient; R2 animation present but too fast; R3 still too fast; R4 no perceptible change; R5 fixed the station-run duty cycle (hysteresis + GO staging); R6 fixed the hub settle limit-cycle strobe. |
 | 3 | Nest babies after restart: quit, relaunch — the hatched baby is waiting settled in the nest corner | _ pending _ | |
 | 4 | Walk-up delight: walking up to a nest baby and pressing interact makes it hop/wiggle (bonus, record if tried) | _ pending _ | |
 
@@ -247,6 +247,37 @@ the hub judgeable captures: `verification/phase-R6.md`, `R6-hub-settle-*.mp4`
 plus contact sheets. **Awaiting dad's hub-only re-playtest — AC-8 stays
 pending-human-gate on checks #1/#3/#4, size verdict, and child's words.**
 
+## Seventh session verdict (dad, via control tower, 2026-12-15)
+
+Dad's verdict on the R6 build (worktree head `6dcd81f`; exe
+`builds/dino-yard-hub.exe` mtime 2026-12-15 01:07:39, 109,177,856 B) after
+the hub-settle fix. Recorded verbatim:
+
+> "looks good now"
+
+Judgement: **AC-8 check #2 hub/settle portion = PASS** — the settle jitter
+he reported ("in hub, they look jittering") is resolved, so check #2 stands
+fully pass (station run accepted on the R5 build, hub settle accepted on the
+R6 build). AC-8 **as a whole remains pending-human-gate**: nothing here is
+evidence for check #1 (hatch discovery), check #3 (nest baby after restart;
+requires a real quit + relaunch), check #4 (walk-up hop/wiggle), the baby
+size addendum, or the child's own words — none of those are inferred from
+"looks good now".
+
+## Final-session checklist (still open — what dad+son's last session covers)
+
+1. **#1 Hatch discovery** — finish a lesson and see whether the child
+   notices the baby appear *without being told*.
+2. **#3 Persistence after restart** — this one needs an **actual quit and
+   relaunch**: after relaunch, the hatched baby should still be settled in
+   the nest corner.
+3. **#4 Walk-up delight** — walk up to a nest baby and press interact; does
+   it hop/wiggle?
+4. **Baby size** — dad asked earlier for "a bit larger too"; confirm the
+   current build's baby size reads right at hub/station camera distance.
+5. **Child's own words** — ask something like "tell me what happened with
+   the baby dinos" and write his paraphrase verbatim below.
+
 ## Child's own words (verbatim — do not paraphrase or clean up)
 
 Ask your son, after playing, something like "tell me what happened with the
@@ -265,12 +296,18 @@ baby dinos" and write down exactly what he says:
       2026-12-14: R3 build re-playtest still far too fast (fix round R4:
       diagnose first, then fix); fifth session 2026-12-15: R4 build shows
       no perceptible speed difference (fix round R5: diagnose first, then
-      fix; awaiting re-playtest)
+      fix); sixth session 2026-12-15: R5 build station run PASS ("insside
+      the program game, the baby is fine") but hub babies jitter (fix round
+      R6: hub settle strobe diagnosed and fixed); seventh session 2026-12-15:
+      R6 build hub settle PASS ("looks good now") — check #2 fully accepted;
+      AC-8 still open on #1/#3/#4, baby size, and the child's words
 - [ ] **waived by dad** — dad explicitly waives the playtest gate for this
       track (reason: _ pending _)
 
-Session date: 2026-12-14 (first session, needs-work)
-Played by: dad + son
+Session date: 2026-12-14 (first session, needs-work) — re-playtests
+2026-12-14 (R1–R4 builds) and 2026-12-15 (R5 station PASS, R6 hub PASS)
+Played by: dad + son (final session still to come for #1/#3/#4, size,
+child's words)
 
 ## What happens next
 
