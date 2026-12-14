@@ -57,17 +57,16 @@ func test_gait_calibration_helpers() -> void:
 		BabyDino.TARGET_MAX_DIMENSION_M,
 		0.001
 	)
-	# speed_scale = clip_length * ground_speed / stride_length.
-	assert_almost_eq(BabyDino.calibrated_walk_speed_scale(1.4, 3.0, 1.35), 3.111, 0.01)
-	assert_almost_eq(BabyDino.calibrated_walk_speed_scale(0.8, 3.0, 1.35), 1.778, 0.01)
-	assert_almost_eq(BabyDino.calibrated_walk_speed_scale(2.4, 3.0, 1.35), 5.333, 0.01)
-	assert_almost_eq(BabyDino.calibrated_walk_speed_scale(2.4, 0.8, 1.35), 1.422, 0.01)
+	# speed_scale = clip_length * ground_speed / stride_length. The
+	# R2 Blender-authored Walk clips are 1.0 s on every species.
+	assert_almost_eq(BabyDino.calibrated_walk_speed_scale(1.0, 3.0, 1.35), 2.222, 0.01)
+	assert_almost_eq(BabyDino.calibrated_walk_speed_scale(1.0, 0.8, 1.35), 0.593, 0.01)
 	# Unusable inputs fall back to the authored cadence; extremes clamp.
 	assert_almost_eq(BabyDino.calibrated_walk_speed_scale(0.0, 3.0, 1.35), 1.0, 0.001)
-	assert_almost_eq(BabyDino.calibrated_walk_speed_scale(1.4, 0.0, 1.35), 1.0, 0.001)
-	assert_almost_eq(BabyDino.calibrated_walk_speed_scale(1.4, 3.0, 0.0), 1.0, 0.001)
+	assert_almost_eq(BabyDino.calibrated_walk_speed_scale(1.0, 0.0, 1.35), 1.0, 0.001)
+	assert_almost_eq(BabyDino.calibrated_walk_speed_scale(1.0, 3.0, 0.0), 1.0, 0.001)
 	assert_almost_eq(
-		BabyDino.calibrated_walk_speed_scale(2.4, 3.0, 0.1), BabyDino.MAX_WALK_SPEED_SCALE, 0.001
+		BabyDino.calibrated_walk_speed_scale(1.0, 3.0, 0.1), BabyDino.MAX_WALK_SPEED_SCALE, 0.001
 	)
 
 
@@ -108,12 +107,12 @@ func test_follow_closes_distance_and_turns_toward_target() -> void:
 
 func test_follow_walk_cadence_matches_ground_speed() -> void:
 	var root := _make_root()
-	# Manifested Walk clip lengths (phase 1), used as the independent
-	# expectation for the runtime clip lengths.
+	# Walk clip lengths: the R2 Blender-authored cycles are 24
+	# frames @ 24 fps = 1.0 s on every species.
 	var clip_expectations := {
-		"triceratops-base": 1.4,
-		"compsognathus-base": 0.8,
-		"stegosaurus-base": 2.4,
+		"triceratops-base": 1.0,
+		"compsognathus-base": 1.0,
+		"stegosaurus-base": 1.0,
 	}
 	for species in clip_expectations:
 		var baby := _make_baby(root, species, Vector3.ZERO)
@@ -190,6 +189,72 @@ func test_follow_walk_cadence_matches_ground_speed() -> void:
 		assert_almost_eq(visual.rotation.x, 0.0, 0.001)
 
 
+func test_walk_pose_moves_leg_bones_while_following() -> void:
+	# R2 regression guard: the played Walk clip must actually drive
+	# the leg bones through visible fore/aft swing and foot lift in
+	# baby-local space (dad session 2: the old clips moved feet only
+	# ~0.16 m fore/aft with ~0.04 m lift at baby scale, which read as
+	# sliding). Thresholds sit below the measured R2 travels
+	# (0.24-0.43 m fore/aft, 0.087-0.20 m lift) with margin, and above
+	# the old clips' baby-scale lift, so a static or faded-out Walk
+	# fails here.
+	var root := _make_root()
+	for species in ["triceratops-base", "compsognathus-base", "stegosaurus-base"]:
+		var baby := _make_baby(root, species, Vector3.ZERO)
+		var target := Node3D.new()
+		root.add_child(target)
+		target.position = Vector3(30.0, 0.0, 0.0)
+		baby.set_follow_target(target)
+		for i in 5:
+			baby.step_behavior(0.05)
+		assert_true(baby.is_moving(), "%s should be moving" % species)
+		assert_eq(baby.current_clip_name(), "Walk")
+		var visual := baby.get_node("Visual") as Node3D
+		var player := _find_animation_player(visual)
+		assert_true(player != null, "%s has an AnimationPlayer" % species)
+		var skeleton: Skeleton3D = null
+		for node in visual.find_children("*", "Skeleton3D", true, false):
+			skeleton = node as Skeleton3D
+		assert_true(skeleton != null, "%s has a Skeleton3D" % species)
+		if player == null or skeleton == null:
+			continue
+		var clip_len: float = player.get_animation("Walk").length
+		var foot_bones: Array[String] = []
+		for bone_index in range(skeleton.get_bone_count()):
+			var bone_name := str(skeleton.get_bone_name(bone_index))
+			if "Foot" in bone_name:
+				foot_bones.append(bone_name)
+		assert_gt(foot_bones.size(), 0, "%s has foot bones" % species)
+		var inv: Transform3D = baby.global_transform.affine_inverse()
+		var min_y := {}
+		var max_y := {}
+		var min_z := {}
+		var max_z := {}
+		for b in foot_bones:
+			min_y[b] = INF
+			max_y[b] = -INF
+			min_z[b] = INF
+			max_z[b] = -INF
+		for k in 9:
+			player.seek(clip_len * float(k) / 8.0, true)
+			skeleton.force_update_all_bone_transforms()
+			for b in foot_bones:
+				var pose_index := skeleton.find_bone(b)
+				var global_pos: Vector3 = (
+					skeleton.global_transform * skeleton.get_bone_global_pose(pose_index).origin
+				)
+				var local_pos: Vector3 = inv * global_pos
+				min_y[b] = minf(float(min_y[b]), local_pos.y)
+				max_y[b] = maxf(float(max_y[b]), local_pos.y)
+				min_z[b] = minf(float(min_z[b]), local_pos.z)
+				max_z[b] = maxf(float(max_z[b]), local_pos.z)
+		for b in foot_bones:
+			var fore_aft: float = float(max_z[b]) - float(min_z[b])
+			var lift: float = float(max_y[b]) - float(min_y[b])
+			assert_gt(fore_aft, 0.18, "%s %s fore/aft travel %.3f m" % [species, b, fore_aft])
+			assert_gt(lift, 0.055, "%s %s lift travel %.3f m" % [species, b, lift])
+
+
 func test_settle_cadence_matches_slower_ground_speed() -> void:
 	var root := _make_root()
 	var anchor := Vector3(2.0, 0.0, 2.0)
@@ -217,8 +282,8 @@ func test_settle_cadence_matches_slower_ground_speed() -> void:
 		if float(snap["ground_speed_m_s"]) > 0.7:
 			saw_full_speed_step = true
 			# At the full 0.8 m/s SETTLE speed the stegosaurus Walk
-			# scale is ~1.42, well below its ~5.33 FOLLOW scale.
-			assert_lt(float(snap["walk_speed_scale"]), 2.0)
+			# scale is ~0.59, well below its ~2.22 FOLLOW scale.
+			assert_lt(float(snap["walk_speed_scale"]), 1.0)
 		y_min = minf(y_min, visual.position.y)
 		y_max = maxf(y_max, visual.position.y)
 	assert_true(saw_full_speed_step)
