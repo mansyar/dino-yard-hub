@@ -25,7 +25,7 @@
   - [x] **P1.T3.1: ProgramCards adopts saved unlocks on load and saves on change; restart-simulation test (AC-10)**
 - **Result:** verified
 - **Checkpoint:** `1e7f756`
-- **Evidence:** conductor/tracks/20261214-nest-persistence/verification/phase-1.md
+- **Evidence:** conductor/archive/20261214-nest-persistence/verification/phase-1.md
 - **Deviations accepted:** `tools/manifest_verify.gd` MANIFEST_PATHS and `tests/test_asset_probe.gd` counts (brief-allowed); GLB/`.import`/`.uid` companions of in-Touches files.
 
 ## Phase 2: Hatch, follow, settle, and the hub nest corner
@@ -48,7 +48,7 @@
   - [x] **P2.T4.1: Restart-persistence and seeded-cap tests; exported-build smoke with seeded save and capture evidence (AC-3, AC-5)**
 - **Result:** verified
 - **Checkpoint:** `1b72a72`
-- **Evidence:** conductor/tracks/20261214-nest-persistence/verification/phase-2.md
+- **Evidence:** conductor/archive/20261214-nest-persistence/verification/phase-2.md
 - **Deviations accepted:** hatch/step statics in `BabyDino` (station line/method budgets); temp-profile isolation in pre-existing hub tests; `tests/test_nest_persistence.gd` outside Touches globs; capture artifacts excluded from the phase squash and committed with this state commit (guard state-file rule).
 
 ## Phase 3: Dad+son playtest hard gate
@@ -56,7 +56,7 @@
 - **Goal:** AC-8 verdict recorded from real play on the exported build; the track stops at this human gate until the verdict (or fix round) is recorded.
 - **Depends on:** Phase 2
 - **Covers:** AC-8
-- **Touches:** `conductor/tracks/20261214-nest-persistence/verification/**`
+- **Touches:** `conductor/archive/20261214-nest-persistence/verification/**`
 - **Verification:** Human gate - verdict sheet in `verification/phase-3.md` completed by dad+son play (no agent-command verification)
 - **Status:** verified (AC-8 pass, 2026-12-15)
 
@@ -82,7 +82,7 @@
   - [x] **R1.T2.1: Headless tests for walk state/cadence while moving, idle at rest, clip-less fallback, and the new baby scale; re-export builds/dino-yard-hub.exe**
 - **Result:** verified (headless FR-7 fix evidence; AC-8 check #2 verdict pending re-playtest)
 - **Checkpoint:** `4fb3739`
-- **Evidence:** conductor/tracks/20261214-nest-persistence/verification/phase-R1.md
+- **Evidence:** conductor/archive/20261214-nest-persistence/verification/phase-R1.md
 - **Deviations accepted:** consolidated `gait_snapshot()` accessor (lint public-method budget); hop test parks baby idle (overlay correctness).
 - **Second session (2026-12-14):** needs-work — dad verbatim: "the baby is not walking with animation. use blender MCP to rig and make baby animation". R1 cadence/scale fix insufficient; AC-8 check #2 remains needs-work. User-directed fix round R2 below. Checks #1/#3/#4, size verdict, and verbatim child words remain pending.
 
@@ -102,7 +102,7 @@
   - [x] **R2.T2.1: Tests proving the authored clip animates the baby while moving (bone/pose change over time, cadence matched); capture walking evidence (frames/clip) from the exported build into verification/; full chain + manifest gate + re-export**
 - **Result:** verified (machine) — new Blender-authored 24-frame/1.000 s Walk cycles on all 3 species (diagonal gait quadrupeds, alternating biped; Idle/Run intact), GLBs re-exported pose-only (geometry/weights untouched, manifest sizes/tris/credits unchanged, rig_notes updated; manifest gate PASS). Godot playback proven correct headless through the real BabyDino path — root cause was baby-scale clip amplitude + cadence strobe, not binding, so `baby_dino.gd` is unchanged and R1 calibration now runs against the 1.0 s clips (FOLLOW speed_scale ≈2.22). New regression test `test_walk_pose_moves_leg_bones_while_following` fails if Walk ever stops moving legs. Full chain green + exe re-exported. Deviation: exported station-run frame sequence not captured (synthetic keyboard input could not drive the exported build in the agent session) — Blender stills + in-engine pose measurements stand as machine evidence.
 **Checkpoint:** b74a9f7
-**Evidence:** conductor/tracks/20261214-nest-persistence/verification/phase-R2.md
+**Evidence:** conductor/archive/20261214-nest-persistence/verification/phase-R2.md
 
 ## Phase R3: Human-gate fix round 3 — calm the baby walk cadence
 
@@ -119,7 +119,7 @@
   - [x] **R3.T2.1: Update/extend tests (FOLLOW cadence band asserted, pose-change test kept green); full chain + manifest gate + re-export; evidence with before/after cadence table**
 - **Result:** verified (machine) — single constant `STRIDE_FRACTION_OF_BODY_LENGTH` 1.0 → 2.0 in `scripts/baby_dino.gd` (stride ~1.35 m → ~2.7 m), slowing both the R1 clip calibration and the distance-locked gait overlay together: FOLLOW cadence 2.219/2.227/2.222 → 1.109/1.113/1.111 cycles/s (inside the 1.0–1.3 band, now asserted by test), overlay bob peaks ~4.44/s → ~2.22/s, SETTLE 0.59 → ~0.30 cycles/s (recorded honestly). R2 clips, ground speeds, sizes, hatch/nest/persistence/cap unchanged. Tradeoff: ~2 body lengths per Walk cycle at FOLLOW (more foot-slip) traded for a calm readable step — dad+son re-playtest judges. Full chain green + exe re-exported (primary rerun).
 **Checkpoint:** 0bb1d19
-**Evidence:** conductor/tracks/20261214-nest-persistence/verification/phase-R3.md
+**Evidence:** conductor/archive/20261214-nest-persistence/verification/phase-R3.md
 
 ## Phase R4: Human-gate fix round 4 — diagnose why stepping still reads fast, then fix
 
@@ -136,14 +136,14 @@
   - [x] **R4.T2.1: State diagnosis + chosen lever in evidence first; implement; update tests honestly (no weakening); full chain + manifest gate + re-export; evidence phase-R4.md**
 - **Result:** verified (machine) — diagnosis first, written before the fix: dad provably ran the R3 build (behavioral `--main-pack` pck probe read STRIDE_FRACTION=2.0); headline cadence honest (clip 1.10–1.11 cycles/s, no double-driving found) but visible event rate 2–4× headline (hips bounce 2.33/s, quadruped footfalls 4.44/s, overlay bob stacked at 2.22/s) riding an unchanged 3.0 m/s translation = 2.22 body-lengths/s on a ~1.35 m baby (rex: 0.43/s) — the one quantity R3 never touched. Chosen lever: `FOLLOW_SPEED` 3.0 → 1.5 m/s (one constant; distance-locked calibration halves clip 0.56/s, bob peaks ~1.11/s, hips ~1.11/s, footfalls 2.22/s quad, translation 1.11 body-lengths/s; stride/slip unchanged). Known cost: babies trail rex bursts ~1.65 m/tile, closing in planning time — re-playtest judges. Full chain green + exe re-exported and fingerprinted (primary rerun).
 **Checkpoint:** f4f5969
-**Evidence:** conductor/tracks/20261214-nest-persistence/verification/phase-R4.md
+**Evidence:** conductor/archive/20261214-nest-persistence/verification/phase-R4.md
 
 ## Phase R5: Human-gate fix round 5 — diagnose why R4 was imperceptible, then fix
 
 - **Goal:** Dad re-playtested the R4 build: "honestly i dont see the difference on the animation speed" — check #2 needs-work again even though measured cadence halved (clip 1.11 → 0.56 cycles/s). Diagnose first with evidence: (1) prove the R3-vs-R4 delta by reading values out of both shipped exes/pcks (follow_speed, stride fraction, derived triceratops speed_scale, resolved Walk clip name/length); (2) explain the perception from the station-run duty cycle (Walk vs Idle fraction, Walk/Idle transitions per tile, arrival-band clamping collapsing ground speed toward MIN_WALK_SPEED_SCALE, clamp strobe); (3) give dad judgeable artifacts — a deterministic ~10 s continuous-walk demo at shipped settings, an R3-vs-R4 A/B of the same 10 s, and a 0.25x slow-motion pass with a visible frame counter, all saved under verification/; (4) then pick the smallest correct lever (hysteresis with separate enter/stop distances if the arrival band strobes — not another blind slowdown; the calibration path if the clip cadence genuinely never halved) and write the diagnosis in `verification/phase-R5.md` BEFORE changing code.
 - **Depends on:** Phase 2, R1, R2, R3, R4
 - **Covers:** FR-7; AC-8 check #2 fix evidence only (verdict still requires dad+son re-playtest)
-- **Touches:** `scripts/baby_dino.gd`, `tests/test_baby_dino.gd`, `tools/walk_demo.gd` (new, diagnostic only — not game code), `conductor/tracks/20261214-nest-persistence/verification/**` (demo/A-B/slow-mo captures + phase-R5.md)
+- **Touches:** `scripts/baby_dino.gd`, `tests/test_baby_dino.gd`, `tools/walk_demo.gd` (new, diagnostic only — not game code), `conductor/archive/20261214-nest-persistence/verification/**` (demo/A-B/slow-mo captures + phase-R5.md)
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe && pwsh -NoProfile -Command "Test-Path builds\dino-yard-hub.exe"`
 - **Status:** verified (machine evidence; AC-8 verdict pending dad+son re-playtest)
 
@@ -153,14 +153,14 @@
   - [x] **R5.T2.1: Implement the diagnosed lever (hysteresis or calibration fix — no blind slowdown); add tests for the new diagnostic path, weaken none; full chain + manifest gate + re-export with exe path/mtime; evidence updated**
 - **Result:** verified (machine) — diagnosis written first, before any game-code change: the R3/R4 shipped pcks really do carry the halved cadence (1.109 → 0.555 cycles/s at follow_speed 3.0 → 1.5, stride 2.0 unchanged), so no calibration fix was needed. The missing multiplier was the **duty cycle**: on real station move steps the baby walked only 63–70% of frames (arrival-band strobe: 4 Walk/Idle flips in 5 frames at 1.402–1.418 m; replay GO left the hatched baby behind so the rex passed through at 0.45 m and the baby idled 48/161 frames), reading as "no difference" no matter the speed. Lever: `FOLLOW_RESTART_DISTANCE = 1.55 m` hysteresis (stop 1.42 m / restart 1.55 m) plus `BabyDino.stage_babies_for_run` staging hatched babies ~2.16 m beside the rex at GO. Post-fix duty 100% on both measured move segments, zero Walk/Idle transitions and zero clamp frames, far-target cadence unchanged at 0.555 cycles/s; 170/170 tests (coverage 82.9% lines/85.4% branches), full chain + manifest gate green, exe re-exported and fingerprinted. Judgeable artifacts committed under verification/: 10 s continuous walk, R3-vs-R4 A/B, 0.25x slow-motion with frame counter, post-fix station run. Residual cost for dad to judge: staging teleports babies to beside the rex at GO, and the station camera still frames them at ~2.5% of frame height.
 **Checkpoint:** f995e71
-**Evidence:** conductor/tracks/20261214-nest-persistence/verification/phase-R5.md
+**Evidence:** conductor/archive/20261214-nest-persistence/verification/phase-R5.md
 
 ## Phase R6: Human-gate fix round 6 — hub settle jitter (diagnose first)
 
 - **Goal:** Dad's sixth-session verdict accepted AC-8 check #2 on the station run ("insside the program game, the baby is fine") but reported a **hub-only** defect: "but in hub, they look jittering". Diagnose in the real hub before changing code — per species over ≥10 s of settle: Walk/Idle transition count/frequency, duty cycle, ground-speed and `walk_speed_scale` distribution (frames at/near `MIN_WALK_SPEED_SCALE`), yaw rate and per-frame yaw sign flips, distance-to-target distribution and crossings of the 0.08 m arrival test, advance vs `SETTLE_SPEED*delta`; confirm every hub baby is in `MODE_SETTLE` and whether overlapping nest spots/parenting contribute. Test the three named hypotheses (hard arrival threshold chasing a moving circle target; `minf(SETTLE_SPEED*delta, distance)` clamp collapsing `speed_scale` toward 0.05; `_face_direction` yaw flip at `TURN_SPEED` 4.0 rad/s). Then apply the smallest correct lever (settle hysteresis / minimum Walk time / slower piecewise wander target / sane settle calibration floor — whichever the numbers name) without touching follow speed, stride, or the R5 station staging. Deliver hub before/after captures (≥10 s, 960x540+, contact sheets) plus a slow-motion or zoomed pass.
 - **Depends on:** Phase 2, R1, R2, R3, R4, R5
 - **Covers:** FR-7 (readable baby motion) in hub settle mode; AC-8 hub re-playtest evidence (AC-8 as a whole stays pending-human-gate)
-- **Touches:** `scripts/baby_dino.gd`, `scripts/hub.gd` (only if the measurement shows hub-side spawning/placement contributes), `tests/test_baby_dino.gd`, `tests/test_hub_nest.gd`, `tools/walk_demo.gd` (hub-settle demo mode), `conductor/tracks/20261214-nest-persistence/verification/**`
+- **Touches:** `scripts/baby_dino.gd`, `scripts/hub.gd` (only if the measurement shows hub-side spawning/placement contributes), `tests/test_baby_dino.gd`, `tests/test_hub_nest.gd`, `tools/walk_demo.gd` (hub-settle demo mode), `conductor/archive/20261214-nest-persistence/verification/**`
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe && pwsh -NoProfile -Command "Test-Path builds\dino-yard-hub.exe"`
 - **Status:** completed (machine evidence; hub re-playtest pending)
 - **Result:** hub jitter diagnosed as a Walk/Idle limit-cycle strobe — the settle target moved perpetually on its ellipse against the hard 0.08 m arrival test, so a caught-up baby flipped clips every frame (37.9–42.8 transitions/s, 1-frame dwells) while translation stayed smooth (0 clamped / 0 min-scale frames; yaw flips ≤0.17/s; single drive proven). H2/H3/H4/H5 refuted with numbers. Lever (settle only): hold one fixed waypoint on the same ellipse until arrival, idle ≥1.2 s, then pick the next waypoint — transitions 37.9–42.8 → 0.92–1.00/s, median idle dwell 0.0167 → 1.200 s, walk duty 40–43%, wander anchor 0.36–0.46 m. Follow speed 1.5, stride 2.0, follow hysteresis and R5 station staging untouched; R5 tests green. Checkpoint `66efb1a`; evidence `verification/phase-R6.md`; captures `verification/R6-hub-settle-*.mp4` + contact sheets. **AC-8 check #2 (station) stays dad-confirmed PASS; hub settle awaits dad's re-playtest — no verdict inferred.**
