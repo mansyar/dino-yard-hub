@@ -137,6 +137,20 @@
 **Checkpoint:** f4f5969
 **Evidence:** conductor/tracks/20261214-nest-persistence/verification/phase-R4.md
 
+## Phase R5: Human-gate fix round 5 — diagnose why R4 was imperceptible, then fix
+
+- **Goal:** Dad re-playtested the R4 build: "honestly i dont see the difference on the animation speed" — check #2 needs-work again even though measured cadence halved (clip 1.11 → 0.56 cycles/s). Diagnose first with evidence: (1) prove the R3-vs-R4 delta by reading values out of both shipped exes/pcks (follow_speed, stride fraction, derived triceratops speed_scale, resolved Walk clip name/length); (2) explain the perception from the station-run duty cycle (Walk vs Idle fraction, Walk/Idle transitions per tile, arrival-band clamping collapsing ground speed toward MIN_WALK_SPEED_SCALE, clamp strobe); (3) give dad judgeable artifacts — a deterministic ~10 s continuous-walk demo at shipped settings, an R3-vs-R4 A/B of the same 10 s, and a 0.25x slow-motion pass with a visible frame counter, all saved under verification/; (4) then pick the smallest correct lever (hysteresis with separate enter/stop distances if the arrival band strobes — not another blind slowdown; the calibration path if the clip cadence genuinely never halved) and write the diagnosis in `verification/phase-R5.md` BEFORE changing code.
+- **Depends on:** Phase 2, R1, R2, R3, R4
+- **Covers:** FR-7; AC-8 check #2 fix evidence only (verdict still requires dad+son re-playtest)
+- **Touches:** `scripts/baby_dino.gd`, `tests/test_baby_dino.gd`, `tools/walk_demo.gd` (new, diagnostic only — not game code), `conductor/tracks/20261214-nest-persistence/verification/**` (demo/A-B/slow-mo captures + phase-R5.md)
+- **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe && pwsh -NoProfile -Command "Test-Path builds\dino-yard-hub.exe"`
+- **Status:** in_progress (machine evidence; AC-8 verdict pending dad+son re-playtest)
+
+- [ ] **R5.T1: Diagnose the perceptible-vs-measured gap** — covers: FR-7
+  - [ ] **R5.T1.1: Prove R3-vs-R4 shipped values from both pcks (behavioral probe); measure the real station-run duty cycle and arrival-band clamp/ground-speed collapse; capture a deterministic 10 s continuous-walk demo at shipped settings, an R3-vs-R4 A/B, and a 0.25x slow-mo with frame counter under verification/; write diagnosis + chosen lever in phase-R5.md before code changes**
+- [ ] **R5.T2: Apply smallest correct lever + verify** — covers: FR-7
+  - [ ] **R5.T2.1: Implement the diagnosed lever (hysteresis or calibration fix — no blind slowdown); add tests for the new diagnostic path, weaken none; full chain + manifest gate + re-export with exe path/mtime; evidence updated**
+
 <!--
 The primary appends after acceptance:
 **Result:** verified

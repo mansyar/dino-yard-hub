@@ -174,6 +174,30 @@ fingerprinted. Detail: `verification/phase-R4.md`. **Awaiting dad+son
 re-playtest — AC-8 check #2 remains needs-work pending the new session;
 checks #1/#3/#4, size verdict and child's words still pending.**
 
+## Fifth session verdict (dad, via control tower, 2026-12-15)
+
+Re-playtest of the R4 build (worktree head `e7ddfb7`; exe
+`builds/dino-yard-hub.exe` rebuilt 2026-12-14 11:42:22). Tower-established
+context before relaying: dad confirmed the relaunch, so this is a real R4
+verdict (not a stale-build artifact); he judged during the station run while
+the baby follows the rex. Recorded verbatim:
+
+> "honestly i dont see the difference on the animation speed"
+
+Judgement: **needs-work (cadence) again.** AC-8 check #2 remains needs-work.
+Fix round R5 is **diagnose-first, not another constant tweak**: (1) prove the
+R3-vs-R4 delta in the shipped builders by reading values out of both exes/
+pcks; (2) explain the perception via the station-run duty cycle (Walk vs Idle
+fraction, transitions per tile, arrival-band clamping collapsing ground speed
+toward the minimum playback scale); (3) give dad a deterministic, judgeable
+artifact — a repeatable ~10 s continuous-walk demo at shipped settings, an
+R3-vs-R4 A/B of the same 10 s, and a 0.25x slow-motion pass with a visible
+frame counter; (4) then pick the smallest correct lever (hysteresis for
+arrival-band strobe rather than another blind slowdown; calibration path if
+the clip genuinely never halved) and write the diagnosis in evidence before
+changing code. Checks #1/#3/#4, the size verdict, and the child's verbatim
+words remain **pending** — not inferred from this statement.
+
 ## Child's own words (verbatim — do not paraphrase or clean up)
 
 Ask your son, after playing, something like "tell me what happened with the
@@ -190,7 +214,9 @@ baby dinos" and write down exactly what he says:
       cycles, checkpoint `b74a9f7`); third session 2026-12-14: animation
       present but cadence far too fast (fix round R3); fourth session
       2026-12-14: R3 build re-playtest still far too fast (fix round R4:
-      diagnose first, then fix; awaiting re-playtest)
+      diagnose first, then fix); fifth session 2026-12-15: R4 build shows
+      no perceptible speed difference (fix round R5: diagnose first, then
+      fix; awaiting re-playtest)
 - [ ] **waived by dad** — dad explicitly waives the playtest gate for this
       track (reason: _ pending _)
 

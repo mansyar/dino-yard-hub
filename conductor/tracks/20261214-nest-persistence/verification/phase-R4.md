@@ -301,3 +301,19 @@ for the primary. AC-8 pending dad+son re-playtest — no verdict claimed.
 - AC-8 remains **pending dad+son re-playtest** (check #2 needs-work from
   the fourth session; R4 is machine evidence only). Checks #1/#3/#4, size
   verdict, child's words still pending. No verdict claimed.
+
+## Fifth session verdict (post-R4) — R5 opened
+
+Dad re-playtested the R4 build (worktree head `e7ddfb7`; exe rebuilt
+2026-12-14 11:42:22, relaunch confirmed by the tower; judged during the
+station run while the baby follows the rex). Recorded verbatim:
+
+> "honestly i dont see the difference on the animation speed"
+
+So the R4 halving was not perceptible: AC-8 check #2 remains needs-work and
+the measured-vs-visible model in §2/§4 above is incomplete somewhere. R5 is
+diagnose-first again (shipped-build delta proof, station-run duty cycle /
+arrival-band clamping measurement, a judgeable 10 s continuous-walk demo plus
+R3-vs-R4 A/B and 0.25x slow-motion), with the lever chosen only after the
+diagnosis is written to `verification/phase-R5.md`; no further blind
+slowdown. Checks #1/#3/#4, size verdict, child's words still pending.
