@@ -6,3 +6,4 @@
 - [x] **Track: Debt paydown: CI checks on PRs, final app icon, volcano crater soften** - [20261214-debt-paydown](./archive/20261214-debt-paydown/index.md) - chore - medium
 - [x] **Track: Spike: Nano Banana spectrogram SFX via Antigravity** — [20261214-nano-banana-sfx-spike](./archive/20261214-nano-banana-sfx-spike/index.md) — chore — medium
 - [x] **Track: Program-a-Dino core loop: step cards/slots, GO run (glow + follow camera), turns/jump, silly-bump debug, handmade lessons** — [20261214-program-a-dino](./archive/20261214-program-a-dino/index.md) — feature — high
+- [x] **Track: Audio production: full Kokoro voice core lines, jsfxr SFX spike, ACE-Step music spike, ffmpeg loudnorm + generation log** — [20261214-audio-production](./archive/20261214-audio-production/index.md) — chore — high
