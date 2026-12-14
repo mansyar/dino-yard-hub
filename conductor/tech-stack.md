@@ -20,7 +20,7 @@
 
 ## Persistence
 
-- Single JSON in `user://` (babies, progress/adaptive state, timer/volume settings; parent-panel reset). No database, server, accounts, or cloud.
+- Single JSON in `user://` (babies, progress/adaptive state, timer/volume settings; parent-panel reset). No database, server, accounts, or cloud. *(2026-12-15, track `20261214-nest-persistence`: `scripts/save_service.gd` writes versioned `user://dino_yard_profile.json` (schema_version 1: babies as `species` + `nest_spot` indices, unlocked lesson numbers), saved on every change, fresh profile on missing/corrupt/newer-schema, and parent `reset_profile()`; `ProgramCards` adopts unlocks through an optionally attached service.)*
 
 ## Testing & Quality — gd-tools
 
