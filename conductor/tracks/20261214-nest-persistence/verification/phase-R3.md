@@ -132,3 +132,11 @@ AC-8 pending dad+son re-playtest.
   cadence from the third session; animation presence confirmed by dad).
   Checks #1/#3/#4, size verdict, child's words still pending. No verdict
   claimed by machine evidence.
+
+## Post-R3 re-playtest verdict (dad, via control tower, 2026-12-14)
+
+Re-playtest of the R3 build (head `1350d34`, exe rebuilt 2026-12-14 11:24).
+Verbatim: "the animation are so fast. like really fast". Check #2 needs-work
+again (cadence): halving the measured cadence did not change the verdict.
+Fix round R4 (diagnose first, then fix) owns the next step; AC-8 stays
+pending-human-gate. Checks #1/#3/#4, size, child's words not inferred.

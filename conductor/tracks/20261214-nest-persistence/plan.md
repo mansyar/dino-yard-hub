@@ -120,6 +120,20 @@
 **Checkpoint:** 0bb1d19
 **Evidence:** conductor/tracks/20261214-nest-persistence/verification/phase-R3.md
 
+## Phase R4: Human-gate fix round 4 — diagnose why stepping still reads fast, then fix
+
+- **Goal:** Dad re-playtested the R3 build: "the animation are so fast. like really fast" — check #2 needs-work again despite measured cadence halving (2.22 → 1.11 cycles/s, bob peaks 4.44 → 2.22/s). Diagnose first with evidence (export fingerprint, visible leg/bob rate in captured frames, double-driving checks, translation-speed hypothesis), state diagnosis + chosen lever in evidence BEFORE applying it, then apply the smallest correct lever. No blind further halving.
+- **Depends on:** Phase 2, R1, R2, R3
+- **Covers:** FR-7; AC-8 check #2 fix evidence only (verdict still requires dad+son re-playtest)
+- **Touches:** `scripts/baby_dino.gd`, `tests/test_baby_dino.gd` (plus `scripts/program_station.gd` only if diagnosis proves a station-side driver — justify in evidence)
+- **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe`
+- **Status:** in_progress
+
+- [ ] **R4.T1: Diagnose the perceived speed** — covers: FR-7
+  - [ ] **R4.T1.1: Confirm exported exe identity vs R3 code; measure visible leg-cycle + bob rates via scripted headless following run (labelled machine evidence); audit double-drive (clip speed_scale, overlay phase, player/tree time scales); weigh 3.0 m/s translation vs ~1.35 m baby size**
+- [ ] **R4.T2: Apply smallest correct lever + verify** — covers: FR-7
+  - [ ] **R4.T2.1: State diagnosis + chosen lever in evidence first; implement; update tests honestly (no weakening); full chain + manifest gate + re-export; evidence phase-R4.md**
+
 <!--
 The primary appends after acceptance:
 **Result:** verified

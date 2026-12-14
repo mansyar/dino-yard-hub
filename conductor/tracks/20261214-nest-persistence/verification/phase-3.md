@@ -27,7 +27,7 @@
 | # | Check | Result (pass / needs-work) | Notes |
 |---|-------|----------------------------|-------|
 | 1 | Hatch discovery: finishing a lesson visibly hatches a baby the child notices without being told | _ pending _ | |
-| 2 | Follow clarity: in the station, it is obvious the baby is following the rex | **needs-work** | Baby follows but reads as sliding/gliding, not walking (first session). R1 cadence/scale fix insufficient — second session: still not walking with animation. R2 Blender walk animation now visible (third session), but cadence far too fast. Fix round R3 (calm the cadence); re-check at re-playtest. |
+| 2 | Follow clarity: in the station, it is obvious the baby is following the rex | **needs-work** | Baby follows but reads as sliding/gliding, not walking (first session). R1 cadence/scale fix insufficient — second session: still not walking with animation. R2 Blender walk animation now visible (third session), but cadence far too fast. Fix round R3 (calm the cadence); re-check at re-playtest. Fourth session (R3 build re-playtest): still far too fast — fix round R4 (diagnose first, then fix). |
 | 3 | Nest babies after restart: quit, relaunch — the hatched baby is waiting settled in the nest corner | _ pending _ | |
 | 4 | Walk-up delight: walking up to a nest baby and pressing interact makes it hop/wiggle (bonus, record if tried) | _ pending _ | |
 
@@ -140,6 +140,25 @@ manifest PASS 26 assets), exe re-exported. Detail:
 remains needs-work (cadence) pending the new session; checks #1/#3/#4,
 size verdict and child's words still pending, nothing inferred.**
 
+## Fourth session verdict (dad, via control tower, 2026-12-14)
+
+Re-playtest of the R3 build (worktree head `1350d34`; exe
+`builds/dino-yard-hub.exe` rebuilt 2026-12-14 11:24). Recorded verbatim:
+
+> "the animation are so fast. like really fast"
+
+Judgement: **needs-work (cadence) again** — halving the measured cadence
+(2.22 → 1.11 cycles/s, bob peaks 4.44 → 2.22/s) did not change the verdict,
+so AC-8 check #2 remains needs-work on cadence/readability. Fix round R4 is
+**diagnose first, then fix**: confirm the exported build/fingerprint,
+measure the visible leg-cycle + bob rate in captured frames of a following
+baby (scripted headless scene run acceptable, labelled as machine evidence),
+check for double-driving (clip speed_scale + gait overlay, AnimationPlayer/
+AnimationTree time-scale interactions), and weigh translation speed itself
+(3.0 m/s ≈ >2 body lengths/s for a ~1.35 m baby) before choosing the
+smallest correct lever. Checks #1/#3/#4, the size verdict, and the child's
+verbatim words remain **pending** — not inferred from this statement.
+
 ## Child's own words (verbatim — do not paraphrase or clean up)
 
 Ask your son, after playing, something like "tell me what happened with the
@@ -154,7 +173,9 @@ baby dinos" and write down exactly what he says:
       walking while following (fix round R1); second session 2026-12-14:
       still not walking with animation (fix round R2: Blender-authored walk
       cycles, checkpoint `b74a9f7`); third session 2026-12-14: animation
-      present but cadence far too fast (fix round R3; awaiting re-playtest)
+      present but cadence far too fast (fix round R3); fourth session
+      2026-12-14: R3 build re-playtest still far too fast (fix round R4:
+      diagnose first, then fix; awaiting re-playtest)
 - [ ] **waived by dad** — dad explicitly waives the playtest gate for this
       track (reason: _ pending _)
 
