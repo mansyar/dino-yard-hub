@@ -46,7 +46,10 @@ func test_gait_calibration_helpers() -> void:
 	# Stride assumption (R3): one full Walk cycle advances the baby
 	# by about two body lengths (STRIDE_FRACTION_OF_BODY_LENGTH =
 	# 2.0), ~2.7 m for every species -- the doubled stride calms the
-	# FOLLOW cadence from ~2.22 to ~1.11 cycles/s.
+	# FOLLOW cadence from ~2.22 to ~1.11 cycles/s at the old speed.
+	# R4 then halved FOLLOW_SPEED itself (3.0 -> 1.5 m/s, dad session
+	# 4: translation at ~2.2 body lengths/s still read frantic), so
+	# the calibrated FOLLOW scale is now ~0.56 cycles/s.
 	for species in ["triceratops-base", "compsognathus-base", "stegosaurus-base"]:
 		assert_almost_eq(
 			BabyDino.stride_length_for_species(species), 2.7, 0.05, "%s stride" % species
@@ -54,7 +57,9 @@ func test_gait_calibration_helpers() -> void:
 	assert_almost_eq(BabyDino.stride_length_for_species("no-such-species"), 2.7, 0.001)
 	# speed_scale = clip_length * ground_speed / stride_length. The
 	# R2 Blender-authored Walk clips are 1.0 s on every species.
-	assert_almost_eq(BabyDino.calibrated_walk_speed_scale(1.0, 3.0, 2.7), 1.111, 0.01)
+	assert_almost_eq(
+		BabyDino.calibrated_walk_speed_scale(1.0, BabyDino.FOLLOW_SPEED, 2.7), 0.556, 0.01
+	)
 	assert_almost_eq(BabyDino.calibrated_walk_speed_scale(1.0, 0.8, 2.7), 0.296, 0.01)
 	# Unusable inputs fall back to the authored cadence; extremes clamp.
 	assert_almost_eq(BabyDino.calibrated_walk_speed_scale(0.0, 3.0, 2.7), 1.0, 0.001)
@@ -87,7 +92,9 @@ func test_follow_closes_distance_and_turns_toward_target() -> void:
 	target.position = Vector3(6.0, 0.0, 0.0)
 	baby.set_follow_target(target)
 	assert_true(baby.is_following())
-	for i in 20:
+	# 40 steps at the R4 FOLLOW_SPEED (1.5 m/s x 0.05 s x 40 = 3.0 m
+	# travelled) closes the 6.0 m gap to under 3.5 m and still moving.
+	for i in 40:
 		baby.step_behavior(0.05)
 	assert_lt(baby.distance_to_follow_target(), 3.5)
 	assert_true(baby.is_moving())
@@ -154,26 +161,44 @@ func test_follow_walk_cadence_matches_ground_speed() -> void:
 				% [species, implied_stride, float(snap["stride_length_m"])]
 			)
 		)
-		# R3 cadence band (dad session 3: the walk read as scurrying):
-		# at full FOLLOW speed the derived cycle rate must land in the
-		# calm 1.0-1.3 cycles/s band, and the distance-locked overlay
+		# R4 cadence band (dad session 4: R3's halved 1.11 cycles/s at
+		# 3.0 m/s still read "really fast", because translation at
+		# ~2.2 body lengths/s was unchanged and the visible event rate
+		# -- clip hips bounce/foot-lift flashes plus the abs-sine bob
+		# at twice the phase rate -- ran at ~2.3-4.4/s): at the R4
+		# FOLLOW_SPEED the derived cycle rate must land in the calm
+		# 0.5-0.65 cycles/s band, and the distance-locked overlay
 		# phase advances at the same rate (ground_speed / stride), so
 		# the bob/pitch/roll slow in step with the clip.
 		var cycles_per_s := float(snap["walk_speed_scale"]) / float(snap["walk_clip_length_s"])
-		assert_gte(cycles_per_s, 1.0, "%s FOLLOW cadence %.3f cycles/s" % [species, cycles_per_s])
-		assert_lte(cycles_per_s, 1.3, "%s FOLLOW cadence %.3f cycles/s" % [species, cycles_per_s])
+		assert_gte(cycles_per_s, 0.5, "%s FOLLOW cadence %.3f cycles/s" % [species, cycles_per_s])
+		assert_lte(cycles_per_s, 0.65, "%s FOLLOW cadence %.3f cycles/s" % [species, cycles_per_s])
 		var overlay_cycles_per_s: float = (
 			float(snap["ground_speed_m_s"]) / float(snap["stride_length_m"])
 		)
 		assert_gte(
 			overlay_cycles_per_s,
-			1.0,
+			0.5,
 			"%s FOLLOW overlay %.3f cycles/s" % [species, overlay_cycles_per_s]
 		)
 		assert_lte(
 			overlay_cycles_per_s,
-			1.3,
+			0.65,
 			"%s FOLLOW overlay %.3f cycles/s" % [species, overlay_cycles_per_s]
+		)
+		# R4 guards for the diagnosed defect: the visible bob-peak
+		# rate (abs-sine peaks twice per overlay cycle) and the
+		# translation rate in body lengths/s must both stay calm at
+		# full chase, not just the headline clip cadence.
+		var bob_peaks_per_s := 2.0 * overlay_cycles_per_s
+		assert_lte(bob_peaks_per_s, 1.3, "%s FOLLOW bob peaks %.3f/s" % [species, bob_peaks_per_s])
+		var body_lengths_per_s: float = (
+			float(snap["ground_speed_m_s"]) / BabyDino.TARGET_MAX_DIMENSION_M
+		)
+		assert_lte(
+			body_lengths_per_s,
+			1.25,
+			"%s FOLLOW %.3f body lengths/s" % [species, body_lengths_per_s]
 		)
 		# The calibrated scale is actually applied to the player.
 		var player := _find_animation_player(visual)
@@ -181,11 +206,11 @@ func test_follow_walk_cadence_matches_ground_speed() -> void:
 		if player != null:
 			assert_almost_eq(player.speed_scale, float(snap["walk_speed_scale"]), 0.01)
 		# Distance-locked gait: travelled distance matches the real
-		# displacement (20 steps x 0.05 s x 3.0 m/s = 3.0 m), and the
-		# phase is TAU per stride of that distance.
+		# displacement (20 steps x 0.05 s x FOLLOW_SPEED = 1.5 m at
+		# the R4 speed), and the phase is TAU per stride of it.
 		var displacement := baby.position.distance_to(Vector3.ZERO)
 		assert_almost_eq(float(snap["gait_distance_m"]), displacement, 0.05)
-		assert_almost_eq(float(snap["gait_distance_m"]), 3.0, 0.05)
+		assert_almost_eq(float(snap["gait_distance_m"]), 20.0 * 0.05 * BabyDino.FOLLOW_SPEED, 0.05)
 		assert_almost_eq(
 			float(snap["gait_phase"]),
 			TAU * float(snap["gait_distance_m"]) / float(snap["stride_length_m"]),
@@ -298,7 +323,7 @@ func test_settle_cadence_matches_slower_ground_speed() -> void:
 		if float(snap["ground_speed_m_s"]) > 0.7:
 			saw_full_speed_step = true
 			# At the full 0.8 m/s SETTLE speed the stegosaurus Walk
-			# scale is ~0.30 cycles/s, well below its ~1.11 FOLLOW scale.
+			# scale is ~0.30 cycles/s, well below its ~0.56 FOLLOW scale.
 			assert_lt(float(snap["walk_speed_scale"]), 1.0)
 		y_min = minf(y_min, visual.position.y)
 		y_max = maxf(y_max, visual.position.y)
@@ -330,7 +355,7 @@ func test_placeholder_steps_with_gait_overlay_without_clips() -> void:
 	var snap := baby.gait_snapshot()
 	assert_almost_eq(float(snap["walk_clip_length_s"]), 0.0, 0.001)
 	assert_almost_eq(float(snap["walk_speed_scale"]), 1.0, 0.001)
-	assert_almost_eq(float(snap["gait_distance_m"]), 3.0, 0.05)
+	assert_almost_eq(float(snap["gait_distance_m"]), 20.0 * 0.05 * BabyDino.FOLLOW_SPEED, 0.05)
 	assert_gt(y_max - y_min, 0.03, "placeholder bob range %.3f" % (y_max - y_min))
 	assert_gt(pitch_max - pitch_min, 0.06, "placeholder pitch range %.3f" % (pitch_max - pitch_min))
 

@@ -12,8 +12,10 @@ extends Node3D
 ## and looped like the rex path), with the Walk clip's playback speed
 ## calibrated to the baby's actual ground speed (see
 ## calibrated_walk_speed_scale). The stride is two body lengths (see
-## STRIDE_FRACTION_OF_BODY_LENGTH), so at FOLLOW speed the cycle rate
-## is a calm ~1.1/s rather than a scurry. On top of the clips, a gait overlay
+## STRIDE_FRACTION_OF_BODY_LENGTH) and the FOLLOW ground speed is a
+## toddler-like 1.5 m/s (R4), so at full chase the cycle rate is a
+## calm ~0.56/s, the overlay bob peaks ~1.1/s, and the baby covers
+## ~1.1 body lengths/s instead of sprinting at ~2.2. On top of the clips, a gait overlay
 ## (bob/pitch/roll on the visual holder) advances by distance actually
 ## travelled divided by stride length -- never by raw time -- so the
 ## stepping cadence cannot drift from the translation at any speed,
@@ -52,10 +54,12 @@ const TARGET_MAX_DIMENSION_M := 1.35
 ## baby scale: one full Walk cycle advances the baby by about two
 ## body lengths (STRIDE_FRACTION_OF_BODY_LENGTH = 2.0), i.e. ~2.7 m
 ## for every species at the target scale. The doubled stride (R3,
-## dad session 3) calms the FOLLOW cadence to ~1.11 cycles/s at
-## 3.0 m/s instead of ~2.22, trading some foot-slip for a readable
+## dad session 3) calmed the FOLLOW cadence to ~1.11 cycles/s at the
+## then 3.0 m/s chase speed, trading some foot-slip for a readable
 ## step; this one constant drives both the clip calibration and the
-## gait overlay phase, so they slow together.
+## gait overlay phase, so they slow together. R4 halved the ground
+## speed instead (see FOLLOW_SPEED), which recalibrates both through
+## the same formula; the stride/slip trade is unchanged.
 const MANIFESTED_MAX_DIMENSIONS_M: Dictionary = {
 	"triceratops-base": 6.26,
 	"compsognathus-base": 0.998,
@@ -67,7 +71,15 @@ const MAX_WALK_SPEED_SCALE := 8.0
 
 const FOLLOW_STOP_DISTANCE := 1.4
 const FOLLOW_ARRIVE_EPSILON := 0.02
-const FOLLOW_SPEED := 3.0
+## Baby-specific chase speed (m/s). R4 (dad session 4): at the old
+## 3.0 m/s a ~1.35 m baby covered ~2.2 body lengths/s and still read
+## "really fast" after R3 halved the leg cadence, because translation
+## was the one quantity R3 never changed. 1.5 m/s (~1.1 body
+## lengths/s) recalibrates the distance-locked clip/overlay cadences
+## down with it (FOLLOW ~0.56 cycles/s). The rex bursts at 3.33 m/s
+## (3.0 m tile / 0.9 s step), so babies trail it during runs and close
+## the gap while planning; targeting/stop distance are unchanged.
+const FOLLOW_SPEED := 1.5
 const TURN_SPEED := 4.0
 const SETTLE_RADIUS := 0.7
 const SETTLE_SPEED := 0.8
