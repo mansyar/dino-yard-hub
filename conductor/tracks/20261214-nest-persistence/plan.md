@@ -177,14 +177,17 @@
 - **Covers:** F1, F2, F3
 - **Touches:** `scripts/save_service.gd`, `scripts/program_cards.gd`, `scripts/baby_dino.gd`, `tests/test_save_service.gd`, `tests/test_persistence_review_fix.gd` (new)
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe && pwsh -NoProfile -Command "Test-Path builds\dino-yard-hub.exe"`
-- **Status:** pending
+- **Status:** verified
+- **Result:** F1, F2, F3 fixed; four new tests (all four verified to fail on pre-fix code: 4 failed / 173 passed with the scripts stashed); full chain green on `50ec260` (177/177 tests, 82.0% lines / 84.2% branches, manifest PASS 26 assets, exe exported and asserted).
+- **Checkpoint:** `50ec260`
+- **Evidence:** `verification/phase-R7.md`
 
-- [ ] **R7.T1: Resolve F1 — durable-load supersedes session statics** — covers: F1
-  - [ ] **R7.T1.1: `SaveService` exposes whether the profile was loaded from a valid on-disk file; `ProgramCards.attach_save_service()` supersedes the statics exactly when durable (saved lessons only) and keeps union-persist for fresh/missing/unwritable profiles; test: unlock 2 via a station, `reset_profile()`, rebuild on the same path, assert locked and not re-persisted**
-- [ ] **R7.T2: Resolve F2 — hatch gates on real blockers, not save success** — covers: F2
-  - [ ] **R7.T2.1: `hatch_following` gates on mapped species + `baby_count() < MAX_BABIES`, ignores the save boolean (service logs it), spawns regardless; test: station celebration on an unwritable profile still records one in-memory baby and spawns one follower**
-- [ ] **R7.T3: Resolve F3 — integral-only JSON ints** — covers: F3
-  - [ ] **R7.T3.1: `_is_json_int` accepts `int` or an integral float only; sanitize test drops `nest_spot` 2.7 / lesson 1.5 while still accepting `3.0`**
+- [x] **R7.T1: Resolve F1 — durable-load supersedes session statics** — covers: F1
+  - [x] **R7.T1.1: `SaveService` exposes whether the profile was loaded from a valid on-disk file; `ProgramCards.attach_save_service()` supersedes the statics exactly when durable (saved lessons only) and keeps union-persist for fresh/missing/unwritable profiles; test: unlock 2 via a station, `reset_profile()`, rebuild on the same path, assert locked and not re-persisted**
+- [x] **R7.T2: Resolve F2 — hatch gates on real blockers, not save success** — covers: F2
+  - [x] **R7.T2.1: `hatch_following` gates on mapped species + `baby_count() < MAX_BABIES`, ignores the save boolean (service logs it), spawns regardless; test: station celebration on an unwritable profile still records one in-memory baby and spawns one follower**
+- [x] **R7.T3: Resolve F3 — integral-only JSON ints** — covers: F3
+  - [x] **R7.T3.1: `_is_json_int` accepts `int` or an integral float only; sanitize test drops `nest_spot` 2.7 / lesson 1.5 while still accepting `3.0`**
 
 <!--
 The primary appends after acceptance:
