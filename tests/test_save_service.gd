@@ -265,3 +265,43 @@ func test_set_profile_path_reloads_from_new_file() -> void:
 	assert_eq(reloaded.unlocked_lessons(), [1, 2])
 	_cleanup(first_path)
 	_cleanup(second_path)
+
+
+func test_non_integral_floats_are_dropped_on_load() -> void:
+	var path := "user://test_save_non_integral_floats.json"
+	_cleanup(path)
+	var payload := {
+		"schema_version": 1,
+		"babies":
+		[
+			{"species": "triceratops-base", "nest_spot": 2.7},
+			{"species": "compsognathus-base", "nest_spot": 3.0},
+		],
+		"unlocked_lessons": [1.5, 2.5, 3.0],
+	}
+	_write(path, JSON.stringify(payload))
+	var service := SaveService.new(path)
+	# nest_spot 2.7 is dropped (never truncated to 2); integral 3.0 stays.
+	assert_eq(service.baby_count(), 1)
+	if service.baby_count() == 1:
+		assert_eq(str(service.babies()[0].get("species")), "compsognathus-base")
+		assert_eq(int(service.babies()[0].get("nest_spot")), 3)
+	# Lessons 1.5 and 2.5 are dropped (never truncated); 3.0 stays, and
+	# lesson 1 is restored, so the profile still behaves fresh otherwise.
+	assert_eq(service.unlocked_lessons(), [1, 3])
+	_cleanup(path)
+
+
+func test_non_integral_schema_version_loads_fresh() -> void:
+	var path := "user://test_save_non_integral_schema.json"
+	_cleanup(path)
+	var payload := {
+		"schema_version": 1.9,
+		"babies": [{"species": "triceratops-base", "nest_spot": 0}],
+		"unlocked_lessons": [1, 2, 3],
+	}
+	_write(path, JSON.stringify(payload))
+	var service := SaveService.new(path)
+	assert_eq(service.baby_count(), 0)
+	assert_eq(service.unlocked_lessons(), [1])
+	_cleanup(path)

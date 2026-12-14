@@ -392,20 +392,28 @@ func distance_to_settle_anchor() -> float:
 static func hatch_following(station: ProgramStation) -> BabyDino:
 	## Record the station's active-lesson baby in its saved profile
 	## and hatch it beside the egg nest following the rex (FR-2).
-	## A full nest records nothing and spawns nothing: the caller
-	## celebration simply plays out with no baby and no error
-	## shown to the player (FR-5). Returns the baby, or null.
+	## Gate only on the real blockers -- a mapped species and room in
+	## the nest: a full nest (or unmapped lesson) records nothing and
+	## spawns nothing, and the caller celebration simply plays out
+	## with no baby and no error shown to the player (FR-5). The save
+	## result of add_baby_for_lesson() is ignored: add_baby() already
+	## recorded the baby in memory before saving, and SaveService logs
+	## any write failure, so gating on it would hide a visibly hatched
+	## baby this session while still counting it in the nest (F2).
+	## Returns the baby, or null.
 	var service := station.cards_state.save_service
 	if service == null:
 		return null
-	if not service.add_baby_for_lesson(station.active_lesson_number()):
+	var lesson_number := station.active_lesson_number()
+	var species := service.species_for_lesson(lesson_number)
+	if species.is_empty() or service.baby_count() >= SaveService.MAX_BABIES:
 		return null
+	service.add_baby_for_lesson(lesson_number)
 	var holder := station.get_node_or_null("Babies") as Node3D
 	if holder == null:
 		holder = Node3D.new()
 		holder.name = "Babies"
 		station.add_child(holder)
-	var species := service.species_for_lesson(station.active_lesson_number())
 	var baby := BabyDino.new(species)
 	holder.add_child(baby)
 	if station._egg_prop != null:

@@ -36,14 +36,21 @@ static func reset_session_unlocks_for_tests() -> void:
 
 
 func attach_save_service(service: SaveService) -> void:
-	## Attach the durable profile: adopt its saved unlocks into the session
-	## state, and persist any session unlocks the profile does not have yet.
-	## From now on every unlock_lesson() also saves through the service.
+	## Attach the durable profile. A profile genuinely backed by a valid
+	## on-disk file supersedes the session statics exactly (saved lessons
+	## only, FR-9), so a reset_profile() is not undone by re-attaching.
+	## A fresh/missing/unwritable profile instead unions: session unlocks
+	## are adopted into it and persisted, keeping the session unlock when
+	## the save itself fails (NFR-1). From now on every unlock_lesson()
+	## also saves through the service.
 	save_service = service
 	if save_service == null:
 		return
+	var durable := save_service.is_durable_profile()
 	for number in range(1, ProgramLessons.lesson_count() + 1):
-		if save_service.is_lesson_unlocked(number):
+		if durable:
+			_session_unlocked[number] = save_service.is_lesson_unlocked(number)
+		elif save_service.is_lesson_unlocked(number):
 			_session_unlocked[number] = true
 		elif _session_unlocked[number]:
 			save_service.unlock_lesson(number)

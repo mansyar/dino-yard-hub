@@ -12,6 +12,7 @@ extends RefCounted
 ## - babies() / baby_count() / add_baby() / add_baby_for_lesson()
 ## - unlocked_lessons() / is_lesson_unlocked() / unlock_lesson()
 ## - reset_profile() : parent reset back to a fresh profile (FR-8)
+## - is_durable_profile() : state is backed by a valid on-disk profile
 ## - profile_data() : the exact dictionary written to disk
 ## - species_for_lesson() (static): lesson number -> manifested species id
 
@@ -32,6 +33,7 @@ var profile_path: String
 
 var _babies: Array[Dictionary] = []
 var _unlocked_lessons: Array[int] = [1]
+var _loaded_from_disk := false
 
 
 func _init(path: String = DEFAULT_PROFILE_PATH) -> void:
@@ -82,6 +84,7 @@ func load_profile() -> void:
 		return
 	_babies = _sanitize_babies(data.get("babies"))
 	_unlocked_lessons = _sanitize_unlocked_lessons(data.get("unlocked_lessons"))
+	_loaded_from_disk = true
 
 
 func save_profile() -> bool:
@@ -97,7 +100,17 @@ func save_profile() -> bool:
 	if write_error != OK:
 		push_warning("SaveService: failed writing profile %s" % profile_path)
 		return false
+	_loaded_from_disk = true
 	return true
+
+
+func is_durable_profile() -> bool:
+	## Whether this service holds state backed by a valid on-disk profile
+	## (parsed from disk in load_profile() or written by a successful
+	## save_profile()), as opposed to a fresh fallback in _set_fresh() for
+	## a missing, corrupt, or unwritable file. ProgramCards uses this to
+	## supersede session statics exactly for durable profiles (FR-9).
+	return _loaded_from_disk
 
 
 func profile_data() -> Dictionary:
@@ -184,6 +197,7 @@ func reset_profile() -> bool:
 func _set_fresh() -> void:
 	_babies = []
 	_unlocked_lessons = [1]
+	_loaded_from_disk = false
 
 
 func _next_free_spot() -> int:
@@ -201,7 +215,16 @@ func _spot_taken(spot: int) -> bool:
 
 
 func _is_json_int(value) -> bool:
-	return value is int or value is float
+	## JSON numbers arrive as int or float. Accept ints, and floats that
+	## are finite, integral, and exactly representable (2^53 bound), so
+	## values like 1.9 or 2.7 are rejected instead of truncated by int()
+	## downstream; integral floats such as 3.0 and -1.0 stay accepted.
+	if value is int:
+		return true
+	if not (value is float):
+		return false
+	var number := float(value)
+	return is_finite(number) and number == floorf(number) and absf(number) <= 9007199254740991.0
 
 
 func _sanitize_babies(value) -> Array[Dictionary]:
