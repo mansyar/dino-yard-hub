@@ -152,6 +152,54 @@ func test_step_interaction_settles_babies_near_their_spots() -> void:
 	hub.free()
 
 
+func test_step_interaction_settle_transitions_are_calm_in_real_hub() -> void:
+	# R6: in the real hub the old settle strobed Walk/Idle ~40/s.
+	# Twelve seconds of hub stepping must stay calm with real idle
+	# dwells (the hub drives each baby exactly once per frame).
+	var hub := _build_hub_with_babies(2)
+	if hub == null:
+		return
+	var prev: Array = []
+	var run_len: Array = []
+	var transitions: Array = []
+	var idle_runs: Array = []
+	for baby in hub.nest_babies:
+		prev.append(baby.is_moving())
+		run_len.append(0)
+		transitions.append(0)
+		idle_runs.append([])
+	for step in 720:
+		hub.step_interaction(1.0 / 60.0, Vector3(-9.0, 0.0, -5.0))
+		for i in hub.nest_babies.size():
+			var baby := hub.nest_babies[i] as BabyDino
+			var moving := baby.is_moving()
+			if moving != bool(prev[i]):
+				transitions[i] = int(transitions[i]) + 1
+				if not bool(prev[i]) and int(run_len[i]) > 0:
+					idle_runs[i].append(float(int(run_len[i])) / 60.0)
+				run_len[i] = 0
+			run_len[i] = int(run_len[i]) + 1
+			prev[i] = moving
+	for i in hub.nest_babies.size():
+		var baby := hub.nest_babies[i] as BabyDino
+		assert_lte(
+			int(transitions[i]),
+			24,
+			(
+				"%s hub settle transitions %d in 12 s (ceiling 2/s)"
+				% [baby.species_id, int(transitions[i])]
+			)
+		)
+		assert_gt(idle_runs[i].size(), 1, "%s must complete hub idle dwells" % baby.species_id)
+		for dwell in idle_runs[i]:
+			assert_gte(
+				float(dwell),
+				BabyDino.SETTLE_MIN_IDLE_S - 2.0 / 60.0,
+				"%s hub idle dwell %.3f below the minimum" % [baby.species_id, float(dwell)]
+			)
+	hub.free()
+
+
 func _build_hub_with_babies(count: int) -> Hub:
 	var path := _temp_profile_path()
 	var service := SaveService.new(path)

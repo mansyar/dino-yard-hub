@@ -88,6 +88,19 @@ const FOLLOW_SPEED := 1.5
 const TURN_SPEED := 4.0
 const SETTLE_RADIUS := 0.7
 const SETTLE_SPEED := 0.8
+## R6 piecewise settle (hub-only jitter, dad session 6): the old
+## settle chased a perpetually moving ellipse target against a hard
+## 0.08 m arrival test, so a caught-up baby limit-cycled Walk/Idle
+## every frame (measured 37.9-42.8 transitions/s, median dwell 1
+## frame). Now one fixed waypoint on the same ellipse is held until
+## arrival, the baby then idles for SETTLE_MIN_IDLE_S, and the next
+## waypoint is picked SETTLE_WAYPOINT_STEP_S further along the ellipse
+## (at least SETTLE_RESTART_DISTANCE away). Wander stays alive;
+## follow/station motion is unchanged.
+const SETTLE_ARRIVE_DISTANCE := 0.08
+const SETTLE_RESTART_DISTANCE := 0.35
+const SETTLE_MIN_IDLE_S := 1.2
+const SETTLE_WAYPOINT_STEP_S := 1.9
 const HOP_DURATION := 0.5
 const HOP_HEIGHT := 0.35
 const HOP_WIGGLE_AMPLITUDE := 0.18
@@ -119,6 +132,10 @@ var _moving := false
 var _highlighted := false
 var _highlight_ring: MeshInstance3D
 var _elapsed := 0.0
+var _settle_waypoint := Vector3.ZERO
+var _settle_waypoint_elapsed := 0.0
+var _settle_has_waypoint := false
+var _settle_idle_remaining := 0.0
 var _hop_remaining := 0.0
 var _gait_distance_m := 0.0
 var _walk_clip_length_s := 0.0
@@ -306,6 +323,9 @@ func set_settle_anchor(anchor: Vector3) -> void:
 	## Settle around an anchor spot (the assigned nest spot).
 	settle_anchor = anchor
 	mode = MODE_SETTLE
+	_settle_has_waypoint = false
+	_settle_idle_remaining = 0.0
+	_settle_waypoint_elapsed = _elapsed
 
 
 func set_highlighted(highlighted: bool) -> void:
@@ -466,19 +486,20 @@ func _step_follow(delta: float) -> void:
 
 
 func _step_settle(delta: float) -> void:
-	var phase := float(maxi(nest_spot, 0)) * 1.37 + float(species_id.length()) * 0.61
-	var wander_target := (
-		settle_anchor
-		+ (
-			Vector3(sin(_elapsed * 0.9 + phase), 0.0, cos(_elapsed * 0.7 + phase * 1.7))
-			* settle_radius
-			* 0.75
-		)
-	)
-	var offset := wander_target - _self_world_position()
+	if _settle_idle_remaining > 0.0:
+		_settle_idle_remaining = maxf(_settle_idle_remaining - delta, 0.0)
+		_set_moving(false)
+		if _settle_idle_remaining > 0.0:
+			return
+	if not _settle_has_waypoint:
+		_pick_settle_waypoint()
+	var offset := _settle_waypoint - _self_world_position()
 	offset.y = 0.0
 	var distance := offset.length()
-	if distance <= 0.08:
+	if distance <= SETTLE_ARRIVE_DISTANCE:
+		_settle_has_waypoint = false
+		_settle_waypoint_elapsed += SETTLE_WAYPOINT_STEP_S
+		_settle_idle_remaining = SETTLE_MIN_IDLE_S
 		_set_moving(false)
 		return
 	var direction := offset / distance
@@ -487,6 +508,44 @@ func _step_settle(delta: float) -> void:
 	_set_world_position(_self_world_position() + direction * advance)
 	_record_advance(advance, delta)
 	_set_moving(true)
+
+
+func _settle_wander_target_at(elapsed: float) -> Vector3:
+	var phase := float(maxi(nest_spot, 0)) * 1.37 + float(species_id.length()) * 0.61
+	return (
+		settle_anchor
+		+ (
+			Vector3(sin(elapsed * 0.9 + phase), 0.0, cos(elapsed * 0.7 + phase * 1.7))
+			* settle_radius
+			* 0.75
+		)
+	)
+
+
+func _pick_settle_waypoint() -> void:
+	## First point along the ellipse (stepping SETTLE_WAYPOINT_STEP_S
+	## at a time from the last waypoint clock) at least
+	## SETTLE_RESTART_DISTANCE from the baby; fall back to the farthest
+	## candidate tried so a walk leg always makes progress.
+	var base := _settle_waypoint_elapsed
+	var best := _settle_wander_target_at(base)
+	var best_elapsed := base
+	var best_distance := -1.0
+	for attempt in range(8):
+		var candidate_elapsed := base + float(attempt) * SETTLE_WAYPOINT_STEP_S
+		var candidate := _settle_wander_target_at(candidate_elapsed)
+		var offset := candidate - _self_world_position()
+		offset.y = 0.0
+		var distance := offset.length()
+		if distance > best_distance:
+			best = candidate
+			best_elapsed = candidate_elapsed
+			best_distance = distance
+		if distance >= SETTLE_RESTART_DISTANCE:
+			break
+	_settle_waypoint = best
+	_settle_waypoint_elapsed = best_elapsed
+	_settle_has_waypoint = true
 
 
 func _face_direction(direction: Vector3, delta: float) -> void:

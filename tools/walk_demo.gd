@@ -9,7 +9,14 @@ extends SceneTree
 ##   godot --path . -s tools/walk_demo.gd --write-movie <out.avi> \
 ##       --fixed-fps 60 --resolution 960x540 -- \
 ##       --mode=station --frames=900
+##   godot --path . -s tools/walk_demo.gd --write-movie <out.avi> \
+##       --fixed-fps 60 --resolution 960x540 -- \
+##       --mode=hub --frames=600 [--zoom=2]
 ##
+## hub (R6): the real hub scene with a seeded temp profile (3 babies,
+## spots 0/1/2), camera framed on the nest corner; the hub drives its
+## own settle stepping in-tree, so the demo never steps manually.
+## --zoom>1 moves the camera closer by that factor.
 ## fixed-line: triceratops baby chases a target that moves slightly
 ## faster, side-on tracking camera, 1 m ground strips, on-screen
 ## readout (frame counter, follow speed, walk_speed_scale, clip
@@ -32,6 +39,9 @@ var _corner: Label3D
 var _above: Label3D
 var _second_go_done := false
 var _station_started := false
+var _hub: Hub
+var _zoom := 1.0
+var _hub_framed := false
 
 
 func _init() -> void:
@@ -39,6 +49,8 @@ func _init() -> void:
 	_parse_args()
 	if _mode == "station":
 		_build_station_mode()
+	elif _mode == "hub":
+		_build_hub_mode()
 	else:
 		_build_fixed_line_mode()
 
@@ -52,6 +64,8 @@ func _parse_args() -> void:
 			_speed = float(text.trim_prefix("--speed="))
 		elif text.begins_with("--frames="):
 			_frames = int(text.trim_prefix("--frames="))
+		elif text.begins_with("--zoom="):
+			_zoom = maxf(float(text.trim_prefix("--zoom=")), 0.25)
 		# --out-dir=/--prefix= accepted for brief compatibility; the
 		# caller controls the movie path via --write-movie directly.
 
@@ -171,12 +185,50 @@ func _station_baby() -> BabyDino:
 	return holder.get_child(0) as BabyDino
 
 
+func _build_hub_mode() -> void:
+	var packed := load("res://scenes/hub.tscn") as PackedScene
+	_hub = packed.instantiate() as Hub
+	# Seed a temp profile (one baby per species, spots 0/1/2 on the
+	# seeded slots) and set it before _ready builds the hub, so the
+	# demo never touches a real profile (same pattern as station mode).
+	var stamp := "%d_%d" % [Time.get_ticks_msec(), randi() % 1000000]
+	var profile_path := "user://r6_walk_demo_%s.json" % stamp
+	var service := SaveService.new(profile_path)
+	for lesson in [1, 2, 3]:
+		service.add_baby_for_lesson(lesson)
+	_hub.save_profile_path = profile_path
+	root.add_child(_hub)
+
+
+func _ensure_hub_framed() -> void:
+	if _hub_framed:
+		return
+	_hub_framed = true
+	_camera = _hub.get_node_or_null("Camera3D") as Camera3D
+	var focus := Vector3(7.6, 0.3, 2.9)
+	if _camera != null:
+		# Offset west of south so the placed bamboo south-east of the
+		# nest row does not occlude the babies (measured in R6 captures).
+		_camera.position = focus + Vector3(-3.4, 3.2, 6.6) / _zoom
+		_camera.look_at(focus, Vector3.UP)
+		_camera.current = true
+	_above = _make_label(0.009, 64)
+	_above.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_above.position = focus + Vector3(0.0, 2.1, 0.0)
+	root.add_child(_above)
+
+
 func _process(_delta: float) -> bool:
 	if _frame >= _frames:
 		return true
 	if _mode == "station":
 		_ensure_station_started()
 		_step_station_frame()
+	elif _mode == "hub":
+		_ensure_hub_framed()
+		# The hub is in-tree, so its own _physics_process steps the
+		# settle babies once per fixed frame; manual stepping here
+		# would double-drive them. Nothing to advance per frame.
 	else:
 		_step_fixed_frame()
 	_update_readout()
@@ -206,6 +258,14 @@ func _step_station_frame() -> void:
 
 
 func _update_readout() -> void:
+	if _mode == "hub" and _hub != null:
+		var marks := ""
+		for baby in _hub.nest_babies:
+			var b := baby as BabyDino
+			marks += ("W" if b.is_moving() else "I") + " "
+		if _above != null:
+			_above.text = "f=%04d hub settle\n%s" % [_frame, marks]
+		return
 	var follow := 0.0
 	var scale := 0.0
 	var cycles := 0.0

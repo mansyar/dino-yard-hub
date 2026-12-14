@@ -446,6 +446,110 @@ func test_settle_stays_near_anchor() -> void:
 		)
 
 
+func test_settle_transition_rate_is_calm_with_real_idle_dwell() -> void:
+	# R6: the old moving-target settle strobed Walk/Idle 37.9-42.8
+	# times/s (median dwell 1 frame) in the real hub. A piecewise
+	# waypoint + minimum idle dwell must keep transitions calm, give
+	# every completed idle at least the minimum dwell, and never
+	# crawl-snap the Walk speed_scale to the floor.
+	var root := _make_root()
+	var anchor := Vector3(2.0, 0.0, 2.0)
+	var dt := 1.0 / 60.0
+	var species_list := ["triceratops-base", "compsognathus-base", "stegosaurus-base"]
+	for species_index in species_list.size():
+		var species_name: String = species_list[species_index]
+		var baby := _make_baby(root, species_name, anchor)
+		baby.nest_spot = species_index
+		baby.set_settle_anchor(anchor)
+		var transitions := 0
+		var walk_frames := 0
+		var min_scale_frames := 0
+		var prev_moving := false
+		var run_len := 0
+		var idle_runs: Array = []
+		var walk_runs: Array = []
+		for i in 720:
+			baby.step_behavior(dt)
+			var moving := baby.is_moving()
+			if moving:
+				walk_frames += 1
+				var snap := baby.gait_snapshot()
+				if float(snap["walk_speed_scale"]) < 0.06:
+					min_scale_frames += 1
+				assert_gt(
+					float(snap["ground_speed_m_s"]),
+					0.7,
+					(
+						"%s settle frame %d ground %.3f"
+						% [species_name, i, float(snap["ground_speed_m_s"])]
+					)
+				)
+			if moving != prev_moving:
+				transitions += 1
+				if run_len > 0:
+					(walk_runs if prev_moving else idle_runs).append(float(run_len) * dt)
+				run_len = 0
+			run_len += 1
+			prev_moving = moving
+			assert_lte(baby.distance_to_settle_anchor(), baby.settle_radius + 0.05)
+		assert_lte(
+			transitions, 24, "%s settle transitions %d in 12 s" % [species_name, transitions]
+		)
+		var duty := float(walk_frames) / 720.0
+		assert_gt(duty, 0.15, "%s settle duty %.3f must wander" % [species_name, duty])
+		assert_lt(duty, 0.70, "%s settle duty %.3f must idle" % [species_name, duty])
+		assert_eq(min_scale_frames, 0, "%s must not crawl-snap" % species_name)
+		assert_gt(idle_runs.size(), 2, "%s must complete idle dwells" % species_name)
+		for dwell in idle_runs:
+			assert_gte(
+				float(dwell),
+				BabyDino.SETTLE_MIN_IDLE_S - 2.0 * dt,
+				"%s idle dwell %.3f below minimum" % [species_name, float(dwell)]
+			)
+		for dwell in walk_runs:
+			assert_gte(
+				float(dwell), 0.2, "%s walk dwell %.3f strobes" % [species_name, float(dwell)]
+			)
+
+
+func test_settle_waypoint_is_reachable_and_idle_holds_position() -> void:
+	var root := _make_root()
+	var anchor := Vector3(2.0, 0.0, 2.0)
+	var baby := _make_baby(root, "stegosaurus-base", anchor)
+	baby.nest_spot = 3
+	baby.set_settle_anchor(anchor)
+	var dt := 1.0 / 60.0
+	var saw_walk := false
+	var arrived := false
+	var idle_pos := Vector3.ZERO
+	for i in 300:
+		baby.step_behavior(dt)
+		if baby.is_moving():
+			saw_walk = true
+		elif saw_walk:
+			arrived = true
+			idle_pos = baby.position
+			break
+	assert_true(saw_walk, "settle baby must walk to its waypoint")
+	assert_true(arrived, "settle baby must reach its waypoint and idle")
+	for i in 60:
+		baby.step_behavior(dt)
+		assert_false(baby.is_moving(), "idle dwell frame %d must stay still" % i)
+	assert_lt(baby.position.distance_to(idle_pos), 0.000001, "idle baby must hold its position")
+	var walked_again := false
+	var arrived_again := false
+	for i in 360:
+		baby.step_behavior(dt)
+		if baby.is_moving():
+			walked_again = true
+		elif walked_again:
+			arrived_again = true
+			break
+	assert_true(walked_again, "wander must stay alive after the dwell")
+	assert_true(arrived_again, "baby must reach the next waypoint and idle again")
+	assert_lte(baby.distance_to_settle_anchor(), baby.settle_radius + 0.05)
+
+
 func test_hop_animates_then_settles() -> void:
 	var root := _make_root()
 	var baby := _make_baby(root, "triceratops-base", Vector3.ZERO)
