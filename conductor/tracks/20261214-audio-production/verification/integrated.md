@@ -60,3 +60,17 @@
   parent-panel audio settings UI remains out of scope (RM-8).
 - `builds/` artifacts are gitignored and regenerable; the exported
   build was produced and smoke-checked from this tree.
+
+## Post-Review Addendum (Phase R1, 2026-12-14)
+
+Phase R1 changed non-conductor code after the integrated run above,
+so the primary re-ran the exact `verify_phase` chain on the final
+tree (recorded in `verification/phase-R1.md` Primary Verification):
+lint/format clean, 139 tests passed, coverage 86.2%/85.5%, import +
+Windows export exit 0. PCK audio byte-search re-run on the fresh
+export: `audio/voice/go.ogg`, `audio/voice/press_go.ogg`,
+`audio/music/hub_pad.ogg`, `audio/music/station_pad.ogg`,
+`audio/sfx/bonk.ogg`, `audio/sfx/tick.ogg`,
+`audio/voice/egg_found.ogg` all present. No shipped audio changed in
+R1, so prior loudnorm measurements stand. Delta re-review round 2:
+PASS, F1–F4 closed (see `review.md`).

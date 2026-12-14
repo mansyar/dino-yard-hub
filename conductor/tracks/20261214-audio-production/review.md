@@ -5,7 +5,7 @@
 - **Branch:** `t3/audio-production-phase3-gate`
 - **Range:** `89ef73b9ed6f8017173ec7d61b068b12503b634a..e654d37`
 - **Date:** 2026-12-14
-- **Verdict:** `PASS WITH FINDINGS`
+- **Verdict:** `PASS` (round 1: PASS WITH FINDINGS; round 2 delta re-review: PASS)
 
 ## Summary
 
@@ -101,6 +101,10 @@ lessons.
   - **Test gap:** Synthetic first-step-bonk test: press GO, assert
     chime/go initially, advance one step, assert bonk SFX/voice
     assigned.
+  - **Round 2:** closed — Phase R1 (`a885e65`): `_begin_step`
+    suppresses bonk at index 0, `_complete_step` fires it at index 0;
+    `test_station_first_step_bonk_plays_after_go` covers sequencing,
+    later-step bonk/egg tests unchanged.
 
 - **F2 — Loudnorm tool does not hard-enforce true-peak cap on regeneration**
   - **File:** `tools/audio_loudnorm.py:187-219`
@@ -121,6 +125,10 @@ lessons.
   - **Test gap:** Run tool on a crafted short WAV whose true peak
     exceeds its sample peak (and a long forced-over-cap case);
     assert output TP ≤ −1 dBTP or non-zero exit.
+  - **Round 2:** closed — Phase R1 (`a885e65`): short path loops on
+    true peak; shared post-loop guard returns 1 above cap. Crafted
+    WAVs emit −1.03/−1.39 dBTP; hard-exit proven by guard unit check
+    (`main()` returns 1, freshest TP in message).
 
 ### Low
 
@@ -136,6 +144,9 @@ lessons.
   - **Requirement:** FR-6
   - **Test gap:** Extend `test_ensure_player_creates_once_on_the_bus`:
     reuse same name with a second bus, assert bus updates.
+  - **Round 2:** closed — Phase R1 (`a885e65`):
+    `existing.bus = String(bus_name)` on reuse; extended test asserts
+    Music→SFX change with exactly one child.
 
 - **F4 — Regeneration reproducibility gaps in committed docs**
   - **File:** `audio/generation-log.md:135-149`; `tools/audio_make_sfx.py:112`
@@ -154,6 +165,10 @@ lessons.
     `audio_make_sfx.py` docstring and the log's Tooling notes.
   - **Requirement:** FR-5
   - **Test gap:** none
+  - **Round 2:** closed — Phase R1 (`a885e65`):
+    `tools/audio_make_music.py` committed (byte-identical re-render
+    proven); jsfxr install/`JSFXR_DIR` documented in tool docstring +
+    generation-log Tooling note.
 
 ## Overrides
 
@@ -190,12 +205,14 @@ prose nits noted by reviewer (plan header branch still
 
 ## Doc sync
 
-`pending` — pre-review doc sync done (`e654d37`); post-review sync
-after Phase R1 fixes (generation-log tooling notes via F4, plan
-prose nits) will set this to `updated` or `none`.
+`updated` — pre-review sync (`e654d37`); post-review: F4 committed
+the music tool + jsfxr tooling notes (generation log, tool
+docstrings), and plan prose nits fixed (branch header
+`t3/audio-production-phase3-gate`, `P1.T2.1` subtask label).
 
 ## History
 
 | Round | Verdict | Critical | High | Medium | Low | Fixed |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | PASS WITH FINDINGS | 0 | 0 | 2 | 2 | 0 (Phase R1 assigned) |
+| 2 | PASS | 0 | 0 | 0 | 0 | 4 (F1–F4 closed in Phase R1 `a885e65`; no new findings) |

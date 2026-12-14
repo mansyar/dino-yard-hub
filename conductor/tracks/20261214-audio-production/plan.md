@@ -1,6 +1,6 @@
 # Audio production: full Kokoro voice core lines, jsfxr SFX spike, ACE-Step music spike, ffmpeg loudnorm + generation log — Implementation Plan
 
-> **Branch:** `chore/20261214-audio-production`
+> **Branch:** `t3/audio-production-phase3-gate`
 > **Base:** `main` @ `89ef73b9ed6f8017173ec7d61b068b12503b634a`
 >
 > Phase states are `pending`, `in_progress`, `verified`, `failed`, or `blocked`.
@@ -20,7 +20,7 @@
   - [x] **P1.T1.1: Probe Kokoro availability; generate the ~10–15 line core set (station prompts, GO, bonk, egg, door names)**
   - [x] **P1.T1.2: Record per-line log entries (text, voice/params, tool version)**
 - [x] **P1.T2: jsfxr SFX spike set** — covers: FR-2
-  - [x] **P2.T2.1: Generate bonk, hop, egg, chime, wiggle, tick via jsfxr; record accept or ffmpeg-synth fallback per sound**
+  - [x] **P1.T2.1: Generate bonk, hop, egg, chime, wiggle, tick via jsfxr; record accept or ffmpeg-synth fallback per sound**
 - [x] **P1.T3: Loudnorm pass and measurements** — covers: FR-4, FR-5
   - [x] **P1.T3.1: ffmpeg-loudnorm every Phase 1 asset to gentle targets with capped true peaks; record measurements in the generation log**
 
