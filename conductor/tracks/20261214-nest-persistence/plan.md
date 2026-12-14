@@ -103,6 +103,20 @@
 **Checkpoint:** b74a9f7
 **Evidence:** conductor/tracks/20261214-nest-persistence/verification/phase-R2.md
 
+## Phase R3: Human-gate fix round 3 — calm the baby walk cadence
+
+- **Goal:** Keep the R2 authored walk animation; slow the stepping cadence from ~2.22 cycles/s at FOLLOW to a calm, readable ~1.0–1.3 cycles/s (gait overlay bob slowing with it), playback/constants only — no clip re-authoring. Hatch/follow/settle ground speeds/persistence/cap/nest behaviour, R1 size, and R2 clips unchanged.
+- **Depends on:** Phase 2, R1, R2
+- **Covers:** FR-7; AC-8 check #2 fix evidence only (verdict still requires dad+son re-playtest)
+- **Touches:** `scripts/baby_dino.gd`, `tests/test_baby_dino.gd`
+- **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe`
+- **Status:** in_progress
+
+- [ ] **R3.T1: Calm the walk cadence** — covers: FR-7
+  - [ ] **R3.T1.1: Measure current FOLLOW/SETTLE cadence (speed_scale ÷ clip length) and overlay bob rate from `gait_snapshot`; adjust calibration/stride constants so FOLLOW cadence lands ~1.0–1.3 cycles/s with the overlay slowing in step, SETTLE cadence recorded honestly; update docs comments to match**
+- [ ] **R3.T2: Cadence assertions and full verification** — covers: FR-7
+  - [ ] **R3.T2.1: Update/extend tests (FOLLOW cadence band asserted, pose-change test kept green); full chain + manifest gate + re-export; evidence with before/after cadence table**
+
 <!--
 The primary appends after acceptance:
 **Result:** verified

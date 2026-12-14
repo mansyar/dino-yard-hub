@@ -27,7 +27,7 @@
 | # | Check | Result (pass / needs-work) | Notes |
 |---|-------|----------------------------|-------|
 | 1 | Hatch discovery: finishing a lesson visibly hatches a baby the child notices without being told | _ pending _ | |
-| 2 | Follow clarity: in the station, it is obvious the baby is following the rex | **needs-work** | Baby follows but reads as sliding/gliding, not walking (first session). R1 cadence/scale fix insufficient — second session: still not walking with animation. Fix round R2 (Blender-authored walk cycle); re-check at re-playtest. |
+| 2 | Follow clarity: in the station, it is obvious the baby is following the rex | **needs-work** | Baby follows but reads as sliding/gliding, not walking (first session). R1 cadence/scale fix insufficient — second session: still not walking with animation. R2 Blender walk animation now visible (third session), but cadence far too fast. Fix round R3 (calm the cadence); re-check at re-playtest. |
 | 3 | Nest babies after restart: quit, relaunch — the hatched baby is waiting settled in the nest corner | _ pending _ | |
 | 4 | Walk-up delight: walking up to a nest baby and pressing interact makes it hop/wiggle (bonus, record if tried) | _ pending _ | |
 
@@ -111,6 +111,19 @@ AC-8 check #2 remains **needs-work pending dad+son re-playtest** of the new
 build. Checks #1/#3/#4, the size verdict, and the child's verbatim words
 remain **pending** — not inferred.
 
+## Third session verdict (dad, direct in implementation thread, 2026-12-14)
+
+Recorded verbatim:
+
+> "i think the animation is there. but the cadence is so FAST. like really fast"
+
+Judgement: **needs-work (cadence)** — the R2 walk animation is now present
+(positive), but the stepping cadence reads far too fast; AC-8 check #2
+remains needs-work on cadence/readability. Fix round R3: slow the playback
+cadence to a calm, readable rate (constants/playback only; R2 clips
+unchanged). Checks #1/#3/#4, the size verdict, and the child's verbatim
+words remain **pending** — not inferred from this statement.
+
 ## Child's own words (verbatim — do not paraphrase or clean up)
 
 Ask your son, after playing, something like "tell me what happened with the
@@ -124,7 +137,8 @@ baby dinos" and write down exactly what he says:
 - [x] **needs-work** — first session 2026-12-14: baby sliding instead of
       walking while following (fix round R1); second session 2026-12-14:
       still not walking with animation (fix round R2: Blender-authored walk
-      cycles, checkpoint `b74a9f7`; awaiting re-playtest)
+      cycles, checkpoint `b74a9f7`); third session 2026-12-14: animation
+      present but cadence far too fast (fix round R3; awaiting re-playtest)
 - [ ] **waived by dad** — dad explicitly waives the playtest gate for this
       track (reason: _ pending _)
 
