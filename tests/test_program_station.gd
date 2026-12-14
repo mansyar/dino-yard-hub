@@ -15,6 +15,13 @@ const STATION_SCRIPT_PATHS := [
 ]
 
 
+func _temp_profile_path() -> String:
+	var path := "user://test_station_%d_%d.json" % [Time.get_ticks_msec(), randi() % 1000000]
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	return path
+
+
 func _instantiate_station() -> ProgramStation:
 	var packed := load(STATION_SCENE_PATH) as PackedScene
 	assert_not_null(packed, "the station scene must load")
@@ -22,12 +29,12 @@ func _instantiate_station() -> ProgramStation:
 		return null
 	var station := packed.instantiate() as ProgramStation
 	assert_not_null(station, "the station scene root must carry ProgramStation")
+	station.save_profile_path = _temp_profile_path()
 	return station
 
 
 func _build_station() -> ProgramStation:
-	## Station tests assume a fresh in-session unlock state (the real
-	## game keeps unlocks for the process lifetime; see ProgramCards).
+	## Fresh unlocks per test; each station gets its own temp save.
 	ProgramCards.reset_session_unlocks_for_tests()
 	var station := _instantiate_station()
 	if station == null:
@@ -119,6 +126,7 @@ func test_station_builds_tiles_cards_signs_rex_and_props() -> void:
 
 func test_bare_station_builds_itself_without_the_scene() -> void:
 	var station := ProgramStation.new()
+	station.save_profile_path = _temp_profile_path()
 	station._ready()
 	assert_not_null(station.get_node_or_null("Tiles"), "a bare station must build its Tiles node")
 	assert_not_null(station.get_node_or_null("Cards"), "a bare station must build its Cards node")
@@ -139,6 +147,7 @@ func test_bare_station_builds_itself_without_the_scene() -> void:
 
 func test_unbuilt_and_degraded_station_behavior() -> void:
 	var degraded := ProgramStation.new()
+	degraded.save_profile_path = _temp_profile_path()
 	degraded.placements_path = "res://does-not-exist.json"
 	assert_eq(
 		degraded.build_station(),
@@ -565,6 +574,7 @@ func test_egg_run_unlocks_next_lesson_sign_and_resets_the_rex() -> void:
 	# (Phase R1 F2) unlocks live in the session, not this station.
 	var reentered := _instantiate_station()
 	if reentered != null:
+		reentered.save_profile_path = station.save_profile_path
 		reentered.build_station()
 		assert_true(reentered.cards_state.is_unlocked(2), "unlock must survive re-entry")
 		assert_eq(

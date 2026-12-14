@@ -1,0 +1,33 @@
+{
+  "id": "20261214-nest-persistence",
+  "title": "Nest persistence: baby hatching, user:// JSON save, parent reset",
+  "type": "feature",
+  "status": "complete",
+  "priority": "medium",
+  "depends_on": [
+    "20261214-program-a-dino"
+  ],
+  "created_at": "2026-12-14T07:16:01+11:00",
+  "updated_at": "2026-12-15T03:20:00Z",
+  "spec": "spec.md",
+  "plan": "plan.md",
+  "branch": "t3/implement-nest-persistence-track",
+  "base_branch": "main",
+  "base_sha": "306a8bd49bd3b2d05f0499980cd87a9b53d385a3",
+  "progress": {
+    "phases_total": 3,
+    "phases_verified": 3,
+    "tasks_total": 8,
+    "tasks_done": 8
+  },
+  "last_checkpoint": "50ec260",
+  "review_verdict": "PASS",
+  "review_rounds": 2,
+  "doc_sync": "updated",
+  "pr_url": "https://github.com/mansyar/dino-yard-hub/pull/8",
+  "reverted_at": null,
+  "revert_commit": null,
+  "revert_pr_url": null,
+  "archived_at": "2026-12-15T03:20:00Z",
+  "archive_path": "conductor/archive/20261214-nest-persistence"
+}

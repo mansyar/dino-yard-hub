@@ -1,0 +1,52 @@
+{
+	"kit": "baby-dinosaurs",
+	"source": "polyfork.dev",
+	"license": "CC BY 4.0",
+	"assets": [
+		{
+			"asset_id": "triceratops-base",
+			"title": "Triceratops",
+			"lesson": 1,
+			"glb_path": "res://assets/polyfork/baby-dinosaurs/triceratops-base.glb",
+			"source_url": "https://polyfork.dev/cdn/triceratops-base.glb",
+			"measured_size_m": {
+				"x": 2.004,
+				"y": 3.647,
+				"z": 6.26
+			},
+			"triangles": 2700,
+			"rig_notes": "skeleton bones (24): Hips, Spine, Chest, Neck, Head, Jaw, LeftFrontUpLeg, LeftFrontElbow, LeftFrontLeg, LeftFrontFoot, RightFrontUpLeg, RightFrontElbow, RightFrontLeg, RightFrontFoot, Tail, TailTip, LeftHindUpLeg, LeftHindLeg, LeftHindHock, LeftHindFoot, RightHindUpLeg, RightHindLeg, RightHindHock, RightHindFoot; animations (3): Idle (6.000s, loop_mode 0, 26 tracks); Run (0.708s, loop_mode 0, 26 tracks); Walk (1.000s, loop_mode 0, 26 tracks; re-authored in Blender 5.2: 24-frame @24fps looping diagonal-gait cycle, boosted leg swing/lift, pose-only with geometry and weights untouched)",
+			"credit_line": "Triceratops by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "compsognathus-base",
+			"title": "Compsognathus",
+			"lesson": 2,
+			"glb_path": "res://assets/polyfork/baby-dinosaurs/compsognathus-base.glb",
+			"source_url": "https://polyfork.dev/cdn/compsognathus-base.glb",
+			"measured_size_m": {
+				"x": 0.228,
+				"y": 0.7,
+				"z": 0.998
+			},
+			"triangles": 3226,
+			"rig_notes": "skeleton bones (23): Hips, Spine, Chest, Neck, Head, Jaw, LeftUpperArm, LeftLowerArm, LeftManus, RightUpperArm, RightLowerArm, RightManus, Tail, TailMid, TailTip, LeftHindUpLeg, LeftHindLeg, LeftHindHock, LeftHindFoot, RightHindUpLeg, RightHindLeg, RightHindHock, RightHindFoot; animations (3): Idle (6.000s, loop_mode 0, 24 tracks); Run (0.500s, loop_mode 0, 24 tracks); Walk (1.000s, loop_mode 0, 24 tracks; re-authored in Blender 5.2: 24-frame @24fps looping alternating-gait cycle, boosted leg swing/lift, pose-only with geometry and weights untouched)",
+			"credit_line": "Compsognathus by Polyfork (polyfork.dev), CC BY 4.0"
+		},
+		{
+			"asset_id": "stegosaurus-base",
+			"title": "Stegosaurus",
+			"lesson": 3,
+			"glb_path": "res://assets/polyfork/baby-dinosaurs/stegosaurus-base.glb",
+			"source_url": "https://polyfork.dev/cdn/stegosaurus-base.glb",
+			"measured_size_m": {
+				"x": 1.853,
+				"y": 3.82,
+				"z": 6.491
+			},
+			"triangles": 2858,
+			"rig_notes": "skeleton bones (24): Hips, Spine, Chest, Neck, Head, Jaw, LeftFrontUpLeg, LeftFrontElbow, LeftFrontLeg, LeftFrontFoot, RightFrontUpLeg, RightFrontElbow, RightFrontLeg, RightFrontFoot, Tail, TailTip, LeftHindUpLeg, LeftHindLeg, LeftHindHock, LeftHindFoot, RightHindUpLeg, RightHindLeg, RightHindHock, RightHindFoot; animations (3): Idle (9.000s, loop_mode 0, 25 tracks); Run (1.000s, loop_mode 0, 25 tracks); Walk (1.000s, loop_mode 0, 25 tracks; re-authored in Blender 5.2: 24-frame @24fps looping diagonal-gait cycle, boosted leg swing/lift, pose-only with geometry and weights untouched)",
+			"credit_line": "Stegosaurus by Polyfork (polyfork.dev), CC BY 4.0"
+		}
+	]
+}

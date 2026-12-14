@@ -224,6 +224,7 @@ func test_collect_doors_without_doors_node_is_no_op() -> void:
 
 func test_build_hub_on_bare_node_builds_doors() -> void:
 	var hub := Hub.new()
+	hub.save_profile_path = _temp_profile_path()
 	hub._ready()
 	assert_not_null(hub.get_node_or_null("Doors"), "_ready must build the Doors node")
 	assert_eq(hub.doors.size(), 5, "_ready must build the five doors")
@@ -488,6 +489,7 @@ func test_physics_process_interaction_paths() -> void:
 	var bare := Hub.new()
 	bare._physics_process(0.1)
 	assert_eq(bare.doors.size(), 0, "physics before build must be a no-op")
+	bare.save_profile_path = _temp_profile_path()
 	bare.build_hub()
 	bare._physics_process(0.1)
 	assert_eq(bare.doors.size(), 5, "physics without a T. rex must be a no-op")
@@ -558,4 +560,14 @@ func _instantiate_hub() -> Hub:
 		return null
 	var hub := packed_scene.instantiate() as Hub
 	assert_not_null(hub, "hub scene must instantiate as Hub")
+	hub.save_profile_path = _temp_profile_path()
 	return hub
+
+
+func _temp_profile_path() -> String:
+	## Fresh empty profile per hub build so tests never read or write
+	## the real player save.
+	var path := "user://test_hub_%d_%d.json" % [Time.get_ticks_msec(), randi() % 1000000]
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	return path

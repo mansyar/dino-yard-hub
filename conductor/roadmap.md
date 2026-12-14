@@ -16,7 +16,6 @@
 
 | id | title | type | priority | depends_on | track | origin |
 | --- | --- | --- | --- | --- | --- | --- |
-| RM-6 | Nest persistence: baby hatching, `user://` JSON save, parent reset | feature | medium | RM-4 | — | user |
 
 ## Next
 

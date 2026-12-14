@@ -12,6 +12,7 @@ extends SceneTree
 const MANIFEST_PATHS: Array[String] = [
 	"res://assets/polyfork/tyrannosaurus-rex/manifest.json",
 	"res://assets/polyfork/prehistoric-valley/manifest.json",
+	"res://assets/polyfork/baby-dinosaurs/manifest.json",
 ]
 const SOURCE_URL_TEMPLATE := "https://polyfork.dev/cdn/%s.glb"
 const SIZE_TOLERANCE_M := 0.1
