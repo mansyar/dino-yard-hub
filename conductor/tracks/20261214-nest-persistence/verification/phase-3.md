@@ -27,7 +27,7 @@
 | # | Check | Result (pass / needs-work) | Notes |
 |---|-------|----------------------------|-------|
 | 1 | Hatch discovery: finishing a lesson visibly hatches a baby the child notices without being told | _ pending _ | |
-| 2 | Follow clarity: in the station, it is obvious the baby is following the rex | **needs-work** | Baby follows but reads as sliding/gliding, not walking (first session). R1 cadence/scale fix insufficient — second session: still not walking with animation. R2 Blender walk animation now visible (third session), but cadence far too fast. Fix round R3 (calm the cadence); re-check at re-playtest. Fourth session (R3 build re-playtest): still far too fast — fix round R4 (diagnose first, then fix). |
+| 2 | Follow clarity: in the station, it is obvious the baby is following the rex | **pass** (station run only, 2026-12-15) | **Dad, R5 build (HEAD `aa7b2a0`, exe 2026-12-15 00:45:12): "insside the program game, the baby is fine."** Earlier history: first session sliding/gliding; R1 insufficient; R2 animation present but too fast; R3 still too fast; R4 no perceptible change; R5 fixed the station-run duty cycle (hysteresis + GO staging) and dad confirmed the station behaviour. Check #2 accepted on the station run; the same session reported a **new hub-only defect** (settle jitter) recorded below — fix round R6. |
 | 3 | Nest babies after restart: quit, relaunch — the hatched baby is waiting settled in the nest corner | _ pending _ | |
 | 4 | Walk-up delight: walking up to a nest baby and pressing interact makes it hop/wiggle (bonus, record if tried) | _ pending _ | |
 
@@ -217,6 +217,35 @@ fingerprinted. Judgeable artifacts are committed beside this sheet:
 `station-run-current.mp4`, and contact sheets. Detail: `verification/phase-R5.md`.
 **Awaiting dad+son re-playtest — AC-8 check #2 remains needs-work pending the
 new session; checks #1/#3/#4, size verdict and child's words still pending.**
+
+## Sixth session verdict (dad, via control tower, 2026-12-15)
+
+Re-playtest of the R5 build (worktree head `aa7b2a0`; exe
+`builds/dino-yard-hub.exe` rebuilt 2026-12-15 00:45:12). Recorded verbatim:
+
+> "insside the program game, the baby is fine. but in hub, they look jittering"
+
+Judgement, read as two separate things:
+
+1. **AC-8 check #2 (station run) = PASS.** Dad played the R5 build and the
+   baby is fine inside Program-a-Dino. Check #2 is accepted on this build
+   (station run only); the R5 station fix is confirmed by dad.
+2. **New defect, hub settle mode = needs-work.** Babies jitter in the hub —
+   the settle path, not the run path. Fix round R6 (diagnose the hub jitter
+   first, then the smallest correct lever) follows.
+
+AC-8 as a whole remains **pending-human-gate**: checks #1 (hatch discovery),
+#3 (nest babies after restart), #4 (walk-up hop/wiggle), the size verdict,
+and the child's verbatim words are **not** inferred from this statement.
+
+## Fix round 6 evidence (hub settle jitter, machine, 2026-12-15)
+
+Response to the sixth-session verdict above (hub settle jitter). Diagnosis
+written before the fix in `verification/phase-R6.md`; the R5 station-run fix
+is recorded there as dad-confirmed. Detail, before/after measurements, and
+the hub judgeable captures: `verification/phase-R6.md`, `R6-hub-settle-*.mp4`
+plus contact sheets. **Awaiting dad's hub-only re-playtest — AC-8 stays
+pending-human-gate on checks #1/#3/#4, size verdict, and child's words.**
 
 ## Child's own words (verbatim — do not paraphrase or clean up)
 

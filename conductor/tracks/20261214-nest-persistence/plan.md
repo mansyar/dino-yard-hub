@@ -154,6 +154,20 @@
 **Checkpoint:** f995e71
 **Evidence:** conductor/tracks/20261214-nest-persistence/verification/phase-R5.md
 
+## Phase R6: Human-gate fix round 6 — hub settle jitter (diagnose first)
+
+- **Goal:** Dad's sixth-session verdict accepted AC-8 check #2 on the station run ("insside the program game, the baby is fine") but reported a **hub-only** defect: "but in hub, they look jittering". Diagnose in the real hub before changing code — per species over ≥10 s of settle: Walk/Idle transition count/frequency, duty cycle, ground-speed and `walk_speed_scale` distribution (frames at/near `MIN_WALK_SPEED_SCALE`), yaw rate and per-frame yaw sign flips, distance-to-target distribution and crossings of the 0.08 m arrival test, advance vs `SETTLE_SPEED*delta`; confirm every hub baby is in `MODE_SETTLE` and whether overlapping nest spots/parenting contribute. Test the three named hypotheses (hard arrival threshold chasing a moving circle target; `minf(SETTLE_SPEED*delta, distance)` clamp collapsing `speed_scale` toward 0.05; `_face_direction` yaw flip at `TURN_SPEED` 4.0 rad/s). Then apply the smallest correct lever (settle hysteresis / minimum Walk time / slower piecewise wander target / sane settle calibration floor — whichever the numbers name) without touching follow speed, stride, or the R5 station staging. Deliver hub before/after captures (≥10 s, 960x540+, contact sheets) plus a slow-motion or zoomed pass.
+- **Depends on:** Phase 2, R1, R2, R3, R4, R5
+- **Covers:** FR-7 (readable baby motion) in hub settle mode; AC-8 hub re-playtest evidence (AC-8 as a whole stays pending-human-gate)
+- **Touches:** `scripts/baby_dino.gd`, `scripts/hub.gd` (only if the measurement shows hub-side spawning/placement contributes), `tests/test_baby_dino.gd`, `tests/test_hub_nest.gd`, `tools/walk_demo.gd` (hub-settle demo mode), `conductor/tracks/20261214-nest-persistence/verification/**`
+- **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe && pwsh -NoProfile -Command "Test-Path builds\dino-yard-hub.exe"`
+- **Status:** in_progress (machine evidence; hub re-playtest pending)
+
+- [ ] **R6.T1: Diagnose hub settle jitter** — covers: FR-7
+  - [ ] **R6.T1.1: Per-frame hub measurements per species (transitions, duty, speed/scale distribution, min-scale frames, yaw rate/sign flips, distance/crossings, advance vs SETTLE_SPEED·dt, settle-mode and overlap check); name the mechanism and chosen lever in phase-R6.md before code changes; capture before/after hub clips + contact sheets and a slow-mo/zoomed pass; record that R5's station fix is dad-confirmed**
+- [ ] **R6.T2: Apply smallest correct lever + verify** — covers: FR-7
+  - [ ] **R6.T2.1: Implement the diagnosed settle lever (no follow-speed/stride/station-staging changes, no R5 test regressions); add settle tests, weaken none; full chain + manifest gate + re-export with exe path/mtime; evidence updated**
+
 <!--
 The primary appends after acceptance:
 **Result:** verified
