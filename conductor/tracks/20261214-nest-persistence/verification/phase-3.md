@@ -159,6 +159,21 @@ AnimationTree time-scale interactions), and weigh translation speed itself
 smallest correct lever. Checks #1/#3/#4, the size verdict, and the child's
 verbatim words remain **pending** — not inferred from this statement.
 
+## Fix round 4 evidence (diagnose-first, machine, 2026-12-14)
+
+Response to the fourth-session verdict above. Diagnosis (written before the
+fix, checkpoint `f4f5969`): dad provably ran the R3 build (behavioral pck
+probe: STRIDE_FRACTION=2.0); clip cadence honest at 1.11/s with no
+double-driving, but visible events ran 2–4× the headline (hips bounce
+2.33/s, footfalls 4.44/s) on an unchanged 3.0 m/s translation (2.22
+body-lengths/s). Lever: `FOLLOW_SPEED` 3.0 → 1.5 m/s — clip 0.56/s, bob
+peaks ~1.11/s, translation 1.11 body-lengths/s; babies now trail rex bursts
+and catch up in planning time (known cost, re-playtest judges). Full chain
+green (166/166, coverage 87.5%, manifest PASS), exe re-exported and
+fingerprinted. Detail: `verification/phase-R4.md`. **Awaiting dad+son
+re-playtest — AC-8 check #2 remains needs-work pending the new session;
+checks #1/#3/#4, size verdict and child's words still pending.**
+
 ## Child's own words (verbatim — do not paraphrase or clean up)
 
 Ask your son, after playing, something like "tell me what happened with the

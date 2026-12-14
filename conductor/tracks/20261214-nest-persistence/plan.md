@@ -127,12 +127,15 @@
 - **Covers:** FR-7; AC-8 check #2 fix evidence only (verdict still requires dad+son re-playtest)
 - **Touches:** `scripts/baby_dino.gd`, `tests/test_baby_dino.gd` (plus `scripts/program_station.gd` only if diagnosis proves a station-side driver — justify in evidence)
 - **Verification:** `gd-tools lint && gd-tools format --check && gd-tools test --coverage --min 80 && godot --headless --path . --import && godot --headless --path . -s tools/manifest_verify.gd && godot --headless --path . --export-release "Windows Desktop" builds/dino-yard-hub.exe`
-- **Status:** in_progress
+- **Status:** verified (machine evidence; AC-8 verdict pending dad+son re-playtest)
 
-- [ ] **R4.T1: Diagnose the perceived speed** — covers: FR-7
-  - [ ] **R4.T1.1: Confirm exported exe identity vs R3 code; measure visible leg-cycle + bob rates via scripted headless following run (labelled machine evidence); audit double-drive (clip speed_scale, overlay phase, player/tree time scales); weigh 3.0 m/s translation vs ~1.35 m baby size**
-- [ ] **R4.T2: Apply smallest correct lever + verify** — covers: FR-7
-  - [ ] **R4.T2.1: State diagnosis + chosen lever in evidence first; implement; update tests honestly (no weakening); full chain + manifest gate + re-export; evidence phase-R4.md**
+- [x] **R4.T1: Diagnose the perceived speed** — covers: FR-7
+  - [x] **R4.T1.1: Confirm exported exe identity vs R3 code; measure visible leg-cycle + bob rates via scripted headless following run (labelled machine evidence); audit double-drive (clip speed_scale, overlay phase, player/tree time scales); weigh 3.0 m/s translation vs ~1.35 m baby size**
+- [x] **R4.T2: Apply smallest correct lever + verify** — covers: FR-7
+  - [x] **R4.T2.1: State diagnosis + chosen lever in evidence first; implement; update tests honestly (no weakening); full chain + manifest gate + re-export; evidence phase-R4.md**
+- **Result:** verified (machine) — diagnosis first, written before the fix: dad provably ran the R3 build (behavioral `--main-pack` pck probe read STRIDE_FRACTION=2.0); headline cadence honest (clip 1.10–1.11 cycles/s, no double-driving found) but visible event rate 2–4× headline (hips bounce 2.33/s, quadruped footfalls 4.44/s, overlay bob stacked at 2.22/s) riding an unchanged 3.0 m/s translation = 2.22 body-lengths/s on a ~1.35 m baby (rex: 0.43/s) — the one quantity R3 never touched. Chosen lever: `FOLLOW_SPEED` 3.0 → 1.5 m/s (one constant; distance-locked calibration halves clip 0.56/s, bob peaks ~1.11/s, hips ~1.11/s, footfalls 2.22/s quad, translation 1.11 body-lengths/s; stride/slip unchanged). Known cost: babies trail rex bursts ~1.65 m/tile, closing in planning time — re-playtest judges. Full chain green + exe re-exported and fingerprinted (primary rerun).
+**Checkpoint:** f4f5969
+**Evidence:** conductor/tracks/20261214-nest-persistence/verification/phase-R4.md
 
 <!--
 The primary appends after acceptance:
