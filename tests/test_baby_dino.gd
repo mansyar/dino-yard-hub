@@ -107,6 +107,60 @@ func test_follow_closes_distance_and_turns_toward_target() -> void:
 	assert_eq(baby.current_clip_name(), "Idle")
 
 
+func test_follow_restart_hysteresis_band() -> void:
+	# R5: measured station strobe at the 1.40 m stop edge (lesson 2
+	# final step: four Walk/Idle flips in five frames while the
+	# distance hovered at 1.402-1.418 m). A settled baby inside the
+	# restart dead-band must stay settled; only a clear pull-away
+	# beyond FOLLOW_RESTART_DISTANCE restarts the walk.
+	var root := _make_root()
+	var baby := _make_baby(root, "triceratops-base", Vector3.ZERO)
+	var target := Node3D.new()
+	root.add_child(target)
+	target.position = Vector3(6.0, 0.0, 0.0)
+	baby.set_follow_target(target)
+	for i in 200:
+		baby.step_behavior(0.05)
+	assert_false(baby.is_moving())
+	var settled_x := baby.position.x
+	target.position.x = settled_x + 1.50
+	for i in 60:
+		baby.step_behavior(0.05)
+	assert_false(baby.is_moving())
+	assert_eq(baby.current_clip_name(), "Idle")
+	assert_almost_eq(baby.position.x, settled_x, 0.001)
+	target.position.x = settled_x + 1.60
+	baby.step_behavior(0.05)
+	assert_true(baby.is_moving())
+
+
+func test_follow_no_strobe_at_stop_edge() -> void:
+	# R5 replay of the measured strobe: after arrival, oscillate the
+	# target back and forth across the stop edge every frame; the
+	# baby must never flicker back to Walk inside the dead-band.
+	var root := _make_root()
+	var baby := _make_baby(root, "triceratops-base", Vector3.ZERO)
+	var target := Node3D.new()
+	root.add_child(target)
+	target.position = Vector3(6.0, 0.0, 0.0)
+	baby.set_follow_target(target)
+	for i in 200:
+		baby.step_behavior(0.05)
+	assert_false(baby.is_moving())
+	var settled_x := baby.position.x
+	var was_moving := false
+	var restarts := 0
+	for i in 120:
+		var gap := 1.41 if i % 2 == 0 else 1.45
+		target.position.x = settled_x + gap
+		baby.step_behavior(0.05)
+		if baby.is_moving() and not was_moving:
+			restarts += 1
+		was_moving = baby.is_moving()
+	assert_eq(restarts, 0)
+	assert_almost_eq(baby.position.x, settled_x, 0.001)
+
+
 func test_follow_walk_cadence_matches_ground_speed() -> void:
 	var root := _make_root()
 	# Walk clip lengths: the R2 Blender-authored cycles are 24

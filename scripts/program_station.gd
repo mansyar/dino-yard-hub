@@ -389,6 +389,7 @@ func start_run() -> bool:
 	_run_steps = result["steps"]
 	if _run_steps.is_empty():
 		return false
+	BabyDino.stage_babies_for_run(self, _rex_holder.position, heading_world_vector(_rex_heading))
 	_state = STATE_RUNNING
 	_camera_mode = "follow"
 	_begin_step(0)

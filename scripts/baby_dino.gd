@@ -71,6 +71,11 @@ const MAX_WALK_SPEED_SCALE := 8.0
 
 const FOLLOW_STOP_DISTANCE := 1.4
 const FOLLOW_ARRIVE_EPSILON := 0.02
+## R5 measured arrival-band strobe (station lesson 2, final step:
+## four Walk/Idle flips in five frames while the rex-baby distance
+## hovered at 1.402-1.418 m). Hysteresis: a walking baby stops at
+## stop+epsilon (1.42 m); a settled baby only (re)starts beyond this.
+const FOLLOW_RESTART_DISTANCE := 1.55
 ## Baby-specific chase speed (m/s). R4 (dad session 4): at the old
 ## 3.0 m/s a ~1.35 m baby covered ~2.2 body lengths/s and still read
 ## "really fast" after R3 halved the leg cadence, because translation
@@ -409,6 +414,29 @@ static func station_baby_count(station: ProgramStation) -> int:
 	return 0 if holder == null else holder.get_child_count()
 
 
+static func stage_babies_for_run(
+	station: ProgramStation, anchor: Vector3, heading: Vector3
+) -> void:
+	## R5 measured replay pass-through: start_run teleports the rex
+	## to the start tile, but a hatched baby was left near the
+	## previous run's end tile, so the rex burst straight through
+	## it and the baby idled 48 of 161 move frames (distance minimum
+	## 0.45 m). Place babies beside the rex start instead (about
+	## 2.16 m away, outside the follow-restart band), so they trail
+	## on foot from GO. Editing catch-up is untouched.
+	var holder := station.get_node_or_null("Babies") as Node3D
+	if holder == null:
+		return
+	var side := Vector3(-heading.z, 0.0, heading.x)
+	var index := 0
+	for child in holder.get_children():
+		var baby := child as BabyDino
+		if baby != null:
+			var offset := -heading * (1.8 + float(index) * 0.4) + side * (1.2 + float(index) * 0.9)
+			baby.position = anchor + offset
+			index += 1
+
+
 func _step_follow(delta: float) -> void:
 	if follow_target == null:
 		_set_moving(false)
@@ -424,6 +452,11 @@ func _step_follow(delta: float) -> void:
 	if distance <= follow_stop_distance + FOLLOW_ARRIVE_EPSILON:
 		# Arrival band: sub-epsilon remainders cannot advance the
 		# float32 position any closer, so treat them as arrived.
+		_set_moving(false)
+		return
+	if not _moving and distance <= FOLLOW_RESTART_DISTANCE:
+		# Hysteresis dead-band: stay settled until the target pulls
+		# clearly away instead of strobing at the stop edge (R5).
 		_set_moving(false)
 		return
 	var advance := minf(follow_speed * delta, distance - follow_stop_distance)
